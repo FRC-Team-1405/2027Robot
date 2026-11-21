@@ -57,8 +57,10 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 - **Make every time on a downloaded log agree** (UTC vs local across file names, metadata, LogBench, recordings).
 - **Log more**: NetworkTables clients, and a vision-gap row in the Health Check.
 - **Turn experiment `analyze.py` scripts into LogBench comparisons** where practical.
+- exprunner should be added to the tasks list and when it runs it should allow you to select the experiment in the CLI and then select the action. so its very user friendly. ideally the experiment says run this exp "test name" by doing the following in exp runner doctor, run, analyze. can we make analyze a part of the exp runner? so i can just select analyze on an experiment and it runs the analysis script if there is one? 
 - make the exprunner make a sound when its ready to run the next experiment on the robot to indicate to the user that they need to perform an action.
 - make the live robot health check in logbench assume the 1405 team number and check that by default. there shouldn't be any need to enter the team number in the text field and click the connect button becaues 99% of the time the user is doing the same thing: "1405" -> Connect
+- experiments need to be more clear on next steps/TODO's and how to run them. if there is one section that is completed and another section that hasn't been completed that should be VERY CLEARLY labelled at the top of the experiment. also a exprunner command to kick it off when available.
 
 ## Docs and housekeeping
 
