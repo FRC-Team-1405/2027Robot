@@ -6,8 +6,8 @@ In the order to run them. Each detail doc has the commands and what the result w
 robot experiment, run its `analyze.py` **before leaving the robot** and commit its attempt folder (`attempts/<date>/`: `manifest.json`,
 `results.json` and `data/`, the small extract; the full logs stay out of git).
 
-- **Redo: 800x600 vs 1280x800 on the same autonomous** (about 30 min). The 11-14 session ran but its
-   robot log wasn't saved, so there are no numbers. Running it again starts a new attempt automatically. The runner and LogBench are fixed.
+- **Why is the Right camera noisy at 800x600?** The 11-17 crossover ran: Right on 800x600 has 1.5-2.5x the jitter of Left, 1280x800 hides it, so
+   resolution is not proven to help. Re-calibrate/check Right at both resolutions, then replay the logs through the fused pose.
    [detail](docs/experiments/vision/pv-crossover-odometry/README.md)
 - **Left Pi Ethernet at 100 Mbit/s, Right at 1000**: a step-by-step test (cable, port, splitter, the Pi) with a tool that reads the
   link and says which end is limiting. About 30 minutes, no robot code. [detail](docs/experiments/coprocessor/left-pi-link-speed/README.md)
@@ -19,6 +19,9 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
 - **roboRIO loop overruns**: the logging is written behind the switch `RIO_PROCESS_CPU_LOGGING`, and the experiment is now a runner plan
   (off, on, off, on; 2 minutes each, the runner flips the switch). Deploy `beta`, then `doctor` and `run`.
    [detail](docs/experiments/roborio/loop-overruns/README.md)
+- **ThriftyCam vs the OV9281**: stage 0 bench first (about 1 h, no robot: modes, shutter, does the Pi sustain it), which can end it; then
+   range, `CircleFacingTag` with it in the Left slot, replay. Write `runs.toml` after stage 0.
+   [detail](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
 - **Frame-cost follow-up (bench)**: 2 workers x 2 threads. Only if the redo says finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
