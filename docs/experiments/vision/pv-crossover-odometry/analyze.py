@@ -105,9 +105,21 @@ def auto_window(sig):
     return max(spans, key=lambda s: s[1] - s[0])
 
 
-def pv_settings(sig, pi, cam):
-    """The camera's PhotonVision settings as the Pi publisher logged them, with the runner's names."""
+def last_at(sig, key, t):
+    """The value of a signal at robot time t (its latest sample at or before t; the first one if none is)."""
+    s = find(sig, key)
+    if not s:
+        return None
+    before = [v for ts, v in s if ts <= t]
+    return before[-1] if before else s[0][1]
+
+
+def pv_settings(sig, pi, cam, t=None):
+    """The camera's PhotonVision settings as the Pi publisher logged them, with the runner's names.
+    t = the run's start (robot time): the settings IN FORCE THEN. (Reading the last value in the log gave the
+    settings of the final run, so every other run was wrongly flagged as a mismatch.)"""
     b = f"OrangePi/{pi}/"
+    last = (lambda sg, k: last_at(sg, k, t)) if t is not None else globals()["last"]
     return {
         "camera_mode": last(sig, b + "Video/video0/Mode"),
         "decimate": last(sig, b + f"PhotonVision/{cam}/Decimate"),
@@ -275,7 +287,7 @@ def read_log(run_id, entry, plan):
             "cams": {}}
     for side, (pi, cam) in sides_of(plan).items():
         series = camera_series(sig, cam, window)
-        data["cams"][side] = {"camera": cam, "series": series, "log_settings": pv_settings(sig, pi, cam)}
+        data["cams"][side] = {"camera": cam, "series": series, "log_settings": pv_settings(sig, pi, cam, window[0] if window else None)}
     pose = find(sig, "Drivetrain/Pose") or []
     lo, hi = (window[0] - 1.0, window[1] + 1.0) if window else (-1e18, 1e18)
     data["pose"] = [(t, v[-1]["x"], v[-1]["y"], v[-1]["rot"]) for t, v in pose if v and lo <= t <= hi]

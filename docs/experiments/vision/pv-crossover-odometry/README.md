@@ -3,7 +3,7 @@ id: VIS-pv-crossover-odometry
 title: Does a higher camera resolution improve vision odometry enough to pay for the lost results/s? (same autonomous, settings swapped between the two cameras)
 area: vision
 date: 2026-11-14
-status: planned               # planned | running | analyzed | decided
+status: analyzed              # planned | running | analyzed | decided
 decision: pending
 robot_code: beta @ (fill in from RealMetadata/GitSHA before the first run)
 logs: logs/<date>/ (gitignored); name each run's log in runs.toml
@@ -26,8 +26,10 @@ How: run the same autonomous (`CircleFacingTag`) with one setting on each camera
 mount and path differences cancel. A third kind of run, both cameras on the same setting, shows how
 different the two cameras are when nothing is changed.
 
-**Not run yet.** The analysis script works (checked on the 11-10 logs, below); the runs are the next
-step.
+**Run 2026-11-17** (all 8 runs, one log). Result in one line: **B (1280x800) does not clearly beat A
+(800x600) on the Left camera (a tie once its lower rate is counted), and its big win on the Right camera is
+mostly that the Right camera is unusually noisy at 800x600**, which the A/A control shows. See
+[Results](#results).
 
 ## What we're testing
 
@@ -83,9 +85,9 @@ as in a match; the analysis does not depend on them.
 
 | Run | Left camera | Right camera | Status |
 |---|---|---|---|
-| AA1, AA2 | A | A | to do |
-| X1a, X1b, X1c | A | B | to do |
-| X2a, X2b, X2c | B | A | to do |
+| AA1, AA2 | A | A | done 11-17 |
+| X1a, X1b, X1c | A | B | done 11-17 |
+| X2a, X2b, X2c | B | A | done 11-17 |
 
 **Order** (fixed shuffle, seed 1405): X1b, X1a, AA1, X2a, X1c, AA2, X2c, X2b. It is in
 [runs.toml](runs.toml), which the experiment runner reads.
@@ -144,7 +146,70 @@ error at 1 m/s) is part of it, which does matter for odometry.
 
 ## Results
 
-**First live session, 2026-11-14: the runner worked, the analysis found no numbers.**
+### Attempt 2026-11-17 (the first one with numbers)
+
+All 8 runs, planned order, one AdvantageKit log (`akit_26-11-18_01-24-37.wpilog`, robot never restarted),
+robot code `c6882947889b` (branch `feature/experiment-attempts`, clean). Numbers are in
+[attempts/2026-11-17/results.json](attempts/2026-11-17/results.json); the extract in `data/` recomputes them.
+
+**What ran** (read from the log: the Pi publisher's `Video/video0/Mode` history against each enable window,
+not from the notes). Every run matched what it asked for, and nothing changed during a run:
+
+| Run | Left | Right | Window (robot s) |
+|---|---|---|---|
+| X1b, X1a, X1c | A | B | 282-302, 417-438, 798-819 |
+| AA1, AA2 | A | A | 510-531, 928-950 |
+| X2a, X2c, X2b | B | A | 677-697, 1219-1239, 1379-1408 |
+
+Per setting, mean over runs (A: n = 5 per camera, B: n = 3 per camera):
+
+| | Left A | Left B | Right A | Right B |
+|---|---|---|---|---|
+| Results/s | 100.9 | 62.3 | 100.9 | 61.4 |
+| Latency (ms) | 16.8 | 28.8 | 16.8 | 29.1 |
+| Jitter (mm) | 6.9 | 5.3 | **13.3** | 6.0 |
+| Noise after 1 s of averaging (mm) | 0.68 | 0.67 | **1.32** | 0.76 |
+| Longest gap (ms) | 16.9 | 24.2 | 15.3 | 32.0 |
+
+Reading it:
+
+- **Left: B is a tie.** Jitter is 23% lower, but 38% fewer results cancels it (noise after averaging 0.68 vs
+  0.67 mm, -2%).
+- **Right: B looks 42% better, but the control says why.** With both cameras on A, Right is 1.5-2.5x noisier
+  than Left (AA1 1.69 vs 0.68, AA2 1.02 vs 0.67 mm), and Right on A varies 10-17 mm jitter from run to
+  run. Right on B (6.0 mm) matches Left on B (5.3 mm). So something about the Right camera at 800x600 is
+  noisy, and 1280x800 hides it. That is a camera/mount/calibration question, not proof that resolution
+  helps in general.
+- **The A/A gap (0.36 to 1.0 mm) is as big as the Right camera's gain (0.56 mm).** By this README's own
+  rule (B wins only if it beats A by more than the A/A gap on both cameras), B does not win.
+- **Latency +12 ms and longest gap up** (+43% Left, +110% Right, both still under 33 ms; no run had gaps over
+  50 ms) are the cost of B.
+- **Left-minus-Right bias is 13-21 mm** in every run, whatever the setting: a mount/calibration offset
+  between the cameras, not noise. X2b has a longer window (28 s) and a closer orbit (1.5 m vs 1.7-1.8 m),
+  so its numbers are the least comparable.
+
+**A bug found on the way:** `analyze.py` first flagged 5 runs as camera-mode mismatches. It read each setting
+from the *last* value in the log, which is the final run's; fixed to read the value in force at the start of each
+run. The log history confirms all 8 runs were as asked.
+
+### Verdicts
+
+| Comparison | Verdict | Why (numbers) |
+|---|---|---|
+| B vs A on Left, noise after 1 s | Tie | 0.67 vs 0.68 mm; lower jitter is paid for by 38% fewer results |
+| B vs A on Right, noise after 1 s | Better, but not trusted | 0.76 vs 1.32 mm, inside the spread of the A/A gap; Right is noisy at A |
+| Longest gap | B worse | 24 / 32 ms vs 17 / 15 ms; still no dropouts |
+| Latency | B worse (reported) | +12 ms |
+| Overall | **Stay at 800x600 (A) for now** | No gain that clears the A/A gap on both cameras |
+
+### Next
+
+- Find out why Right is noisy at 800x600 (re-do the calibration at both resolutions, compare tag distance and
+  angle; check focus). If fixing it brings Right A down to Left A, the whole difference disappears.
+- A replay of these logs through the fused pose (second step above) before dropping B for good.
+- Earlier attempt notes (2026-11-14) follow.
+
+### Attempt 2026-11-14: the runner worked, the analysis found no numbers
 
 What the manifest shows (all of it from the runner's own record):
 
@@ -182,12 +247,6 @@ clock hadn't synced when the robot code started.
 (each camera's raw estimates, the fused pose, the settings, the enable window; about 100-200 KB per run, gzipped).
 Commit `data/` and the numbers can be recomputed, or new metrics added, without the full logs:
 `python analyze.py --from-extract`.
-
-### Verdicts
-
-| Comparison | Verdict | Why (numbers) |
-|---|---|---|
-| | | |
 
 ## Next experiment
 
