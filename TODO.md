@@ -1,5 +1,10 @@
 # To-do
 
+## Uncategorized
+TODO items that need to be categorized
+
+- bootstrap utility doesn't continue if no camera found. i think if the camera step fails it doesn't continue which is not ideal for a first time setup. camera not activated in photonvision should be a warning not a failure.
+
 ## Experiments to run on the robot
 
 In the order to run them. Each detail doc has the commands and what the result will mean. After every
