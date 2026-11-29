@@ -28,17 +28,18 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 
 - **Regenerate `TunerConstants` for the 2027 robot** (swerve geometry, wheel radius, module offsets). Odometry
   currently reads about 10% long against the camera, which points here. [11-14 camera work]
-- **Settle the camera setup and put it in the code**: setting (resolution/decimate) from experiments 1 and 4,
-  intrinsics in `VisionConstants` to match, mounts after experiment 2.
+- **Settle the camera setup and put it in the code**: [ADR 0002](docs/adr/0002-photonvision-throughput-limit.md) says 800x600 @100,
+  decimate 2, Low Latency off, threads 8; make `VisionConstants` intrinsics match. Revisit after the range experiment.
 - **Update the field and game-specific code** (tag rankings, field size, autonomous length) when the 2027
   game is published. The `TODO(2027)` list is in [CLAUDE.md](CLAUDE.md).
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
   cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`.
-- **Deploy `main`** to the robot before the next session. The first two experiments need it: the vision filter that reads the
-  real image size (so 1280x800 isn't scored as if it were 800x600) and the `RIO_PROCESS_CPU_LOGGING` switch.
-- **Decide and write down**: whether camera score dropping to 0 while moving is intended
-  ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)); whether to take frames in
-  flight or grey decode to PhotonVision ([ADR 0002](docs/adr/0002-photonvision-throughput-limit.md)).
+- **Look for more speed in the vision pipeline** ([ADR 0002](docs/adr/0002-photonvision-throughput-limit.md), where a frame's time goes:
+  [diagram](docs/vision/frame-time-breakdown.svg)): ways to get more out of PhotonVision, and well-worn libraries and methods used outside it.
+  Grey decode saves only 1.3-2.8 ms, a small squeeze; frames in flight is the big lever (~4x results/s, ~10 ms later each). Blocked on the range
+  experiment for deciding whether we want finer images at all.
+- **Rework the camera health score**: it began as a still-robot calibration indicator and is being stretched to more uses; not used right now
+  ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)).
 
 ## Robot maintenance and pit
 

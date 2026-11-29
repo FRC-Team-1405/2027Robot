@@ -86,6 +86,8 @@ see tags meaningfully farther or more accurately, none of the options below are 
 
 ## The frame, step by step (PhotonVision v2026.1.1)
 
+![Where one frame spends its time, in ms, for four settings](../vision/frame-time-breakdown.svg)
+
 One camera, one frame. Everything in the left column happens one after another on that camera's
 `VisionRunner` thread. Only the step marked "parallel" uses more than one core.
 
