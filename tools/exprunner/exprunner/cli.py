@@ -146,6 +146,10 @@ def _check_robot(plan: Plan) -> int:
             print(f"  {cam}: " + ", ".join(f"{k}={v}" for k, v in full.items()))
         if r.switches:
             print("  switches: " + ", ".join(f"{k}={v}" for k, v in r.switches.items()))
+        if r.prompt:
+            print(f"  prompt: {r.prompt}")
+        for k, q in r.ask.items():
+            print(f"  asks {k}: {q}")
     return 0
 
 

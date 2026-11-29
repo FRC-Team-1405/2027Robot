@@ -372,3 +372,32 @@ def test_a_failed_end_fetch_is_retried_by_fetch(plan):
         assert "log_pending" not in m.entry("AA", robot.BOARD) and "fetch_error" not in m.entry("AA", robot.BOARD)
     finally:
         live.close()
+
+
+# ---------------------------------------------------------------- numbers typed in before a run
+
+def test_ask_stores_typed_numbers_in_the_manifest(tmp_path, lb):
+    text = PLAN.replace('id = "X2"\n', 'id = "X2"\nask = { left_tape_m = "Left tape (m)", right_tape_m = "Right tape (m)" }\n', 1)
+    f = tmp_path / "runs.toml"
+    f.write_text(text)
+    plan = load(f)
+    assert plan.run("X2").ask == {"left_tape_m": "Left tape (m)", "right_tape_m": "Right tape (m)"}
+    typed = iter(["4,02", "four", ""])               # a comma decimal; a word is asked again; blank = none
+    said = []
+    s = session(plan, lb=lb, ask=lambda q: next(typed))
+    s.say = said.append
+    m = Manifest.open(plan.folder, plan.experiment)
+    assert robot.run_one(s, plan.run("X2"), m)
+    assert m.entry("X2", robot.BOARD)["recorded"] == {"left_tape_m": 4.02, "right_tape_m": None}
+    assert any("isn't a number" in t for t in said)
+    s.link.i = 0                                      # replay the enable -> disable script for the next run
+    assert robot.run_one(s, plan.run("AA"), m)
+    assert "recorded" not in m.entry("AA", robot.BOARD)   # a run without `ask` asks nothing
+
+
+def test_ask_errors(tmp_path):
+    for bad in ('ask = { "Left Tape" = "q" }', 'ask = { left = 3 }', 'ask = "left"'):
+        f = tmp_path / "runs.toml"
+        f.write_text(PLAN.replace('id = "X2"\n', f'id = "X2"\n{bad}\n', 1))
+        with pytest.raises(PlanError):
+            load(f)

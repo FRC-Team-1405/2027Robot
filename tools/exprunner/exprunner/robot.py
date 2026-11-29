@@ -6,10 +6,11 @@ Per run, in order:
   3. read what each camera is set to now (the Pi publisher, over NetworkTables) and send only the
      differences to PhotonVision's web socket;
   4. read them back until every value matches (or tell the person exactly what to set by hand and wait);
-  5. tell the person to close PhotonVision tabs and enable the auto; notice enable -> disable;
-  6. fetch the newest log through LogBench;
-  7. write the run into manifest.json: what was asked, what was read back, the enable window (robot time),
-     the log, and anything that didn't match.
+  5. if the run asks for numbers (``ask``, e.g. a tape-measured distance), ask for them;
+  6. tell the person to close PhotonVision tabs and enable the auto; notice enable -> disable;
+  7. fetch the newest log through LogBench;
+  8. write the run into manifest.json: what was asked, what was read back, the enable window (robot time),
+     the numbers typed in, the log, and anything that didn't match.
 
 Everything outside the runner (NetworkTables, PhotonVision, LogBench, the keyboard, the clock) is passed
 in, so the whole flow is tested end to end without a robot.
@@ -211,6 +212,26 @@ def apply_and_verify(s: Session, wanted: dict[str, dict[str, Any]]) -> dict[str,
         s.sleep(s.poll)
 
 
+# ---------------------------------------------------------------------------- numbers the person types in
+
+def ask_values(s: Session, questions: dict[str, str]) -> dict[str, float | None]:
+    """Ask for each number (a tape measurement, say). Blank means "none" (stored as null); anything else
+    that isn't a number is asked again. Returns {key: value}."""
+    out: dict[str, float | None] = {}
+    for key, question in questions.items():
+        while True:
+            text = s.ask(f"  ► {question} (a number; blank if none): ").strip()
+            if not text:
+                out[key] = None
+                break
+            try:
+                out[key] = float(text.replace(",", "."))
+                break
+            except ValueError:
+                s.out(f"    {text!r} isn't a number")
+    return out
+
+
 # ---------------------------------------------------------------------------- handing over
 
 def wait_for_enable_window(s: Session) -> tuple[float | None, float | None, bool | None]:
@@ -313,6 +334,8 @@ def run_one(s: Session, run: Run, manifest: Manifest, git: dict | None = None) -
             entry["switches_read_back"] = apply_switches(s, run.switches)
         if run.prompt:
             s.out(f"  {run.prompt}")
+        if run.ask:
+            entry["recorded"] = ask_values(s, run.ask)
         s.out(f"  ► Close any PhotonVision tabs. Enable {plan.routine} now; disable when it's done.")
         t0, t1, was_auto = wait_for_enable_window(s)
         entry["enable_window"] = {"t_enable": t0, "t_disable": t1, "autonomous": was_auto}

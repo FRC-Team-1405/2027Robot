@@ -132,7 +132,13 @@ id = "X1a"
 what = "Left on A, Right on B"
 use = { LeftCam = "A", RightCam = "B" }             # or  use = { all = "A" }
 prompt = "Optional text shown before the run"
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)" }   # optional, see below
 ```
+
+`ask` asks for numbers before the hand-over (after `prompt`), one per key: a tape-measured distance, say. Blank
+means "none" (stored as `null`); anything that isn't a number is asked again. The answers go into the run's
+manifest entry as `"recorded": {"left_tape_m": 4.02}`, so the analysis reads them from there. The range
+experiment ([`pv-range/runs.toml`](../../docs/experiments/vision/pv-range/runs.toml)) uses it.
 
 Settings you can name (see [`settings.py`](exprunner/settings.py)): `camera_mode`, `decimate`, `threads`,
 `low_latency`, `multitag`, `refine_edges`, `blur`, `decision_margin`, `pose_iterations`, `hamming`,

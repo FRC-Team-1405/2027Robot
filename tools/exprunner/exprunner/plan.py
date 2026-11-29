@@ -38,6 +38,8 @@ A ``robot`` plan sets PhotonVision on the Pis, hands over for an auto, and fetch
     id = "X1a"
     what = "Left on A, Right on B"
     use = { LeftCam = "A", RightCam = "B" }         # camera -> setting name ("all = "A"" sets every camera)
+    ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)" }   # optional: numbers typed before the run,
+                                                    # stored in manifest.json under the run's "recorded"
 
 The settings a plan can name are in ``settings.py``. See docs/tools/experiment-runner-plan.md.
 """
@@ -70,6 +72,7 @@ class Run:
     boards: list[str] | None = None  # None = the plan's boards
     use: dict[str, str] = field(default_factory=dict)  # robot runs: camera -> setting name
     switches: dict[str, bool] = field(default_factory=dict)  # robot runs: experiment switch -> value
+    ask: dict[str, str] = field(default_factory=dict)  # robot runs: key -> question; the typed number goes in the manifest
 
     def cli_args(self) -> list[str]:
         """The run's options as ``--key value`` pairs, in a stable order."""
@@ -261,7 +264,7 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
         here = f"{where}: run #{i}"
         if not isinstance(r, dict):
             raise PlanError(f"{here}: must be a table")
-        extra = set(r) - {"id", "what", "prompt", "use", "switches"}
+        extra = set(r) - {"id", "what", "prompt", "use", "switches", "ask"}
         if extra:
             raise PlanError(f"{here}: unknown keys {sorted(extra)}")
         rid = r.get("id")
@@ -296,8 +299,14 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
         for text_key in ("what", "prompt"):
             if text_key in r and not isinstance(r[text_key], str):
                 raise PlanError(f"{here}: {text_key!r} must be a string")
+        ask = r.get("ask", {})
+        if not isinstance(ask, dict) or not all(isinstance(q, str) and q for q in ask.values()):
+            raise PlanError(f"{here}: 'ask' is a table of key = \"question\", e.g. ask = {{ left_tape_m = \"Left tape (m)\" }}")
+        bad = [k for k in ask if not re.match(r"^[a-z][a-z0-9_]*$", k)]
+        if bad:
+            raise PlanError(f"{here}: ask keys {bad}: use lower_snake_case")
         runs.append(Run(id=rid, what=r.get("what", ""), prompt=r.get("prompt", ""), use=dict(use),
-                        switches=run_switches))
+                        switches=run_switches, ask=dict(ask)))
     if not runs:
         raise PlanError(f"{where}: no [[runs]]")
     robot = data.get("robot")
