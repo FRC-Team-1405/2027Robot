@@ -8,6 +8,7 @@ short. This is the team's highest-priority vision item (see [TODO.md](../../TODO
 
 | What | Where |
 |---|---|
+| Where this sits among the 2027 vision priorities (read first) | [ADR 0003](../adr/0003-vision-priorities-2027.md) |
 | The analysis, options and decision | [ADR 0002](../adr/0002-photonvision-throughput-limit.md) |
 | Where a frame's milliseconds go (picture) | [frame-time-breakdown.svg](frame-time-breakdown.svg) |
 | Bench measurements (decode, detector, pose, frames in flight) | [pv-frame-cost](../experiments/vision/pv-frame-cost/README.md) |

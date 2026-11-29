@@ -11,8 +11,12 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
 
 - **Left Pi Ethernet at 100 Mbit/s**: partly tested on 11-21 (cable swap, no change; both Pis then read 100). Needs a conclusion, see
   [attempt notes](docs/experiments/coprocessor/left-pi-link-speed/attempt1.md) and [detail](docs/experiments/coprocessor/left-pi-link-speed/README.md).
+- **Pose-solver comparison**: trig solve vs lowest-ambiguity on single tags, and the cost of full-result logging.
+  `python -m exprunner run ../../docs/experiments/vision/pose-solver-comparison/runs.toml`, then `analyze.py replay`.
+  [detail](docs/experiments/vision/pose-solver-comparison/README.md)
 - **Range experiment** (2 / 4 / 6 / 8 m): whether a finer image sees tags farther. Matters before spending
-   effort on faster pipelines. [detail](docs/experiments/vision/pv-range/README.md)
+   effort on faster pipelines. Automated: `python -m exprunner run ../../docs/experiments/vision/pv-range/runs.toml`
+   (from `tools/exprunner`). [detail](docs/experiments/vision/pv-range/README.md)
 - **roboRIO loop overruns**: the four runs (switch off, on, off, on) were recorded on 11-21 but not analyzed. Find the logs (not in `logs/` on this
    machine), run `analyze.py --manifest`, write up the result. [detail](docs/experiments/roborio/loop-overruns/README.md)
 - **ThriftyCam on the robot (redo the 11-29 bench sweep)**: the bench Pi had no fan or regulated power, ran at 85-88 C and reset itself
@@ -35,12 +39,12 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 - **Update the field and game-specific code** (tag rankings, field size, autonomous length) when the 2027
   game is published. The `TODO(2027)` list is in [CLAUDE.md](CLAUDE.md).
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
-  cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`.
-- **HIGHEST PRIORITY: remove the PhotonVision bottleneck** (before the 2027 season, with little time to test a new pipeline).
-  Start at [photonvision-bottleneck.md](docs/vision/photonvision-bottleneck.md). [ADR 0002](docs/adr/0002-photonvision-throughput-limit.md); where a frame's time goes: [diagram](docs/vision/frame-time-breakdown.svg).
-  Ways to get more out of PhotonVision, and well-worn libraries and methods used outside it. Known improvements: decode to grey instead of
-  colour (saves 1.3-2.8 ms; needs a PhotonVision change, no setting exists) and several frames in flight (~4x results/s, ~10 ms later each).
-  The range experiment only decides whether we want finer images, not whether to do this.
+  cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`,
+  `VISION_RAW_RESULT_LOGGING`, `VISION_TRIG_SOLVE_FALLBACK` [pose-solver comparison].
+- **PhotonVision bottleneck: gated, not first** ([ADR 0003](docs/adr/0003-vision-priorities-2027.md)). At one camera per Pi, more
+  results/s barely changes accuracy; it matters again with 2-3 cameras per Pi or if the range experiment favours finer images. Next:
+  measure a Pi running 2 cameras (not built yet). Then grey decode, frames in flight, NPU region finding. Hub:
+  [photonvision-bottleneck.md](docs/vision/photonvision-bottleneck.md).
 - **Camera frame rate: prefer 800x600 @120, decimate 2.** The 11-07 R12 runs gave 112 results/s (vs 101 at @100), but every seventh gap was
   doubled and each result ~4 ms older, so it failed the old bar. Decide at which rate odometry is better (A/B on a real auto), not just results/s.
   (frame-budget B6, which this replaces; [frame-pacing](docs/experiments/vision/pv-frame-pacing/README.md))
