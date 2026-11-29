@@ -49,18 +49,21 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 
 ## Tools and infrastructure
 
-- **Experiment runner**: used live on 11-14; fix what the next session shows. Next candidates: a check that the
-  fetched log really contains the run, converting more experiments to robot plans, bench and robot sessions from
-  one place. [docs/tools/experiment-runner-plan.md](docs/tools/experiment-runner-plan.md), [tools/exprunner](tools/exprunner/README.md)
-- **LogBench usability**: panning on charts, battery insights progress, fetch-and-trim in one step, marking the log
-  the robot is still writing. Details in the list at the bottom.
+- **Experiment runner**: used live on 11-14 and 11-21 (plus the new `exprunner link`); fix what the next session shows.
+  [docs/tools/experiment-runner-plan.md](docs/tools/experiment-runner-plan.md), [tools/exprunner](tools/exprunner/README.md)
+  - Menu: run `exprunner` with no arguments, pick the experiment, then the action (`doctor`, `run`, `analyze`, ...); add it to the VS Code tasks.
+  - `analyze` as a runner action: runs the experiment's `analyze.py` if it has one.
+  - Make a sound when it is ready for the next robot action, so you know it is waiting on you.
+  - Check that the fetched log really contains the run; convert more experiments to robot plans; bench and robot sessions from one place.
+- **Experiments: say what is done and what is next.** A finished section and an unfinished one must be labelled very clearly at the top of the
+  experiment, with the exact command (and an `exprunner` command, when there is one) to start the next part.
+- **LogBench: adopt a standard charting library** instead of hand-built charts (panning, zoom and the rest come with it). Pick one, move the
+  charts over. Click-and-drag panning on the Vision Log and Battery Insights charts is part of this.
+- **LogBench: connect to team 1405 by default** in the live Health Check; no typing the team number and clicking Connect.
+- **LogBench usability**: battery insights progress indicator, fetch-and-trim in one step.
 - **Make every time on a downloaded log agree** (UTC vs local across file names, metadata, LogBench, recordings).
 - **Log more**: NetworkTables clients, and a vision-gap row in the Health Check.
 - **Turn experiment `analyze.py` scripts into LogBench comparisons** where practical.
-- exprunner should be added to the tasks list and when it runs it should allow you to select the experiment in the CLI and then select the action. so its very user friendly. ideally the experiment says run this exp "test name" by doing the following in exp runner doctor, run, analyze. can we make analyze a part of the exp runner? so i can just select analyze on an experiment and it runs the analysis script if there is one? 
-- make the exprunner make a sound when its ready to run the next experiment on the robot to indicate to the user that they need to perform an action.
-- make the live robot health check in logbench assume the 1405 team number and check that by default. there shouldn't be any need to enter the team number in the text field and click the connect button becaues 99% of the time the user is doing the same thing: "1405" -> Connect
-- experiments need to be more clear on next steps/TODO's and how to run them. if there is one section that is completed and another section that hasn't been completed that should be VERY CLEARLY labelled at the top of the experiment. also a exprunner command to kick it off when available.
 
 ## Docs and housekeeping
 
@@ -141,9 +144,6 @@ Older finished items are in `notes/09-22/todos.md`.
       15% FPS. [9-5] *(carried)*
 
 ### Logging and diagnostics
-
-- [ ] **Mark the log the robot is still writing in LogBench's Fetch Bundle list**, so it's obvious
-      before the download that you'll get a snapshot. [11-03, follow-up to the download fix]
 
 - [ ] **Log the robot's NetworkTables clients.** Record `NetworkTableInstance.getConnections()`
       (client name, IP, connect time) once a second. On 10-27 we had to work out from timing gaps
