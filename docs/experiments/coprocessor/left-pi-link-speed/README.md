@@ -78,17 +78,13 @@ That last line often settles it:
 
 The speed also shows in the robot log (`NetSpeedMbps`) after the next robot start, and live in LogBench's Health Check.
 
-## Before you start: write down the setup
+## The setup (as built)
 
-Look at the Left Pi's whole path and fill this in. It decides which tests make sense.
-
-- [ ] **Cable:** the category printed on the jacket (`CAT5e`, `CAT6`, ...), its length, and any damage, kink or a connector
-      with a bent or missing pin or a cracked latch.
-- [ ] **Both ends:** what the other end plugs into (radio port number? a switch?), and how the Right Pi's cable does it.
-- [ ] **Anything in between:** a PoE injector or splitter, a coupler, an adapter. Photograph it; read its label ("10/100" or "1000").
-- [ ] **How the Pi is powered:** over the Ethernet cable (PoE) or a separate power supply. If over the cable, that **splitter or
-      injector** is the first suspect.
-- [ ] Run `python -m exprunner link` and paste the output for both Pis here.
+- Two Orange Pis, each connected by its own very short Ethernet cable straight to a port on the standard VH-109 radio. The cables are
+  unmarked or Cat5e or better, look undamaged and have all their pins.
+- The radio connects to the roboRIO by Ethernet.
+- No PoE, splitters or switches. Each Pi is powered from 5 V through its own regulator (the same type on both).
+- 11-21: the owner swapped a couple of cables on the Left Pi; the Right Pi was not touched. Raw output: [attempt1.md](attempt1.md).
 
 ## The tests
 
@@ -109,7 +105,8 @@ will show next.
 
 | Test | What was changed | Left Pi speed | Right Pi speed | Notes |
 |---|---|---|---|---|
-| Before | nothing | 100 | 1000 | |
+| Before | nothing | 100 | 1000 | Logs of 11-07, 11-10, 11-14 |
+| 11-21 | swapped a couple of Left Pi cables; Right Pi untouched | 100 | 100 | Both ends read "other end offers at most 100". Right dropped to 100 without being touched. Which test steps were done isn't recorded. |
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |

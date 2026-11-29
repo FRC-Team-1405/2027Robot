@@ -9,26 +9,19 @@ In the order to run them. Each detail doc has the commands and what the result w
 robot experiment, run its `analyze.py` **before leaving the robot** and commit its attempt folder (`attempts/<date>/`: `manifest.json`,
 `results.json` and `data/`, the small extract; the full logs stay out of git).
 
-- **Why is the Right camera noisy at 800x600?** The 11-17 crossover ran: Right on 800x600 has 1.5-2.5x the jitter of Left, 1280x800 hides it, so
-   resolution is not proven to help. Re-calibrate/check Right at both resolutions, then replay the logs through the fused pose.
-   [detail](docs/experiments/vision/pv-crossover-odometry/README.md)
-- **Left Pi Ethernet at 100 Mbit/s, Right at 1000**: a step-by-step test (cable, port, splitter, the Pi) with a tool that reads the
-  link and says which end is limiting. About 30 minutes, no robot code. [detail](docs/experiments/coprocessor/left-pi-link-speed/README.md)
-- **Camera mounts: a trustworthy reference for the robot's centreline and heading**, so mount accuracy
-   can be measured, not assumed. Constants stay as they are until then (they match tape).
-   [detail](docs/vision/camera-mount-calibration-notes.md)
+- **Left Pi Ethernet at 100 Mbit/s**: partly tested on 11-21 (cable swap, no change; both Pis then read 100). Needs a conclusion, see
+  [attempt notes](docs/experiments/coprocessor/left-pi-link-speed/attempt1.md) and [detail](docs/experiments/coprocessor/left-pi-link-speed/README.md).
 - **Range experiment** (2 / 4 / 6 / 8 m): whether a finer image sees tags farther. Matters before spending
    effort on faster pipelines. [detail](docs/experiments/vision/pv-range/README.md)
-- **roboRIO loop overruns**: the logging is written behind the switch `RIO_PROCESS_CPU_LOGGING`, and the experiment is now a runner plan
-  (off, on, off, on; 2 minutes each, the runner flips the switch). Deploy `beta`, then `doctor` and `run`.
-   [detail](docs/experiments/roborio/loop-overruns/README.md)
+- **roboRIO loop overruns**: the four runs (switch off, on, off, on) were recorded on 11-21 but not analyzed. Find the logs (not in `logs/` on this
+   machine), run `analyze.py --manifest`, write up the result. [detail](docs/experiments/roborio/loop-overruns/README.md)
 - **ThriftyCam vs the OV9281**: stage 0 bench first (about 1 h, no robot: modes, shutter, does the Pi sustain it), which can end it; then
    range, `CircleFacingTag` with it in the Left slot, replay. Write `runs.toml` after stage 0.
    [detail](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
-- **Frame-cost follow-up (bench)**: 2 workers x 2 threads. Only if the redo says finer images help.
+- **Frame-cost follow-up (bench)**: 2 workers x 2 threads. **Blocked on the range experiment**: only worth doing if finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
-Parked: the automatic camera calibration ("spin and drive"). It didn't agree with the tape because the vision
+Parked: re-checking the Right camera at both resolutions (noisy at 800x600 on 11-17; [detail](docs/experiments/vision/pv-crossover-odometry/README.md)) and the camera-mount centreline reference ([detail](docs/vision/camera-mount-calibration-notes.md)); mount constants stay as they are (they match tape). Also parked: the automatic camera calibration ("spin and drive"). It didn't agree with the tape because the vision
 it relies on isn't accurate enough; revisit after the camera-mount reference work. [detail](docs/vision/camera-autocal-plan.md)
 
 ## Robot software, 2027 preparation
