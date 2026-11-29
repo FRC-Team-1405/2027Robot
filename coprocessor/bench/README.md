@@ -8,6 +8,7 @@ installed; a sync just replaces `~/bench/code`.
 | File | What |
 |---|---|
 | `run.sh` | Entry point: `bash ~/bench/code/run.sh <step> --results DIR [options]`. The steps and options are listed at its top |
+| `camera-survey.sh` | What a camera offers and really delivers: USB link speed, every mode, delivered vs advertised fps. For [ThriftyCam stage 0](../../docs/experiments/vision/thriftycam-vs-ov9281/README.md). Run by hand: `bash ~/bench/code/camera-survey.sh --device /dev/video0` |
 | `java/FrameCost.java` | The timing program. Compiled on the laptop by the runner; on the Pi it runs with PhotonVision's own jar, so it uses exactly PhotonVision's OpenCV and AprilTag libraries |
 
 Steps: `env` (the Pi's clocks, temperatures, PhotonVision version), `capture` (frames from the

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" font-family="Segoe UI,Arial,sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="28" font-size="18" font-weight="bold">Where one PhotonVision frame spends its time (Orange Pi 5, bench medians)</text>
+<text x="20" y="48" fill="#555">Per-stage time on the main thread. Steps run one after another, so results/s = 1000 / total ms, capped by the camera at 100/s.</text>
+<line x1="250" y1="70" x2="250" y2="330" stroke="#ddd"/><text x="250" y="348" text-anchor="middle" fill="#555">0 ms</text>
+<line x1="350" y1="70" x2="350" y2="330" stroke="#ddd"/><text x="350" y="348" text-anchor="middle" fill="#555">5 ms</text>
+<line x1="450" y1="70" x2="450" y2="330" stroke="#ddd"/><text x="450" y="348" text-anchor="middle" fill="#555">10 ms</text>
+<line x1="550" y1="70" x2="550" y2="330" stroke="#ddd"/><text x="550" y="348" text-anchor="middle" fill="#555">15 ms</text>
+<line x1="650" y1="70" x2="650" y2="330" stroke="#ddd"/><text x="650" y="348" text-anchor="middle" fill="#555">20 ms</text>
+<line x1="750" y1="70" x2="750" y2="330" stroke="#ddd"/><text x="750" y="348" text-anchor="middle" fill="#555">25 ms</text>
+<line x1="850" y1="70" x2="850" y2="330" stroke="#ddd"/><text x="850" y="348" text-anchor="middle" fill="#555">30 ms</text>
+<text x="240" y="100" text-anchor="end" font-weight="bold">800x600, decimate 2</text>
+<text x="240" y="117" text-anchor="end" fill="#555">this is our setting</text>
+<rect x="250.0" y="80" width="47.5" height="34" fill="#4c78a8"/>
+<text x="273.8" y="102" text-anchor="middle" font-size="11" fill="white">2.4</text>
+<rect x="297.5" y="80" width="4.1" height="34" fill="#9ecae9"/>
+<rect x="301.6" y="80" width="73.1" height="34" fill="#e8833a"/>
+<text x="338.2" y="102" text-anchor="middle" font-size="11" fill="white">3.7</text>
+<rect x="374.7" y="80" width="22.1" height="34" fill="#6b9b4f"/>
+<text x="404.8" y="96" font-weight="bold">7.3 ms</text><text x="404.8" y="112" fill="#555" font-size="11">101/s on robot (camera-limited)</text>
+<text x="240" y="162" text-anchor="end" font-weight="bold">800x600, decimate 1</text>
+<rect x="250.0" y="142" width="47.5" height="34" fill="#4c78a8"/>
+<text x="273.8" y="164" text-anchor="middle" font-size="11" fill="white">2.4</text>
+<rect x="297.5" y="142" width="4.1" height="34" fill="#9ecae9"/>
+<rect x="301.6" y="142" width="193.6" height="34" fill="#e8833a"/>
+<text x="398.4" y="164" text-anchor="middle" font-size="11" fill="white">9.7</text>
+<rect x="495.2" y="142" width="22.1" height="34" fill="#6b9b4f"/>
+<text x="525.3" y="158" font-weight="bold">13.4 ms</text><text x="525.3" y="174" fill="#555" font-size="11">68/s on robot</text>
+<text x="240" y="224" text-anchor="end" font-weight="bold">1280x800, decimate 2</text>
+<rect x="250.0" y="204" width="101.3" height="34" fill="#4c78a8"/>
+<text x="300.6" y="226" text-anchor="middle" font-size="11" fill="white">5.1</text>
+<rect x="351.3" y="204" width="9.4" height="34" fill="#9ecae9"/>
+<rect x="360.7" y="204" width="155.5" height="34" fill="#e8833a"/>
+<text x="438.4" y="226" text-anchor="middle" font-size="11" fill="white">7.8</text>
+<rect x="516.2" y="204" width="26.6" height="34" fill="#6b9b4f"/>
+<text x="529.5" y="226" text-anchor="middle" font-size="11" fill="white">1.3</text>
+<text x="550.8" y="220" font-weight="bold">14.6 ms</text><text x="550.8" y="236" fill="#555" font-size="11">63/s on robot</text>
+<text x="240" y="286" text-anchor="end" font-weight="bold">1280x800, decimate 1</text>
+<rect x="250.0" y="266" width="101.3" height="34" fill="#4c78a8"/>
+<text x="300.6" y="288" text-anchor="middle" font-size="11" fill="white">5.1</text>
+<rect x="351.3" y="266" width="9.4" height="34" fill="#9ecae9"/>
+<rect x="360.7" y="266" width="440.1" height="34" fill="#e8833a"/>
+<text x="580.7" y="288" text-anchor="middle" font-size="11" fill="white">22.0</text>
+<rect x="800.8" y="266" width="26.6" height="34" fill="#6b9b4f"/>
+<text x="814.1" y="288" text-anchor="middle" font-size="11" fill="white">1.3</text>
+<text x="835.4" y="282" font-weight="bold">28.9 ms</text><text x="835.4" y="298" fill="#555" font-size="11">not run on robot</text>
+<line x1="450" y1="68" x2="450" y2="330" stroke="#c0392b" stroke-width="2" stroke-dasharray="5,3"/><text x="455" y="64" fill="#c0392b" font-size="11">10 ms: the camera's frame gap at 100/s</text>
+<rect x="20" y="372" width="14" height="14" fill="#4c78a8"/><text x="40" y="384">Decode JPEG to colour</text>
+<rect x="226.20000000000002" y="372" width="14" height="14" fill="#9ecae9"/><text x="246.20000000000002" y="384">Colour to grey</text>
+<rect x="382.0" y="372" width="14" height="14" fill="#e8833a"/><text x="402.0" y="384">AprilTag detector (8 threads)</text>
+<rect x="645.8" y="372" width="14" height="14" fill="#6b9b4f"/><text x="665.8" y="384">Pose solve</text>
+<text x="20" y="418" fill="#222">Decoding straight to grey (not in stock PhotonVision) would remove 1.3 ms at 800x600 and 2.8 ms at 1280x800 (decode to grey, and the colour-to-grey step).</text>
+<text x="20" y="438" fill="#555">Not shown: waiting for the camera (step 1), publishing the result (step 7), and dashboard streams (own thread). Source: docs/experiments/vision/pv-frame-cost, left Pi.</text>
+<text x="20" y="456" fill="#555">Bench sums are within about 13% of the robot's measured time per frame (14.6 ms at 800x600 dec 1, 15.9 ms at 1280x800 dec 2).</text>
+</svg>

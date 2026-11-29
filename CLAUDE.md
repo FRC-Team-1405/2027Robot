@@ -30,6 +30,12 @@ that machine (e.g. Stephen on this laptop, individual students on their own mach
 
 This applies going forward; it is not a request to rewrite existing history.
 
+## If it isn't documented, it didn't happen
+
+A test, check, experiment or fix counts as done only when its **result is written down** (notes, the experiment's `results.json` or write-up, the
+Done list). A to-do item with no recorded result is **still open**: never assume it was done, never tick or remove it on a guess. When
+reviewing `TODO.md`, treat a missing result as "not done" and ask the user to re-run it or point at the record.
+
 ## Architecture
 
 This is a WPILib 2026.2.1 command-based robot project for FRC Team 1405. Key libraries: CTRE Phoenix 6 (motors + swerve), PathPlanner, PhotonVision, AdvantageKit.
@@ -63,6 +69,8 @@ To log a field: add `@AutoLogOutput(key = "Subsystem/FieldName")` to any instanc
 
 Camera configs (names, transforms, intrinsics) live in `VisionConstants.CONFIGS`. Two cameras: `"Left"` and `"Right"`.
 
+**The PhotonVision bottleneck** (results/s limited by one frame per camera in flight; the top vision priority): start at `docs/vision/photonvision-bottleneck.md`.
+
 ### Feature switches
 
 **Every robot-code change goes behind a feature switch until its performance cost is measured**, unless it is clearly negligible. A change under validation goes in `constants/ExperimentSwitches.java` (an AdvantageKit `LoggedNetworkBoolean`, flippable while the robot code runs, so the experiment runner can toggle it, verify it and record it with each run; mark it `VALIDATE-THEN-REMOVE` and list it in `TODO.md`), and gets a `runs.toml` that toggles it (off/on/off/on, same maneuver). Delete the switch (keep or drop the code) once validated. Whenever you would write "next time on the robot, do X", write an experiment plan instead. `constants/FeatureSwitches.java` contains settled `public static final boolean` flags. All vision improvement candidates (P1/P2/P3) are switches that default to `false` (2026 behavior baseline), allowing scientific A/B comparison against real match logs. See `docs/vision/vision-testing-protocol.md` for the measurement methodology.
@@ -91,7 +99,7 @@ Camera configs (names, transforms, intrinsics) live in `VisionConstants.CONFIGS`
 
 ### Experiments
 
-Robot test write-ups live in `docs/experiments/<area>/YYYY-MM-DD-<slug>/` (README from
+Robot test write-ups live in `docs/experiments/<area>/<slug>/` (no date in the name; each run of it is `attempts/<date>/` holding its `manifest.json`, `data/` and `results.json`; README from
 `docs/experiments/_template.md`, plus an `analyze.py` that regenerates every number from the
 gitignored logs, and its `results.json`). `notes/<date>/` stays the rough lab notebook and links to
 the write-up. Index and conventions: `docs/experiments/README.md`.

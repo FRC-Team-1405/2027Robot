@@ -1,0 +1,1225 @@
+{
+ "experiment": "VIS-pv-crossover-odometry",
+ "runs": {
+  "X1b": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "A",
+     "RightCam": "B"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:27:37Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 282.409171,
+     "t_disable": 301.893174,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (32.4 of 32.8 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 26726400,
+     "fetch_seconds": 89.9
+    },
+    "finished": "2026-11-18T01:30:50Z"
+   }
+  },
+  "X1a": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "A",
+     "RightCam": "B"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:30:50Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 417.22387,
+     "t_disable": 437.912844,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (41.6 of 41.7 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 39583744,
+     "fetch_seconds": 54.9
+    },
+    "finished": "2026-11-18T01:32:31Z"
+   }
+  },
+  "AA1": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "A",
+     "RightCam": "A"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:32:31Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 510.421607,
+     "t_disable": 531.011938,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (50.7 of 50.9 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 48689152,
+     "fetch_seconds": 61.8
+    },
+    "finished": "2026-11-18T01:34:11Z"
+   }
+  },
+  "X2a": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "B",
+     "RightCam": "A"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:34:11Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 676.884296,
+     "t_disable": 696.775522,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203536",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203536"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203536",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203536"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (67.6 of 67.8 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 64757760,
+     "fetch_seconds": 82.6
+    },
+    "finished": "2026-11-18T01:37:18Z"
+   }
+  },
+  "X1c": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "A",
+     "RightCam": "B"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:37:18Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 798.174449,
+     "t_disable": 819.170429,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203536",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203536"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203536",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203536"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203737",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203737"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203737",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203737"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (78.7 of 78.8 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 76554240,
+     "fetch_seconds": 84.6
+    },
+    "finished": "2026-11-18T01:39:22Z"
+   }
+  },
+  "AA2": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "A",
+     "RightCam": "A"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:39:22Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 928.410887,
+     "t_disable": 950.111864,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203536",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203536"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203536",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203536"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203737",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203737"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203737",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203737"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203947",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203947"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203947",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203947"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (91.9 of 92.1 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 89419776,
+     "fetch_seconds": 95.2
+    },
+    "finished": "2026-11-18T01:41:44Z"
+   }
+  },
+  "X2c": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "B",
+     "RightCam": "A"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:41:44Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 1218.720869,
+     "t_disable": 1238.808925,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203536",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203536"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203536",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203536"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203737",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203737"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203737",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203737"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203947",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203947"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203947",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203947"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-204437",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-204437"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-204438",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-204438"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (122.7 of 123.1 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 117850112,
+     "fetch_seconds": 134.3
+    },
+    "finished": "2026-11-18T01:47:12Z"
+   }
+  },
+  "X2b": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {
+     "LeftCam": "B",
+     "RightCam": "A"
+    },
+    "asked": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "exposure": 80.0,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "started": "2026-11-18T01:47:12Z",
+    "git": {
+     "sha": "c6882947889b",
+     "branch": "feature/experiment-attempts",
+     "dirty": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "1280x800 MJPG @100"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 8,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 30,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 80.0,
+      "brightness": 25,
+      "gain": 25,
+      "camera_mode": "800x600 MJPG @100"
+     }
+    },
+    "enable_window": {
+     "t_enable": 1379.201499,
+     "t_disable": 1407.633677,
+     "autonomous": true
+    },
+    "log": {
+     "name": "akit_26-11-18_01-24-37.wpilog",
+     "path": "akit_26-11-18_01-24-37.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202608",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202608"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202609",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202609"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-202901",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-202901"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-202901",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-202901"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203116",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203116"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203116",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203116"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203249",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203249"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203249",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203249"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203536",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203536"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203536",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203536"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203737",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203737"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203737",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203737"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-203947",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-203947"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-203947",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-203947"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-204437",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-204437"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-204438",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-204438"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0034-20261117-204718",
+       "pi": "LeftPi",
+       "path": "akit_26-11-18_01-24-37.vision/LeftCam/boot0034-20261117-204718"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0069-20261117-204718",
+       "pi": "RightPi",
+       "path": "akit_26-11-18_01-24-37.vision/RightCam/boot0069-20261117-204718"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-18_01-24-37.wpilog, so this bundle has it up to the moment of the download (136.7 of 136.9 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 134242304,
+     "fetch_seconds": 122.6
+    },
+    "finished": "2026-11-18T01:49:49Z"
+   }
+  }
+ },
+ "history": [],
+ "baseline_recorded": null,
+ "baseline": null,
+ "baseline_switches": null
+}

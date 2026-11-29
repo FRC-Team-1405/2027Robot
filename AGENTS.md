@@ -3,6 +3,12 @@
 Guidance for AI coding agents (Claude Code, Codex, or otherwise) working in this repo.
 See `CLAUDE.md` for build commands and project architecture.
 
+## If it isn't documented, it didn't happen
+
+A test, check, experiment or fix counts as done only when its **result is written down** (notes, the experiment's `results.json` or write-up, the
+Done list). A to-do item with no recorded result is **still open**: never assume it was done, never tick or remove it on a guess. When
+reviewing `TODO.md`, treat a missing result as "not done" and ask the user to re-run it or point at the record.
+
 ## Commit and PR attribution
 
 Every commit and PR must read as coming from the human at the keyboard, identified by
