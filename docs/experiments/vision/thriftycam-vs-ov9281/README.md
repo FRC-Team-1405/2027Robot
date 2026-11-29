@@ -276,8 +276,8 @@ not in a steady state.**
 - The `low_latency` rows (32 fps at 1280x720, 28 at 1600x1304) are low against their baselines but ran early on a hot Pi;
   repeat before believing it.
 
-Next: fix the Pi's power/cooling, then rerun both sweeps (the interleaved baselines will say whether it is steady), then
-calibrate and sweep again with a tag in view.
+Next: redo it on the robot Pi (regulated power, fan): follow [robot-session.md](robot-session.md), which starts with a gate
+check that the Pi survives decimate 1, then calibrates both modes and runs the sweeps with a tag in view.
 
 ### Verdicts
 
