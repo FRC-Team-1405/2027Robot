@@ -30,6 +30,12 @@ that machine (e.g. Stephen on this laptop, individual students on their own mach
 
 This applies going forward; it is not a request to rewrite existing history.
 
+## If it isn't documented, it didn't happen
+
+A test, check, experiment or fix counts as done only when its **result is written down** (notes, the experiment's `results.json` or write-up, the
+Done list). A to-do item with no recorded result is **still open**: never assume it was done, never tick or remove it on a guess. When
+reviewing `TODO.md`, treat a missing result as "not done" and ask the user to re-run it or point at the record.
+
 ## Architecture
 
 This is a WPILib 2026.2.1 command-based robot project for FRC Team 1405. Key libraries: CTRE Phoenix 6 (motors + swerve), PathPlanner, PhotonVision, AdvantageKit.
