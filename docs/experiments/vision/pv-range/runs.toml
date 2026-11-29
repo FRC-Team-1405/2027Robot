@@ -1,0 +1,240 @@
+# Run plan for the PhotonVision range experiment (README.md next to this file).
+#
+# From tools/exprunner:
+#   python -m exprunner check  ../../docs/experiments/vision/pv-range/runs.toml
+#   python -m exprunner doctor ../../docs/experiments/vision/pv-range/runs.toml
+#   python -m exprunner run    ../../docs/experiments/vision/pv-range/runs.toml
+#   python -m exprunner finish ../../docs/experiments/vision/pv-range/runs.toml
+# Then, from the repo root: python docs/experiments/vision/pv-range/analyze.py
+#
+# One run = one robot position x one camera setting, about 10 s enabled, robot standing still. Per run the
+# runner sets both cameras in PhotonVision (mode, decimate, ...), checks the Pi publisher reports them, sets
+# the robot-code switches, and hands over; you enable teleop, leave the sticks alone, and disable after ~10 s.
+# The first run at each position asks you to move the robot to that tape mark and type the tape distance
+# (camera lens to tag centre, metres) for each camera; it is stored in manifest.json ("recorded").
+#
+# Setting order within a position follows a balanced Latin square (Williams design for 4 settings):
+#   D2: S0 S1 S3 S2    D4: S1 S2 S0 S3    D6: S2 S3 S1 S0    D8: S3 S0 S2 S1
+#   A4: S0 S1 S3 S2    A6: S2 S3 S1 S0    (A4 and A6 use two rows that are each other's reverse)
+# Over D2-D8 every setting is in every slot once and follows every other setting once, so slow drift within
+# a position (battery, Pi temperature, the robot settling) doesn't line up with one setting.
+#
+# Switches, every run: VISION_RAW_RESULT_LOGGING = true logs every PhotonVision result in full, so the
+# pose-solver comparison can use these tape-measured runs as ground truth. VISION_TRIG_SOLVE_FALLBACK =
+# false pins the single-tag solver to the 2026 behaviour (lowest ambiguity), so a switch left on from
+# another session can't change the estimates between runs.
+
+experiment = "VIS-pv-range"
+kind = "robot"
+routine = "teleop with the sticks untouched (robot still) for about 10 s"
+cameras = ["LeftPi/LeftCam", "RightPi/RightCam"]
+
+# Every setting starts from these: threads 8, Low Latency off, exposure 80 and gain 25 on both cameras
+# (the same as the crossover experiment).
+[defaults]
+threads = 8
+low_latency = false
+exposure = 80.0
+gain = 25
+
+[settings.S0]          # baseline: the 10-27 recommendation
+camera_mode = "800x600 MJPG @100"
+decimate = 3
+
+[settings.S1]          # the competition setting
+camera_mode = "800x600 MJPG @100"
+decimate = 2
+
+[settings.S2]          # finest image at 800x600 (runs at ~67 results/s, 11-07)
+camera_mode = "800x600 MJPG @100"
+decimate = 1
+
+[settings.S3]          # higher resolution (runs at ~63 results/s, 11-07)
+camera_mode = "1280x800 MJPG @100"
+decimate = 2
+
+# ---------------------------------------------------------------- D2: 2 m, straight on to the tag
+
+[[runs]]
+id = "D2-S0"
+what = "D2 (2 m, straight on to the tag), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark D2 (2 m, straight on to the tag); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "D2-S1"
+what = "D2 (2 m, straight on to the tag), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D2: do not move or touch it."
+
+[[runs]]
+id = "D2-S3"
+what = "D2 (2 m, straight on to the tag), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D2: do not move or touch it."
+
+[[runs]]
+id = "D2-S2"
+what = "D2 (2 m, straight on to the tag), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D2: do not move or touch it."
+
+# ---------------------------------------------------------------- D4: 4 m, straight on
+
+[[runs]]
+id = "D4-S1"
+what = "D4 (4 m, straight on), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark D4 (4 m, straight on); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "D4-S2"
+what = "D4 (4 m, straight on), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D4: do not move or touch it."
+
+[[runs]]
+id = "D4-S0"
+what = "D4 (4 m, straight on), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D4: do not move or touch it."
+
+[[runs]]
+id = "D4-S3"
+what = "D4 (4 m, straight on), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D4: do not move or touch it."
+
+# ---------------------------------------------------------------- D6: 6 m, straight on
+
+[[runs]]
+id = "D6-S2"
+what = "D6 (6 m, straight on), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark D6 (6 m, straight on); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "D6-S3"
+what = "D6 (6 m, straight on), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D6: do not move or touch it."
+
+[[runs]]
+id = "D6-S1"
+what = "D6 (6 m, straight on), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D6: do not move or touch it."
+
+[[runs]]
+id = "D6-S0"
+what = "D6 (6 m, straight on), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D6: do not move or touch it."
+
+# ---------------------------------------------------------------- D8: 8 m, straight on (or as far as the space allows)
+
+[[runs]]
+id = "D8-S3"
+what = "D8 (8 m, straight on (or as far as the space allows)), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark D8 (8 m, straight on (or as far as the space allows)); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "D8-S0"
+what = "D8 (8 m, straight on (or as far as the space allows)), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D8: do not move or touch it."
+
+[[runs]]
+id = "D8-S2"
+what = "D8 (8 m, straight on (or as far as the space allows)), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D8: do not move or touch it."
+
+[[runs]]
+id = "D8-S1"
+what = "D8 (8 m, straight on (or as far as the space allows)), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on D8: do not move or touch it."
+
+# ---------------------------------------------------------------- A4: 4 m, about 45 degrees to the tag
+
+[[runs]]
+id = "A4-S0"
+what = "A4 (4 m, about 45 degrees to the tag), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark A4 (4 m, about 45 degrees to the tag); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "A4-S1"
+what = "A4 (4 m, about 45 degrees to the tag), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A4: do not move or touch it."
+
+[[runs]]
+id = "A4-S3"
+what = "A4 (4 m, about 45 degrees to the tag), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A4: do not move or touch it."
+
+[[runs]]
+id = "A4-S2"
+what = "A4 (4 m, about 45 degrees to the tag), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A4: do not move or touch it."
+
+# ---------------------------------------------------------------- A6: 6 m, about 45 degrees to the tag
+
+[[runs]]
+id = "A6-S2"
+what = "A6 (6 m, about 45 degrees to the tag), setting S2"
+use = { all = "S2" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "MOVE the robot to tape mark A6 (6 m, about 45 degrees to the tag); only that one tag in view of each camera. Tape-measure each camera lens to the tag centre and type both below."
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)", right_tape_m = "RightCam lens to tag centre, by tape (m)" }
+
+[[runs]]
+id = "A6-S3"
+what = "A6 (6 m, about 45 degrees to the tag), setting S3"
+use = { all = "S3" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A6: do not move or touch it."
+
+[[runs]]
+id = "A6-S1"
+what = "A6 (6 m, about 45 degrees to the tag), setting S1"
+use = { all = "S1" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A6: do not move or touch it."
+
+[[runs]]
+id = "A6-S0"
+what = "A6 (6 m, about 45 degrees to the tag), setting S0"
+use = { all = "S0" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "The robot stays on A6: do not move or touch it."

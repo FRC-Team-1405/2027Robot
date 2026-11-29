@@ -1,0 +1,84 @@
+# Run plan for the pose-solver comparison (README.md next to this file).
+#
+# Two things in one session, both robot-code switches flipped by the runner (no redeploy):
+#   1. VISION_RAW_RESULT_LOGGING: logs every PhotonVision result in full. On in the C runs, so the replay can solve
+#      every frame with every PhotonLib strategy (PoseSolverComparison). Off/on pairs (L runs) measure its cost.
+#   2. VISION_TRIG_SOLVE_FALLBACK: the robot's own single-tag fallback, LOWEST_AMBIGUITY (off) vs
+#      PNP_DISTANCE_TRIG_SOLVE (on), alternated off / on / off / on with logging on, to confirm on the fused pose
+#      what the replay predicts.
+#
+# From tools/exprunner:
+#   python -m exprunner doctor ../../docs/experiments/vision/pose-solver-comparison/runs.toml
+#   python -m exprunner run    ../../docs/experiments/vision/pose-solver-comparison/runs.toml
+#   python -m exprunner finish ../../docs/experiments/vision/pose-solver-comparison/runs.toml
+# Then, from the repo root: python docs/experiments/vision/pose-solver-comparison/analyze.py replay, run the
+# replay.ps1 it writes in a normal terminal (Gradle), then analyze.py (see the README, Reproduce).
+#
+# Needs a robot code build with both switches (ExperimentSwitches.java) deployed. Cameras stay at the competition
+# setting (800x600 @100, decimate 2): the replay uses VisionConstants' 800x600 intrinsics.
+
+experiment = "VIS-pose-solver-comparison"
+kind = "robot"
+routine = "CircleFacingTag_Tag10"
+cameras = ["LeftPi/LeftCam", "RightPi/RightCam"]
+
+[defaults]
+decimate = 2
+threads = 8
+low_latency = false
+exposure = 80.0
+gain = 25
+
+[settings.A]
+camera_mode = "800x600 MJPG @100"
+
+# Cost of full-result logging: off / on / off / on, same maneuver.
+[[runs]]
+id = "L0a"
+what = "Raw-result logging off (cost reference), 2026 fallback"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = false, VISION_TRIG_SOLVE_FALLBACK = false }
+prompt = "Same battery for every run. Close every dashboard except the Driver Station."
+
+[[runs]]
+id = "L1a"
+what = "Raw-result logging on, 2026 fallback"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+
+[[runs]]
+id = "L0b"
+what = "Raw-result logging off"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = false, VISION_TRIG_SOLVE_FALLBACK = false }
+
+[[runs]]
+id = "L1b"
+what = "Raw-result logging on, 2026 fallback"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+
+# The robot's own fallback, logging on throughout (every C run also feeds the replay comparison).
+[[runs]]
+id = "C0a"
+what = "Fallback LOWEST_AMBIGUITY (2026)"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+
+[[runs]]
+id = "C1a"
+what = "Fallback PNP_DISTANCE_TRIG_SOLVE"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = true }
+
+[[runs]]
+id = "C0b"
+what = "Fallback LOWEST_AMBIGUITY (2026)"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = false }
+
+[[runs]]
+id = "C1b"
+what = "Fallback PNP_DISTANCE_TRIG_SOLVE"
+use = { all = "A" }
+switches = { VISION_RAW_RESULT_LOGGING = true, VISION_TRIG_SOLVE_FALLBACK = true }

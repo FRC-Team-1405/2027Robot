@@ -37,6 +37,22 @@ public interface VisionIO {
         // rawTagIdsFlat is all those IDs concatenated in order.
         public int[] rawTagCountsPerResult = new int[0];
         public int[] rawTagIdsFlat = new int[0];
+
+        // Every pipeline result with targets this cycle, in full, as PhotonLib packet bytes (before tag
+        // pruning), concatenated; rawResultByteLengths[k] is the length of result k. Empty unless the
+        // VISION_RAW_RESULT_LOGGING experiment switch is on. Decode with
+        // PhotonPipelineResult.photonStruct.unpack(new Packet(bytes)). Lets pose solvers be compared in replay.
+        public byte[] rawResultBytes = new byte[0];
+        public int[] rawResultByteLengths = new int[0];
+    }
+
+    /** The robot's field-relative heading, recorded once per loop as an input so replay sees the same heading
+     *  the robot had (the drivetrain itself is not replayed). Used by heading-based pose solvers. */
+    @AutoLog
+    public static class VisionHeadingInputs {
+        public boolean valid = false;
+        public double timestampSec = 0.0;
+        public double headingRad = 0.0;
     }
 
     /** Human-readable name used as the Logger key suffix. */
@@ -46,4 +62,7 @@ public interface VisionIO {
     public default double getTrustScalar() { return 1.0; }
 
     public default void updateInputs(VisionIOInputs inputs) {}
+
+    /** The robot's field-relative heading at an FPGA timestamp, for heading-based pose solvers. Call every loop. */
+    public default void addHeadingData(double timestampSec, edu.wpi.first.math.geometry.Rotation2d heading) {}
 }

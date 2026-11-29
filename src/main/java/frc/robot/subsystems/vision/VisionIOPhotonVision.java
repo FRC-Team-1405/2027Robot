@@ -4,6 +4,7 @@ import java.util.List;
 
 import edu.wpi.first.cscore.OpenCvLoader;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import frc.robot.subsystems.vision.VisionConstants.CameraConfig;
 
@@ -77,5 +78,23 @@ public class VisionIOPhotonVision implements VisionIO {
         if (n > 0) {
             inputs.latestResultTimestampSec = raw.get(n - 1).timestampSec();
         }
+
+        List<byte[]> packets = camera.flushRawResultBytes();
+        int totalBytes = 0;
+        for (byte[] b : packets) totalBytes += b.length;
+        inputs.rawResultBytes = new byte[totalBytes];
+        inputs.rawResultByteLengths = new int[packets.size()];
+        int byteOffset = 0;
+        for (int k = 0; k < packets.size(); k++) {
+            byte[] b = packets.get(k);
+            System.arraycopy(b, 0, inputs.rawResultBytes, byteOffset, b.length);
+            inputs.rawResultByteLengths[k] = b.length;
+            byteOffset += b.length;
+        }
+    }
+
+    @Override
+    public void addHeadingData(double timestampSec, Rotation2d heading) {
+        camera.addHeadingData(timestampSec, heading);
     }
 }

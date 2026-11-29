@@ -43,4 +43,19 @@ public final class ExperimentSwitches {
      *  Default false until its own cost is measured (slow-loop share and RIO/CpuPct with it on vs off).
      *  Experiment: docs/experiments/roborio/loop-overruns/runs.toml. */
     public static final Switch RIO_PROCESS_CPU_LOGGING = new Switch("RIO_PROCESS_CPU_LOGGING", false);
+
+    /** VALIDATE-THEN-REMOVE. Log every PhotonVision pipeline result in full (targets, corners, per-tag poses,
+     *  multi-tag result: PhotonLib's own packet bytes) as a vision input, so pose solvers can be compared in
+     *  replay on real data (PoseSolverComparison, run with AKIT_LOG_PATH=... simulateJava).
+     *  true  = logged (Vision/<cam>/RawResultBytes, RawResultByteLengths). false = not logged.
+     *  Default false until its cost is measured: loop time (Timing/Vision/<cam>/ReadInputs) and log size per
+     *  minute, on vs off. Experiment: docs/experiments/vision/pose-solver-comparison/runs.toml. */
+    public static final Switch VISION_RAW_RESULT_LOGGING = new Switch("VISION_RAW_RESULT_LOGGING", false);
+
+    /** VALIDATE-THEN-REMOVE. Single-tag fallback when PhotonVision has no multi-tag result.
+     *  true  = PNP_DISTANCE_TRIG_SOLVE: the tag's distance and angle plus the robot's gyro heading (no
+     *          ambiguity flips). false = LOWEST_AMBIGUITY (2026 behavior).
+     *  Default false: the 2026 baseline. Decide from the replay comparison first, then confirm on the robot.
+     *  Experiment: docs/experiments/vision/pose-solver-comparison/runs.toml. */
+    public static final Switch VISION_TRIG_SOLVE_FALLBACK = new Switch("VISION_TRIG_SOLVE_FALLBACK", false);
 }
