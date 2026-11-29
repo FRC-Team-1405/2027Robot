@@ -467,9 +467,14 @@ function Step-Camera {
         Write-Action ("Open http://{0}:5800/#/dashboard and click the 'camera matching tab' link (or the camera-config icon)," -f $script:Pi)
         Write-Info '  then click ACTIVATE on your USB camera. You should see it switch to "Active".'
         if ($tries -eq 1 -and -not $Yes) { try { Start-Process ("http://{0}:5800/#/dashboard" -f $script:Pi) } catch {} }
-        if ($Yes) { Add-Result 'ACTION' 'Camera' 'camera not activated in PhotonVision'; Stop-Run 'Camera not activated.' }
-        Wait-Enter 'Activate the camera, then'
-        if ($tries -ge 8) { Add-Result 'FAIL' 'Camera' 'no stream'; Stop-Run 'No camera stream after several tries.' }
+        # A camera that isn't activated yet is a warning, not a failure: the rest of the setup doesn't need it.
+        $giveUp = $Yes -or $tries -ge 8 -or -not (Ask-YesNo 'Check again now? (No = carry on without the camera; re-run later)' $true)
+        if ($giveUp) {
+            Write-Warn2 'Continuing without a camera stream; activate the camera in PhotonVision and re-run to finish the camera setup.'
+            Add-Result 'ACTION' 'Camera' 'camera not activated in PhotonVision - re-run after activating it'
+            $script:RawPorts = @()
+            return
+        }
     }
     Write-Pass ("PhotonVision is serving streams on port(s): " + ($ports -join ', '))
     # PhotonVision numbers streams per camera: input (RAW) = 1181 + 2*i, output (PROCESSED) = 1182 + 2*i.
