@@ -30,6 +30,21 @@ Pis. It confirms the main claims and answers two open questions; the text below 
   camera's 100/s, so the decision above stands until the range experiment says a finer image
   is worth having.
 
+## Known improvement: decode to grey (not available as a setting)
+
+AprilTag detection only needs grey, but stock PhotonVision decodes every frame to **colour** and then converts it back to grey
+(steps 2-3 below), even for our mono OV9281. The bench measured the cost on the Pi: **1.3 ms per frame at 800x600 and 2.8 ms at
+1280x800**, about 15-20% of the frame's time on the main thread (see the [diagram](../vision/frame-time-breakdown.svg)).
+
+- **There is no PhotonVision setting to turn this off.** It needs a change in PhotonVision (`USBFrameProvider` asks for grey instead
+  of colour), either upstream or in our own build. The OV9281's JPEGs are 3-channel, but decoding them to grey works and was measured.
+- **It also applies to colour cameras** that send MJPEG, such as the ThriftyCam if it does: decoding a colour JPEG straight to grey
+  skips the colour work too. So the ThriftyCam comparison should use the same decode path for both cameras, and stage 0 should
+  check what the ThriftyCam sends.
+- At 800x600 decimate 2 we are already camera-limited at 100/s, so today the gain is spare CPU, not more results/s. It matters at
+  finer settings.
+- **When setting up a mono camera:** nothing to switch off today. Until PhotonVision is changed, expect the colour decode cost above.
+
 ## Summary
 
 **The question:** higher resolution and lower decimate cut results/s badly (1280x800 dec 2: 63/s;

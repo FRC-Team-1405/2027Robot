@@ -72,7 +72,7 @@ Plug it into a USB3 port on one Pi (blue port; confirm with `lsusb -t` that it e
 | 0d | Run the **frame-cost bench** (`coprocessor/bench/`, the `pv-frame-cost` steps) on it: results/s and ms per frame for each candidate mode, decimate 1/2/3, with 1 and 4 frames in flight. | bench `result.json` |
 | 0e | Compare with the OV9281 numbers already in `pv-frame-cost`. **Stop here if** no ThriftyCam mode beats 800x600 @100 on results/s *or* offers more pixels on tag at an equal rate. | decision |
 
-Colour: if it sends colour MJPG, note the decode cost (ADR 0002 O2: grey decode saves 1.3-2.8 ms on the OV9281).
+Colour: if it sends colour MJPG, note the decode cost. Stock PhotonVision decodes everything to colour then grey, for the mono OV9281 too, so the two cameras pay the same today; decoding straight to grey would save about 1.3-2.8 ms on either ([ADR 0002](../../../adr/0002-photonvision-throughput-limit.md), "Known improvement"). Compare them on the same decode path.
 A colour camera cannot use that shortcut, so expect a per-frame penalty and measure it in 0d.
 
 ThriftyCam facts to fill in (do not trust memory; take from the vendor):

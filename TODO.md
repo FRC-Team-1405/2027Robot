@@ -36,7 +36,7 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
   cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`.
 - **Look for more speed in the vision pipeline** ([ADR 0002](docs/adr/0002-photonvision-throughput-limit.md), where a frame's time goes:
   [diagram](docs/vision/frame-time-breakdown.svg)): ways to get more out of PhotonVision, and well-worn libraries and methods used outside it.
-  Grey decode saves only 1.3-2.8 ms, a small squeeze; frames in flight is the big lever (~4x results/s, ~10 ms later each). Blocked on the range
+  Known improvement, written down in the ADR: decode to grey instead of colour (saves 1.3-2.8 ms; needs a PhotonVision change, no setting exists); frames in flight is the big lever (~4x results/s, ~10 ms later each). Blocked on the range
   experiment for deciding whether we want finer images at all.
 - **Rework the camera health score**: it began as a still-robot calibration indicator and is being stretched to more uses; not used right now
   ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)).
