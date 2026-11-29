@@ -1,0 +1,68 @@
+# Condition plan for sweep.py (README.md next to this file, "Stage 0b: the sweep").
+# One condition = baseline + the camera mode being swept + that condition's changes. Anything not named stays at the
+# baseline, so a condition differs from the baseline in exactly what its id says.
+#
+#   python sweep.py --mode "1280x720 MJPG @60"        # after calibrating that mode
+#   python sweep.py --mode "1280x720 MJPG @60" --dry-run   # list the conditions, touch nothing
+#
+# Setting names are the exprunner ones (tools/exprunner/exprunner/settings.py) plus `solvepnp` (PhotonVision's 3D switch).
+
+[timing]
+settle_s = 3          # after changing settings, before measuring (PhotonVision rebuilds the pipeline)
+mode_settle_s = 8     # after changing the camera mode (the camera restarts)
+measure_s = 20        # one condition's measurement window (PhotonVision sends results at ~10 Hz, so ~200 samples)
+cool_to_c = 0         # 0 = don't wait. >0 = before each condition wait until the CPU is below this (cool_timeout_s max)
+cool_timeout_s = 120
+
+# The competition settings (decimate 2, 8 threads); exposure is the ThriftyCam's own, raw units, set after the exposure
+# group has shown what works in the shop light. Run the exposure group FIRST on a new scene and put its winner here.
+[baseline]
+decimate = 2
+threads = 8
+low_latency = false
+multitag = false
+refine_edges = true
+auto_exposure = false
+exposure = 20
+solvepnp = false
+
+baseline_repeats = 3  # the baseline runs first, in the middle and last: its spread is the noise floor and shows drift/heat
+
+[[groups]]
+name = "decimate x threads"
+what = "Detector cost: how many frames per second, and how much latency, for each decimation and thread count"
+grid = { decimate = [1, 2, 3], threads = [2, 4, 8] }
+
+[[groups]]
+name = "pipeline switches"
+what = "Does low-latency mode or edge refinement change speed?"
+conditions = [
+    { id = "low_latency", low_latency = true },
+    { id = "no_refine_edges", refine_edges = false },
+]
+
+[[groups]]
+name = "exposure"
+what = "Raw exposure (PhotonVision's pipeline range is 1-100). Long exposure can cap the frame rate and blurs a moving tag; short ones may be too dark. Detections need a tag in view"
+grid = { exposure = [5, 10, 20, 50, 100] }
+
+[[groups]]
+name = "3D pose"
+what = "Cost of solving tag poses (needs this mode calibrated in PhotonVision; skipped otherwise)"
+needs_calibration = true
+conditions = [
+    { id = "solvepnp", solvepnp = true },
+    { id = "solvepnp_multitag", solvepnp = true, multitag = true },
+    { id = "solvepnp_iter10", solvepnp = true, pose_iterations = 10 },
+    { id = "solvepnp_iter100", solvepnp = true, pose_iterations = 100 },
+]
+
+[[groups]]
+name = "camera modes"
+what = "Every MJPG mode at the baseline pipeline. Mode-independent, so it only runs with --with-modes (do it once)"
+only_with_modes = true
+conditions = [
+    { id = "mode_1600x1304", camera_mode = "1600x1304 MJPG @60" },
+    { id = "mode_1280x720", camera_mode = "1280x720 MJPG @60" },
+    { id = "mode_640x480", camera_mode = "640x480 MJPG @60" },
+]

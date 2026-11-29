@@ -51,7 +51,7 @@ pass/fail. Write the numeric thresholds down **after the A/A runs and before loo
 
 - **OV9281 / baseline:** the competition setup: 800x600 MJPG @100, decimate 2, threads 8, exposure 80, gain 25.
 - **Slot:** a camera position on the robot (Left or Right), with its mount transform and Pi.
-- **Arm:** one camera + setting being compared. `A` = OV9281 baseline. `T-match` = ThriftyCam at 800x600.
+- **Arm:** one camera + setting being compared. `A` = OV9281 baseline. `T-match` = ThriftyCam at the decimation whose detector resolution matches the OV9281's (stage 0a: there is no 800x600 mode).
   `T-best` = ThriftyCam at the highest mode the Pi sustains.
 - **Rolling vs global shutter:** a rolling shutter exposes the image line by line, so a moving robot skews the tag.
   The OV9281 is global. This may matter more for odometry than resolution; find out which the ThriftyCam is.
@@ -59,21 +59,103 @@ pass/fail. Write the numeric thresholds down **after the A/A runs and before loo
 
 ## The stages
 
-### Stage 0: bench, no robot (about 1 hour, ThriftyCam on a Pi on the desk)
+### Stage 0: bench, no robot (the ThriftyCam on a Pi on the desk)
 
-Plug it into a USB3 port on one Pi (blue port; confirm with `lsusb -t` that it enumerated at 5000M, not 480M).
+Done on 11-29 (see Results): the camera enumerates at USB3 (5000M), PhotonVision activates it as `LeftCam`, and the raw
+survey is in. What is left is the part that decides whether the camera is worth a slot: **calibrate it at the right
+modes, then sweep camera and pipeline settings at each calibration.**
 
-| Step | What | Output |
+#### 0a: which modes to calibrate (two, not three)
+
+PhotonVision keeps one calibration per resolution, so every mode we might use costs a calibration session. The
+camera's real choices (raw survey, delivered fps over the USB link):
+
+| Mode | Delivered | Verdict |
 |---|---|---|
-| 0b-c | Steps 0b and the delivered-fps part of 0c are automated: copy `coprocessor/bench` to the Pi (`python -m exprunner sync <plan>`, or `scp -r`), then `bash ~/bench/code/camera-survey.sh --device /dev/videoN` (find N with `v4l2-ctl --list-devices`). | `survey-*/` |
-| 0a | Datasheet / vendor page: sensor, **shutter type**, **colour or mono**, FOV and lens, exposure range, native modes. Write it in the table below before anything else. | spec table |
-| 0b | `v4l2-ctl --list-formats-ext` and `--all`: every mode, MJPG vs YUYV, real fps (the 11-03 lesson: the advertised fps is not always the delivered one). | `v4l2-*.txt` |
-| 0c | Does PhotonVision list it, and let you set exposure/gain manually? Is exposure short enough for a moving robot (OV9281 runs 80)? | notes |
-| 0d | Run the **frame-cost bench** (`coprocessor/bench/`, the `pv-frame-cost` steps) on it: results/s and ms per frame for each candidate mode, decimate 1/2/3, with 1 and 4 frames in flight. | bench `result.json` |
-| 0e | Compare with the OV9281 numbers already in `pv-frame-cost`. **Stop here if** no ThriftyCam mode beats 800x600 @100 on results/s *or* offers more pixels on tag at an equal rate. | decision |
+| MJPG 1600x1304 @60 | 54 fps, 112 kB/frame | **Calibrate (C2).** The full sensor: the most pixels, which is the whole reason to try this camera. |
+| MJPG 1280x720 @60 | 58 fps, 45 kB/frame | **Calibrate (C1).** The likely workhorse: near-full rate at ~1 MP. It is 16:9 on a 1.23:1 sensor, so it **crops or rescales**; compare the same scene at both modes to see which (a tag at a known distance fills a different fraction of the frame). |
+| MJPG 640x480 @60 | 58 fps | Skip. Fewer pixels than the OV9281's 800x600, so it cannot show a benefit. |
+| YUYV (any size) | 12-31 fps, 1600x1304 fails | Skip. Uncompressed over USB cannot keep up. |
 
-Colour: if it sends colour MJPG, note the decode cost. Stock PhotonVision decodes everything to colour then grey, for the mono OV9281 too, so the two cameras pay the same today; decoding straight to grey would save about 1.3-2.8 ms on either ([ADR 0002](../../../adr/0002-photonvision-throughput-limit.md), "Known improvement"). Compare them on the same decode path.
-A colour camera cannot use that shortcut, so expect a per-frame penalty and measure it in 0d.
+An 800x600 match to the OV9281 is not offered, so the "pixels held equal" arm (`T-match`) becomes **detector-resolution
+matched**: the OV9281 baseline detects on 400x300 (800x600, decimate 2); the ThriftyCam gets close with 1280x720 at decimate
+3 (427x240) or 1600x1304 at decimate 4. The sweep's decimate rows give the speed of each.
+
+#### 0b: calibrate C1 and C2 (about 20 minutes each, needs the ChArUco board)
+
+PhotonVision, Cameras page, the Calibration card: pick the mode (the resolution dropdown), the board settings that match the
+printed ChArUco board, capture 12+ snapshots with the board tilted, at different distances and in every corner of the frame,
+calibrate, and keep the reported reprojection error (aim for under 1 px; recapture if it is much worse). Download the
+calibration JSON into `calibration/<mode>.json` here and note the error in the table below. Focus first and do not touch the
+lens afterwards (note whether it has a lockable focus ring).
+
+| Mode | Calibrated on | Board | Snapshots | Reprojection error (px) | File |
+|---|---|---|---|---|---|
+| 1280x720 | | | | | |
+| 1600x1304 | | | | | |
+
+#### 0c: the sweep, at each calibration
+
+`sweep.py` runs on the laptop, changes PhotonVision's camera and pipeline settings over its web socket (the same
+mechanism `tools/exprunner` uses), measures each condition for 20 s, and restores the camera's settings afterwards. No robot,
+no SSH to the Pi. `sweep.toml` is the condition list; every condition is the baseline plus the changes in its id, in a fixed
+shuffle (seed in `meta.json`) with three baseline runs first, middle and last so the noise floor and any heat drift show.
+
+| Group | Conditions | Answers |
+|---|---|---|
+| decimate x threads | decimate 1/2/3 x threads 2/4/8 (baseline is 2 x 8) | The detector's cost; the frame rate and latency at each decimation; whether more threads help at all (the 11-07 bench says the Pi is frame-serial) |
+| pipeline switches | low-latency mode on; edge refinement off | Do they change speed? |
+| exposure | raw 5, 10, 20, 50, 100 | Where exposure starts to cap the frame rate; which values are too dark. With a tag in view, which gives the best detection |
+| 3D pose | 3D on; 3D + multitag; pose iterations 10 and 100 | The cost of solving poses. **Skipped unless that mode is calibrated**, so this group only exists in the second sweep |
+| camera modes | every MJPG mode at baseline | Mode-independent; run once with `--with-modes` |
+
+What each condition records: processed frames per second (slope of PhotonVision's frame counter against the laptop clock),
+the fps and latency PhotonVision reports, share of samples with a tag, per-tag statistics of every number PhotonVision
+sends (before calibration: yaw, pitch, skew, area; after: the pose too), CPU load and temperature, throttling, and whether
+each setting read back from PhotonVision as asked (a setting that did not stick is flagged `unverified`).
+
+**Run it twice per mode: before and after calibrating.**
+
+1. **Before** (done 11-29, throughput only, no tag in view): fps and latency do not depend on calibration, so this already
+   answers "what can the Pi sustain".
+2. **After**: fix the camera on a stand facing a tag taped flat on a wall at 1.5-2 m (the same tag for both modes; nothing
+   moving, steady light, no browser tab open to PhotonVision, because a dashboard stream costs the Pi CPU). Run the
+   exposure group first on the new scene (`--only exposure`) and put the best exposure in `sweep.toml` `[baseline]`. Then:
+
+   ```powershell
+   python docs/experiments/vision/thriftycam-vs-ov9281/sweep.py --mode "1280x720 MJPG @60" --host LeftPi.local
+   python docs/experiments/vision/thriftycam-vs-ov9281/sweep.py --mode "1600x1304 MJPG @60" --host LeftPi.local
+   python docs/experiments/vision/thriftycam-vs-ov9281/analyze.py
+   ```
+
+   About 9 minutes per mode. `--dry-run` lists the conditions; `--measure 5` is a smoke test; `--only exposure` runs one
+   group (plus the baselines).
+
+`analyze.py` writes `attempts/<date>/results.json` and prints a table per mode with every condition against the
+baseline, marked `*` when the difference is bigger than the baseline repeats' noise.
+
+**Bench Pi temperature.** The 11-29 bench Pi sat at **85-88 C** while running PhotonVision. The kernel's thermal trips are
+75 C and 85 C, so results from a hot Pi could be throttled; every record keeps the max CPU temperature and any throttle flag
+and `analyze.py` marks them. Get the fan running (`coprocessor/enable-fan.sh`, `check-fan.sh`) before the "after" sweeps, or
+set `cool_to_c` in `sweep.toml` so the sweep waits for the CPU to cool between conditions.
+
+#### 0d: read the results
+
+| Question | Where it shows |
+|---|---|
+| Does the Pi sustain the camera's rate? | baseline fps vs the delivered fps (58 / 54) per mode |
+| What decimation gets a mode to full rate, and what does that cost in latency? | decimate x threads rows |
+| Is the ThriftyCam's latency better or worse than the OV9281's? | Baseline latency vs the same sweep on the OV9281 Pi (PhotonVision's reported latency includes capture, so compare like with like) |
+| Does a longer exposure cost frame rate? | exposure rows |
+| What does 3D cost? | 3D pose rows |
+| Which mode is the better use of the Pi? | "Modes side by side" |
+
+**Stop here if** no mode at any decimation beats the OV9281's frame rate and detector resolution together, or the tag jitter
+after calibration is no better than the OV9281's (run the same stationary session on the OV9281 for the comparison).
+
+Colour: PhotonVision's raw stream looked greyscale on 11-29 even though the camera has colour controls; settle whether the
+sensor is mono. Stock PhotonVision decodes everything to colour then grey, so mono and colour cost the same today
+([ADR 0002](../../../adr/0002-photonvision-throughput-limit.md), "Known improvement").
 
 ThriftyCam facts to fill in (do not trust memory; take from the vendor):
 
@@ -111,7 +193,7 @@ transform and intrinsics and update `cameras = [...]` in the plan.
 | Run | Left slot | Right slot | Purpose |
 |---|---|---|---|
 | AA1, AA2 | OV9281 `A` | OV9281 `A` | How different are two identical cameras? (noise floor) |
-| TM1-TM3 | ThriftyCam `T-match` (800x600) | `A` | Sensor and optics only, pixels held equal |
+| TM1-TM3 | ThriftyCam `T-match` (detector resolution matched) | `A` | Sensor and optics only, pixels held equal |
 | TB1-TB3 | ThriftyCam `T-best` | `A` | The best the Pi can do with it |
 | TH1-TH3 (optional) | ThriftyCam `T-best`, higher fps/lower decimate if the bench found one that holds rate | `A` | Only if stage 0 found a second sustainable mode |
 
@@ -154,8 +236,8 @@ does not. Needs the stage 2 logs to hold raw inputs (they do; the replay boundar
 
 ## Before the session
 
-- [ ] Stage 0 spec table filled in; USB3 port confirmed (5000M).
-- [ ] ThriftyCam calibrated in PhotonVision at each resolution to be used; mount measured (tape, per
+- [x] USB3 port confirmed (5000M, 11-29). [ ] Stage 0 spec table filled in from the vendor page.
+- [ ] ThriftyCam calibrated in PhotonVision at the two stage 0a modes (1280x720, 1600x1304) and swept after calibration (stage 0b-c); mount measured (tape, per
       [camera-mount-calibration-notes](../../../vision/camera-mount-calibration-notes.md)).
 - [ ] `runs.toml` written **after stage 0**, using the real mode names the Pi reports (the runner's `check` needs them).
 - [ ] Robot code deployed; `doctor` says all good; fixed start spot taped.
@@ -172,6 +254,30 @@ named `LeftCam`, team number 1405, hostname `LeftPi`. Raw survey: `~/bench/resul
 PhotonVision working mode set to 1280x720 MJPEG; it processed about 27 FPS with untuned default pipeline settings and a dashboard
 stream open (not a bench result: run `pv-frame-cost` for that). **Not calibrated** (no ChArUco board available); see TODO.
 Tag detection not tested (no tag in view). Camera image is 90 degrees rotated in the lab mount; set Orientation when mounting.
+
+### 11-29: first sweep, before calibration (throughput only; `attempts/2026-11-29/`)
+
+`python sweep.py --mode ...` then `python analyze.py`. **Treat these numbers as indicative, not as a result: the bench Pi was
+not in a steady state.**
+
+- **The Pi hard-reset itself.** It restarted three times during the 1280x720 sweep and twice in a row at the same condition
+  in the 1600x1304 sweep (which then stopped). The restarts all came on or just after the heaviest load, `decimate 1`
+  (and once at `exposure100`); the journal ends mid-line with no shutdown entry, so it was power or heat, not software. The
+  sweep survives a restart (waits for PhotonVision, retries the condition once, flags it), but data around a restart is
+  not clean. **1600x1304 has only 2 usable conditions.** Check the supply and the fan first (TODO).
+- **Heat dominates.** The Pi ran at 85-88 C (clocks about 6% below maximum) and the three 1280x720 baselines read
+  48.6, 51.6 and 60.1 fps: the last ran on a freshly rebooted, cooler Pi. The spread is bigger than most effects, so only
+  the big ones are believable.
+- **What does look real at 1280x720:** decimate 1 costs about half the frame rate (about 24-33 fps, 55-66 ms) against
+  decimate 3 at the 60 fps camera limit (about 32 ms), with decimate 2 between (46-55 fps, 42-47 ms); thread count (2, 4, 8)
+  made little difference above decimate 1 (2 threads is slightly slower at decimate 2), consistent with the
+  frame-serial Pi in [ADR 0002](../../../adr/0002-photonvision-throughput-limit.md). Exposure 5-10 sat near 59 fps and exposure 50-100 near 55 fps
+  but the noise is about as large as that. The one 1600x1304 baseline read 29 fps at 58 ms, about half the 1280x720 rate.
+- The `low_latency` rows (32 fps at 1280x720, 28 at 1600x1304) are low against their baselines but ran early on a hot Pi;
+  repeat before believing it.
+
+Next: fix the Pi's power/cooling, then rerun both sweeps (the interleaved baselines will say whether it is steady), then
+calibrate and sweep again with a tag in view.
 
 ### Verdicts
 

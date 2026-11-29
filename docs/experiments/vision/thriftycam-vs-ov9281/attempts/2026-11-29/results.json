@@ -1,0 +1,631 @@
+{
+  "experiment": "VIS-thriftycam-vs-ov9281",
+  "attempt": "2026-11-29",
+  "modes": {
+    "1280x720_MJPG_60": {
+      "restarts": 3,
+      "mode": "1280x720 MJPG @60",
+      "calibrated": false,
+      "calibrations": [],
+      "git_sha": "a012102",
+      "baseline_settings": {
+        "decimate": 2,
+        "threads": 8,
+        "low_latency": false,
+        "multitag": false,
+        "refine_edges": true,
+        "auto_exposure": false,
+        "exposure": 20.0,
+        "solvepnp": false
+      },
+      "conditions": [
+        {
+          "id": "baseline1",
+          "group": "baseline",
+          "changes": {},
+          "fps": 48.626813695665916,
+          "pv_fps": 48.08585858585859,
+          "latency_mean_ms": 45.21093434343434,
+          "latency_p95_ms": 52.78,
+          "latency_max_ms": 57.377,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 34.194146579959366,
+          "cpu_temp_max_c": 87.666,
+          "results": 198,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 128.0,
+          "uptime_end_s": 147.0,
+          "retried": false
+        },
+        {
+          "id": "low_latency",
+          "group": "pipeline switches",
+          "changes": {
+            "low_latency": true
+          },
+          "fps": 32.143568243510586,
+          "pv_fps": 32.54696132596685,
+          "latency_mean_ms": 37.06892817679558,
+          "latency_p95_ms": 40.314,
+          "latency_max_ms": 41.801,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 22.170474458674214,
+          "cpu_temp_max_c": 85.0,
+          "results": 181,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 153.0,
+          "uptime_end_s": 172.0,
+          "retried": false,
+          "fps_delta": -21.320323934667115,
+          "fps_delta_pct": -39.87798692922213,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -4.647207315381088,
+          "latency_mean_ms_delta_pct": -11.14007148685336,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate1-threads4",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 1,
+            "threads": 4
+          },
+          "fps": 33.26426605997826,
+          "pv_fps": 32.38202247191011,
+          "latency_mean_ms": 55.302438202247195,
+          "latency_p95_ms": 64.313,
+          "latency_max_ms": 71.162,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 34.46690443941092,
+          "cpu_temp_max_c": 85.888,
+          "results": 178,
+          "flags": [
+            "CPU >= 85C",
+            "Pi restarted before/during this run",
+            "retried after connection loss"
+          ],
+          "uptime_start_s": 33.0,
+          "uptime_end_s": 53.0,
+          "retried": true,
+          "fps_delta": -20.19962611819944,
+          "fps_delta_pct": -37.78180991926416,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 13.586302710070527,
+          "latency_mean_ms_delta_pct": 32.568459541556685,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "no_refine_edges",
+          "group": "pipeline switches",
+          "changes": {
+            "refine_edges": false
+          },
+          "fps": 58.936165809180345,
+          "pv_fps": 58.401069518716575,
+          "latency_mean_ms": 37.028572192513366,
+          "latency_p95_ms": 47.472,
+          "latency_max_ms": 50.995,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 32.62215507460992,
+          "cpu_temp_max_c": 85.888,
+          "results": 187,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 58.0,
+          "uptime_end_s": 77.0,
+          "retried": false,
+          "fps_delta": 5.472273631002643,
+          "fps_delta_pct": 10.23545688137583,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -4.687563299663303,
+          "latency_mean_ms_delta_pct": -11.236810994974345,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "exposure50",
+          "group": "exposure",
+          "changes": {
+            "exposure": 50.0
+          },
+          "fps": 55.245720133571716,
+          "pv_fps": 54.670212765957444,
+          "latency_mean_ms": 43.18693085106383,
+          "latency_p95_ms": 50.153,
+          "latency_max_ms": 53.804,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 34.245568521173446,
+          "cpu_temp_max_c": 87.666,
+          "results": 188,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 82.0,
+          "uptime_end_s": 102.0,
+          "retried": false,
+          "fps_delta": 1.7818279553940144,
+          "fps_delta_pct": 3.332768870354151,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 1.470795358887159,
+          "latency_mean_ms_delta_pct": 3.5257229403787607,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate1-threads2",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 1,
+            "threads": 2
+          },
+          "fps": 23.700898236221924,
+          "pv_fps": 24.180124223602483,
+          "latency_mean_ms": 66.29024844720496,
+          "latency_p95_ms": 77.881,
+          "latency_max_ms": 79.919,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 26.466015208907997,
+          "cpu_temp_max_c": 85.0,
+          "results": 161,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 107.0,
+          "uptime_end_s": 126.0,
+          "retried": false,
+          "fps_delta": -29.762993941955777,
+          "fps_delta_pct": -55.66933631162773,
+          "fps_beyond_noise": true,
+          "latency_mean_ms_delta": 24.57411295502829,
+          "latency_mean_ms_delta_pct": 58.90793254240162,
+          "latency_mean_ms_beyond_noise": true
+        },
+        {
+          "id": "decimate2-threads4",
+          "group": "decimate x threads",
+          "changes": {
+            "threads": 4
+          },
+          "fps": 55.018385453002935,
+          "pv_fps": 54.93582887700535,
+          "latency_mean_ms": 41.955401069518715,
+          "latency_p95_ms": 50.925,
+          "latency_max_ms": 55.974,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 32.949967367485094,
+          "cpu_temp_max_c": 87.666,
+          "results": 187,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 132.0,
+          "uptime_end_s": 151.0,
+          "retried": false,
+          "fps_delta": 1.5544932748252336,
+          "fps_delta_pct": 2.907557253116954,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 0.2392655773420458,
+          "latency_mean_ms_delta_pct": 0.5735564297103144,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate3-threads4",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 3,
+            "threads": 4
+          },
+          "fps": 60.33801447964247,
+          "pv_fps": 60.01657458563536,
+          "latency_mean_ms": 32.052370165745856,
+          "latency_p95_ms": 34.146,
+          "latency_max_ms": 35.344,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 25.805441337065957,
+          "cpu_temp_max_c": 85.0,
+          "results": 181,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 156.0,
+          "uptime_end_s": 176.0,
+          "retried": false,
+          "fps_delta": 6.874122301464766,
+          "fps_delta_pct": 12.85750442290202,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -9.663765326430813,
+          "latency_mean_ms_delta_pct": -23.16553346184986,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "baseline2",
+          "group": "baseline",
+          "changes": {},
+          "fps": 51.62300610489747,
+          "pv_fps": 51.455555555555556,
+          "latency_mean_ms": 44.70475555555556,
+          "latency_p95_ms": 53.058,
+          "latency_max_ms": 55.305,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 33.961363768843235,
+          "cpu_temp_max_c": 87.666,
+          "results": 180,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 181.0,
+          "uptime_end_s": 200.0,
+          "retried": false
+        },
+        {
+          "id": "decimate3-threads2",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 3,
+            "threads": 2
+          },
+          "fps": 60.334175231986094,
+          "pv_fps": 60.005494505494504,
+          "latency_mean_ms": 32.76021428571429,
+          "latency_p95_ms": 35.222,
+          "latency_max_ms": 36.778,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 24.31628613440435,
+          "cpu_temp_max_c": 85.0,
+          "results": 182,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 205.0,
+          "uptime_end_s": 225.0,
+          "retried": false,
+          "fps_delta": 6.870283053808393,
+          "fps_delta_pct": 12.850323412504242,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -8.955921206462378,
+          "latency_mean_ms_delta_pct": -21.468722116270687,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "exposure10",
+          "group": "exposure",
+          "changes": {
+            "exposure": 10.0
+          },
+          "fps": 58.65206331479867,
+          "pv_fps": 58.229166666666664,
+          "latency_mean_ms": 39.12582291666667,
+          "latency_p95_ms": 48.695,
+          "latency_max_ms": 50.617,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 33.118753515669276,
+          "cpu_temp_max_c": 87.666,
+          "results": 192,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 230.0,
+          "uptime_end_s": 249.0,
+          "retried": false,
+          "fps_delta": 5.188171136620966,
+          "fps_delta_pct": 9.704065538907052,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -2.590312575509998,
+          "latency_mean_ms_delta_pct": -6.209378085838699,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate2-threads2",
+          "group": "decimate x threads",
+          "changes": {
+            "threads": 2
+          },
+          "fps": 45.99463358828036,
+          "pv_fps": 45.46808510638298,
+          "latency_mean_ms": 46.85715425531915,
+          "latency_p95_ms": 55.814,
+          "latency_max_ms": 58.684,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 27.971248177156067,
+          "cpu_temp_max_c": 85.888,
+          "results": 188,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 254.0,
+          "uptime_end_s": 274.0,
+          "retried": false,
+          "fps_delta": -7.469258589897343,
+          "fps_delta_pct": -13.970659983011979,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 5.141018763142483,
+          "latency_mean_ms_delta_pct": 12.323813561557293,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "exposure5",
+          "group": "exposure",
+          "changes": {
+            "exposure": 5.0
+          },
+          "fps": 59.93522323817153,
+          "pv_fps": 59.68852459016394,
+          "latency_mean_ms": 32.32786338797814,
+          "latency_p95_ms": 40.657,
+          "latency_max_ms": 48.756,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 27.466950327974065,
+          "cpu_temp_max_c": 86.777,
+          "results": 183,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 279.0,
+          "uptime_end_s": 298.0,
+          "retried": false,
+          "fps_delta": 6.47133105999383,
+          "fps_delta_pct": 12.104115125825473,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -9.388272104198528,
+          "latency_mean_ms_delta_pct": -22.505133789200535,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate1-threads8",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 1
+          },
+          "fps": 32.56524697335744,
+          "pv_fps": 31.115384615384617,
+          "latency_mean_ms": 56.45501098901099,
+          "latency_p95_ms": 67.792,
+          "latency_max_ms": 75.131,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 35.75376737556481,
+          "cpu_temp_max_c": 84.076,
+          "results": 182,
+          "flags": [
+            "Pi restarted before/during this run",
+            "retried after connection loss"
+          ],
+          "uptime_start_s": 30.0,
+          "uptime_end_s": 50.0,
+          "retried": true,
+          "fps_delta": -20.898645204820262,
+          "fps_delta_pct": -39.08927007254148,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 14.738875496834318,
+          "latency_mean_ms_delta_pct": 35.33135397836266,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "decimate3-threads8",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 3
+          },
+          "fps": 60.35906623436419,
+          "pv_fps": 59.994565217391305,
+          "latency_mean_ms": 32.75453260869565,
+          "latency_p95_ms": 34.497,
+          "latency_max_ms": 34.721,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 27.030218142630428,
+          "cpu_temp_max_c": 80.384,
+          "results": 184,
+          "flags": [],
+          "uptime_start_s": 55.0,
+          "uptime_end_s": 74.0,
+          "retried": false,
+          "fps_delta": 6.895174056186491,
+          "fps_delta_pct": 12.89688007226845,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": -8.96160288348102,
+          "latency_mean_ms_delta_pct": -21.482341970918316,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "exposure100",
+          "group": "exposure",
+          "changes": {
+            "exposure": 100.0
+          },
+          "fps": 55.221620025409635,
+          "pv_fps": 54.65079365079365,
+          "latency_mean_ms": 42.969486772486775,
+          "latency_p95_ms": 50.34,
+          "latency_max_ms": 52.977,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 34.09482041757512,
+          "cpu_temp_max_c": 83.153,
+          "results": 189,
+          "flags": [
+            "Pi restarted before/during this run",
+            "retried after connection loss"
+          ],
+          "uptime_start_s": 30.0,
+          "uptime_end_s": 49.0,
+          "retried": true,
+          "fps_delta": 1.7577278472319335,
+          "fps_delta_pct": 3.2876915159375235,
+          "fps_beyond_noise": false,
+          "latency_mean_ms_delta": 1.2533512803101061,
+          "latency_mean_ms_delta_pct": 3.004476003164666,
+          "latency_mean_ms_beyond_noise": false
+        },
+        {
+          "id": "baseline3",
+          "group": "baseline",
+          "changes": {},
+          "fps": 60.14185673396971,
+          "pv_fps": 59.716577540106954,
+          "latency_mean_ms": 35.23271657754011,
+          "latency_p95_ms": 39.717,
+          "latency_max_ms": 49.241,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 33.02851142889653,
+          "cpu_temp_max_c": 84.076,
+          "results": 187,
+          "flags": [],
+          "uptime_start_s": 54.0,
+          "uptime_end_s": 74.0,
+          "retried": false
+        }
+      ],
+      "baseline": {
+        "fps": {
+          "mean": 53.4638921781777,
+          "spread": 11.515043038303794,
+          "n": 3,
+          "values": [
+            48.626813695665916,
+            51.62300610489747,
+            60.14185673396971
+          ]
+        },
+        "latency_mean_ms": {
+          "mean": 41.71613549217667,
+          "spread": 9.978217765894229,
+          "n": 3,
+          "values": [
+            45.21093434343434,
+            44.70475555555556,
+            35.23271657754011
+          ]
+        }
+      }
+    },
+    "1600x1304_MJPG_60": {
+      "restarts": 0,
+      "mode": "1600x1304 MJPG @60",
+      "calibrated": false,
+      "calibrations": [],
+      "git_sha": "a012102",
+      "baseline_settings": {
+        "decimate": 2,
+        "threads": 8,
+        "low_latency": false,
+        "multitag": false,
+        "refine_edges": true,
+        "auto_exposure": false,
+        "exposure": 20.0,
+        "solvepnp": false
+      },
+      "conditions": [
+        {
+          "id": "baseline1",
+          "group": "baseline",
+          "changes": {},
+          "fps": 29.372651740857354,
+          "pv_fps": 28.895953757225435,
+          "latency_mean_ms": 58.013387283237,
+          "latency_p95_ms": 65.984,
+          "latency_max_ms": 70.143,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 33.6754243041819,
+          "cpu_temp_max_c": 85.888,
+          "results": 173,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 94.0,
+          "uptime_end_s": 113.0,
+          "retried": false
+        },
+        {
+          "id": "low_latency",
+          "group": "pipeline switches",
+          "changes": {
+            "low_latency": true
+          },
+          "fps": 27.750926413323068,
+          "pv_fps": 27.102272727272727,
+          "latency_mean_ms": 48.7953409090909,
+          "latency_p95_ms": 54.738,
+          "latency_max_ms": 58.51,
+          "detect_rate": 0.0,
+          "tag_jitter": {},
+          "cpu_util_pct": 28.267356322658358,
+          "cpu_temp_max_c": 85.0,
+          "results": 176,
+          "flags": [
+            "CPU >= 85C"
+          ],
+          "uptime_start_s": 118.0,
+          "uptime_end_s": 138.0,
+          "retried": false,
+          "fps_delta": -1.6217253275342856,
+          "fps_delta_pct": -5.521208441927856,
+          "fps_beyond_noise": true,
+          "latency_mean_ms_delta": -9.218046374146098,
+          "latency_mean_ms_delta_pct": -15.889515861470233,
+          "latency_mean_ms_beyond_noise": true
+        },
+        {
+          "id": "decimate1-threads4",
+          "group": "decimate x threads",
+          "changes": {
+            "decimate": 1,
+            "threads": 4
+          },
+          "fps": null,
+          "pv_fps": null,
+          "latency_mean_ms": null,
+          "latency_p95_ms": null,
+          "latency_max_ms": null,
+          "detect_rate": null,
+          "tag_jitter": {},
+          "cpu_util_pct": null,
+          "cpu_temp_max_c": null,
+          "results": null,
+          "flags": [
+            "few samples"
+          ],
+          "uptime_start_s": null,
+          "uptime_end_s": null,
+          "retried": false
+        }
+      ],
+      "baseline": {
+        "fps": {
+          "mean": 29.372651740857354,
+          "spread": 0.0,
+          "n": 1,
+          "values": [
+            29.372651740857354
+          ]
+        },
+        "latency_mean_ms": {
+          "mean": 58.013387283237,
+          "spread": 0.0,
+          "n": 1,
+          "values": [
+            58.013387283237
+          ]
+        }
+      }
+    }
+  }
+}

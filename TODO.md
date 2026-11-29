@@ -15,11 +15,15 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
    effort on faster pipelines. [detail](docs/experiments/vision/pv-range/README.md)
 - **roboRIO loop overruns**: the four runs (switch off, on, off, on) were recorded on 11-21 but not analyzed. Find the logs (not in `logs/` on this
    machine), run `analyze.py --manifest`, write up the result. [detail](docs/experiments/roborio/loop-overruns/README.md)
-- **ThriftyCam vs the OV9281**: stage 0 bench first (about 1 h, no robot: modes, shutter, does the Pi sustain it), which can end it; then
+- **ThriftyCam vs the OV9281**: bench Pi set up 11-29 and the throughput sweep (`sweep.py`) run before calibrating. Next: calibrate
+   two modes (1280x720 and 1600x1304 MJPG; ChArUco board needed), sweep again with a tag in view (adds jitter and the 3D rows), then
    range, `CircleFacingTag` with it in the Left slot, replay. Write `runs.toml` after stage 0.
    [detail](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
-- **Calibrate the ThriftyCam** (ChArUco board, in PhotonVision, at every resolution to be used; export the intrinsics into `VisionConstants`).
-   Not done: the camera was set up on a bench Pi on 11-29 without the board. Until then it has no intrinsics, so no pose is trustworthy. [setup](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
+- **Calibrate the ThriftyCam** (ChArUco board, in PhotonVision, 1280x720 and 1600x1304 only; download the JSON into the experiment's
+   `calibration/`, export the intrinsics into `VisionConstants`). Not done: no board on 11-29. Without it no ThriftyCam pose is trustworthy.
+- **Bench Pi runs hot and reset itself**: the 11-29 bench Pi (Pi 5 Pro) sat at 85-88 C under PhotonVision (clocks about 6% down) and
+   hard-reset five times during the sweeps. Check its power supply and fan (`coprocessor/check-fan.sh`) before trusting more numbers from it.
+   [detail](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
 - **Frame-cost follow-up (bench)**: 2 workers x 2 threads. **Blocked on the range experiment**: only worth doing if finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
