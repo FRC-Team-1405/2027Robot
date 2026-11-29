@@ -79,12 +79,12 @@ ThriftyCam facts to fill in (do not trust memory; take from the vendor):
 
 | Item | Value |
 |---|---|
-| Sensor | |
-| Shutter | |
-| Colour / mono | |
-| Max mode, fps, over USB3 / USB2 | |
-| FOV, lens | |
-| Min exposure | |
+| Sensor | not yet looked up (USB ID 05c8:0a00, reports as "SPCA2630 PC Camera") |
+| Shutter | not yet looked up |
+| Colour / mono | **open**: has saturation / white-balance controls, but PhotonVision's raw stream looked greyscale on 11-29 |
+| Max mode, fps, over USB3 / USB2 | enumerates at 5000M (USB3). MJPG 1600x1304, 1280x720, 640x480, all advertised 60 fps. Delivered by raw v4l2 (11-29): 54.4 / 57.6 / 57.8 fps. YUYV is poor: 1600x1304 fails, 1280x720 12 fps, 640x480 31 fps. **No 800x600 mode.** |
+| FOV, lens | not yet looked up |
+| Min exposure | `exposure_time_absolute` 3 to 8192 (units of 100 us, so 0.3 to 819 ms), manual mode is `auto_exposure=1`; gain only 0 to 4 |
 
 ### Stage 1: stationary range and accuracy (about 1 hour; skip if 0 says stop)
 
@@ -165,7 +165,13 @@ does not. Needs the stage 2 logs to hold raw inputs (they do; the replay boundar
 
 ## Results
 
-(empty)
+### 11-29: set up on a bench Pi (no robot)
+
+Bench Pi 5 Pro on the laptop's USB-Ethernet link (ICS), set up as `LeftPi` / `LeftCam`: PhotonVision v2026.3.4, camera activated and
+named `LeftCam`, team number 1405, hostname `LeftPi`. Raw survey: `~/bench/results/survey-thriftycam` on the Pi.
+PhotonVision working mode set to 1280x720 MJPEG; it processed about 27 FPS with untuned default pipeline settings and a dashboard
+stream open (not a bench result: run `pv-frame-cost` for that). **Not calibrated** (no ChArUco board available); see TODO.
+Tag detection not tested (no tag in view). Camera image is 90 degrees rotated in the lab mount; set Orientation when mounting.
 
 ### Verdicts
 

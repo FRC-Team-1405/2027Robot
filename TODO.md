@@ -18,6 +18,8 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
 - **ThriftyCam vs the OV9281**: stage 0 bench first (about 1 h, no robot: modes, shutter, does the Pi sustain it), which can end it; then
    range, `CircleFacingTag` with it in the Left slot, replay. Write `runs.toml` after stage 0.
    [detail](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
+- **Calibrate the ThriftyCam** (ChArUco board, in PhotonVision, at every resolution to be used; export the intrinsics into `VisionConstants`).
+   Not done: the camera was set up on a bench Pi on 11-29 without the board. Until then it has no intrinsics, so no pose is trustworthy. [setup](docs/experiments/vision/thriftycam-vs-ov9281/README.md)
 - **Frame-cost follow-up (bench)**: 2 workers x 2 threads. **Blocked on the range experiment**: only worth doing if finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
@@ -35,14 +37,17 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
   cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`.
 - **HIGHEST PRIORITY: remove the PhotonVision bottleneck** (before the 2027 season, with little time to test a new pipeline).
-  [ADR 0002](docs/adr/0002-photonvision-throughput-limit.md); where a frame's time goes: [diagram](docs/vision/frame-time-breakdown.svg).
+  Start at [photonvision-bottleneck.md](docs/vision/photonvision-bottleneck.md). [ADR 0002](docs/adr/0002-photonvision-throughput-limit.md); where a frame's time goes: [diagram](docs/vision/frame-time-breakdown.svg).
   Ways to get more out of PhotonVision, and well-worn libraries and methods used outside it. Known improvements: decode to grey instead of
   colour (saves 1.3-2.8 ms; needs a PhotonVision change, no setting exists) and several frames in flight (~4x results/s, ~10 ms later each).
   The range experiment only decides whether we want finer images, not whether to do this.
 - **Camera frame rate: prefer 800x600 @120, decimate 2.** The 11-07 R12 runs gave 112 results/s (vs 101 at @100), but every seventh gap was
   doubled and each result ~4 ms older, so it failed the old bar. Decide at which rate odometry is better (A/B on a real auto), not just results/s.
   (frame-budget B6, which this replaces; [frame-pacing](docs/experiments/vision/pv-frame-pacing/README.md))
-- **Try a lower fixed exposure than 86.** Auto exposure off improved quality but cost about 15% FPS (9-5).
+- **Camera image settings (exposure, gain, brightness) are hand-picked, not measured.** Set by hand on 9-5 (auto exposure off, exposure 86, gain 25,
+  brightness 0; later logs show 80 and 25); it looked better on AprilTag detection, anecdotally ([notes/09-05](notes/09-05/9-5.md)). Find out if a
+  better setting is worth having with a few automated spot checks, or a known method. The runner can already set exposure and gain on the Pis,
+  and the Pi publisher logs all of them each run.
 - **Rework the camera health score**: it began as a still-robot calibration indicator and is being stretched to more uses; not used right now
   ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)).
 
