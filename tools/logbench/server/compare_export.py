@@ -102,6 +102,26 @@ DESCRIPTIONS: Dict[str, str] = {
     'motion_score': 'Legacy composite: product of area, ambiguity, fps, acceptance, latency and '
                     'multi-tag factors. Mixes availability and quality into one number, so it '
                     'cannot say which moved. Superseded by availability_score and quality_score.',
+    # Odometry (core/odometry.py; needs IMU_ODOMETRY_LOGGING on, see docs/odometry/README.md)
+    'slip_time_pct': 'Context (not scored): percent of the window the SlipDetector said the wheels were slipping '
+                     '(IMU vs wheels, gyro vs wheels, or the four modules disagreeing). Depends on how hard '
+                     'the robot was driven.',
+    'slip_events_per_min': 'Context (not scored): slip events per minute. One hard start or one hit is one event.',
+    'odo_wheels_err_0_5s_cm': 'Quality: median error, in cm, of the wheels predicting where a good vision reading '
+                              'will put the robot 0.5 s after another good reading. Vision noise alone is ~3 cm.',
+    'odo_imu_from_filter_err_0_5s_cm': 'Quality: the same, with the IMU carrying the robot from the vision+IMU '
+                                       "filter's velocity (no wheels at all).",
+    'odo_hold_err_0_5s_cm': 'Quality: the same with no odometry at all (the pose waits for the next reading). '
+                            'The baseline every other source has to beat; it grows with speed.',
+    'odo_wheels_helped_0_5s_pct': 'Quality: percent of 0.5 s pairs of good vision readings where the wheels '
+                                  'predicted the second better than doing nothing.',
+    'odo_wheels_wrong_dir_0_5s_pct': 'Quality: percent of 0.5 s pairs (robot moved over 10 cm) where the wheels '
+                                     'said the robot went more than 45 deg away from where vision says it went.',
+    'odo_drift_1s_wheels_cm': 'Quality: Wheels (today): median drift, in cm, of the shadow estimator starved of vision for ~1 s, measured when good vision came back.',
+    'odo_drift_1s_vision_hold_cm': 'Quality: Vision only: median drift, in cm, of the shadow estimator starved of vision for ~1 s, measured when good vision came back.',
+    'odo_drift_1s_vision_cv_cm': 'Quality: Vision only, constant velocity: median drift, in cm, of the shadow estimator starved of vision for ~1 s, measured when good vision came back.',
+    'odo_drift_1s_vision_imu_cm': 'Quality: Vision + IMU: median drift, in cm, of the shadow estimator starved of vision for ~1 s, measured when good vision came back.',
+    'odo_drift_1s_hybrid_cm': 'Quality: Wheels with the IMU during slip: median drift, in cm, of the shadow estimator starved of vision for ~1 s, measured when good vision came back.',
 }
 
 HOW_TO_READ = [

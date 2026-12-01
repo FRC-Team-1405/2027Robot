@@ -71,6 +71,13 @@ Camera configs (names, transforms, intrinsics) live in `VisionConstants.CONFIGS`
 
 **The PhotonVision bottleneck** (results/s limited by one frame per camera in flight; the top vision priority): start at `docs/vision/photonvision-bottleneck.md`.
 
+### Odometry
+
+The pose is CTRE's estimator (wheels + Pigeon heading + vision). `subsystems/odometry/OdometryMonitor` logs the Pigeon beside the wheels,
+detects wheel slip (`SlipDetector`) and runs shadow estimators (`ShadowOdometry`: wheels, vision only, vision + IMU, hybrid, each with
+blackout copies) behind `IMU_ODOMETRY_LOGGING`; the analysis is `tools/logbench/server/core/odometry.py`. Start at `docs/odometry/README.md`
+(including the cross-codebase lessons, e.g. use `Math.abs` for speed-keyed `LerpTable`s).
+
 ### Feature switches
 
 **Every robot-code change goes behind a feature switch until its performance cost is measured**, unless it is clearly negligible. A change under validation goes in `constants/ExperimentSwitches.java` (an AdvantageKit `LoggedNetworkBoolean`, flippable while the robot code runs, so the experiment runner can toggle it, verify it and record it with each run; mark it `VALIDATE-THEN-REMOVE` and list it in `TODO.md`), and gets a `runs.toml` that toggles it (off/on/off/on, same maneuver). Delete the switch (keep or drop the code) once validated. Whenever you would write "next time on the robot, do X", write an experiment plan instead. `constants/FeatureSwitches.java` contains settled `public static final boolean` flags. All vision improvement candidates (P1/P2/P3) are switches that default to `false` (2026 behavior baseline), allowing scientific A/B comparison against real match logs. See `docs/vision/vision-testing-protocol.md` for the measurement methodology.

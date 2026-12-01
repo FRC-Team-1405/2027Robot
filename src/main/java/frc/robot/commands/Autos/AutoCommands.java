@@ -88,6 +88,7 @@ public class AutoCommands {
                 commandsToAddToChooser.put("CircleHub", NamedCommands.getCommand("CircleHub"));
                 commandsToAddToChooser.put("CircleFacingTag_Tag10", NamedCommands.getCommand("CircleFacingTag"));
                 commandsToAddToChooser.put("CalibrateCameras", NamedCommands.getCommand("CalibrateCameras"));
+                commandsToAddToChooser.put("OdometryShootout", NamedCommands.getCommand("OdometryShootout"));
                 commandsToAddToChooser.put("TEST", NamedCommands.getCommand("TEST"));
                 // commandsToAddToChooser.put("fourMeters",
                 // NamedCommands.getCommand("fourMeters"));

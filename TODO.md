@@ -24,6 +24,12 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
    sweeps with a tag in view. **Step-by-step: [robot-session.md](docs/experiments/vision/thriftycam-vs-ov9281/robot-session.md)** (about 2.5 h).
    Then the rest of [the experiment](docs/experiments/vision/thriftycam-vs-ov9281/README.md): range, `CircleFacingTag` with it in the Left
    slot, replay. Write `runs.toml` after this.
+- **IMU vs wheels**: cost of the Pigeon logging, then dashes, spins, a push and a tilt run to set slip/hit/tilt thresholds.
+   `python -m exprunner run ../../docs/experiments/drivetrain/imu-vs-wheels/runs.toml`. [detail](docs/experiments/drivetrain/imu-vs-wheels/README.md),
+   [research](docs/odometry/imu-odometry-research.md)
+- **Odometry shootout** (after IMU vs wheels sets the slip thresholds): the `OdometryShootout` auto driven on the fused pose, vision only,
+   vision + IMU and the slip-aware hybrid, then slip-aware vision trust off/on. Every run also logs all five shadow estimators with
+   scheduled blackouts. [detail](docs/experiments/drivetrain/odometry-shootout/README.md), [hub](docs/odometry/README.md)
 - **Frame-cost follow-up (bench)**: 2 workers x 2 threads. **Blocked on the range experiment**: only worth doing if finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
@@ -40,7 +46,8 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
   game is published. The `TODO(2027)` list is in [CLAUDE.md](CLAUDE.md).
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
   cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`,
-  `VISION_RAW_RESULT_LOGGING`, `VISION_TRIG_SOLVE_FALLBACK` [pose-solver comparison].
+  `VISION_RAW_RESULT_LOGGING`, `VISION_TRIG_SOLVE_FALLBACK` [pose-solver comparison], `IMU_ODOMETRY_LOGGING` [imu-vs-wheels],
+  `SLIP_AWARE_VISION_TRUST`, `DRIVE_ON_VISION_ONLY_POSE`, `DRIVE_ON_VISION_IMU_POSE`, `DRIVE_ON_HYBRID_POSE` [odometry shootout].
 - **PhotonVision bottleneck: gated, not first** ([ADR 0003](docs/adr/0003-vision-priorities-2027.md)). At one camera per Pi, more
   results/s barely changes accuracy; it matters again with 2-3 cameras per Pi or if the range experiment favours finer images. Next:
   measure a Pi running 2 cameras (not built yet). Then grey decode, frames in flight, NPU region finding. Hub:
@@ -52,6 +59,12 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
   brightness 0; later logs show 80 and 25); it looked better on AprilTag detection, anecdotally ([notes/09-05](notes/09-05/9-5.md)). Find out if a
   better setting is worth having with a few automated spot checks, or a known method. The runner can already set exposure and gain on the Pis,
   and the Pi publisher logs all of them each run.
+- **Vision turn-rate weighting: try the gyro's ω instead of the wheels'** (the clockwise `abs` bug is fixed). [P3 in the IMU research](docs/odometry/imu-odometry-research.md)
+- **Set the slip thresholds and the Pigeon mount yaw** from the imu-vs-wheels S runs (`SlipDetector`, `OdometryMonitor.IMU_MOUNT_YAW_DEG`,
+  both `TODO(2027)`). [imu-vs-wheels]
+- **Re-tune vision σ for the 2027 sample rate**: each sample's pull doesn't depend on rate, so four cameras trust vision far more
+  with no setting changed (heading especially). [P6 in the IMU research]
+- **Decide on QuestNav** (Quest 3S, ~$300) as an independent second pose; check 2027 legality first. [P5 in the IMU research]
 - **Rework the camera health score**: it began as a still-robot calibration indicator and is being stretched to more uses; not used right now
   ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)).
 
@@ -96,6 +109,7 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 <details>
 <summary>Done (newest first)</summary>
 
+- Vision turn-rate weighting fixed for clockwise turns (`Math.abs` in `Vision.gaugeWeight`; plain bug fix, no switch) [IMU research P3]
 - Bootstrap continues with a warning when the camera isn't activated in PhotonVision
 - Repo reorganized (root trimmed, `docs/` grouped, zero-padded note and log folders)
 - Experiment runner for robot runs

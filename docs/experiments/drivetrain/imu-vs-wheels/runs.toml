@@ -1,0 +1,89 @@
+# Run plan for IMU vs wheels (README.md next to this file; research: docs/odometry/imu-odometry-research.md).
+#
+# One robot-code switch, flipped by the runner (no redeploy): IMU_ODOMETRY_LOGGING (OdometryMonitor). Logging
+# only; it changes nothing the robot does.
+#   L runs: off / on / off / on on the same auto, for its cost (loop time, Timing/OdometryMonitor).
+#   S runs: logging on, teleop maneuvers chosen to make the wheels lie (hard starts and stops, spins, a push, a bump),
+#           so the analysis can see what the IMU catches that the wheels miss and set the event thresholds.
+#
+# From tools/exprunner:
+#   python -m exprunner doctor ../../docs/experiments/drivetrain/imu-vs-wheels/runs.toml
+#   python -m exprunner run    ../../docs/experiments/drivetrain/imu-vs-wheels/runs.toml
+#   python -m exprunner finish ../../docs/experiments/drivetrain/imu-vs-wheels/runs.toml
+# Then from the repo root:
+#   python docs/experiments/drivetrain/imu-vs-wheels/analyze.py log <each run's log> --attempt <date>
+#
+# Needs a robot build with ExperimentSwitches.IMU_ODOMETRY_LOGGING deployed. Cameras stay at the competition
+# setting; vision stays on (the S runs compare wheels-only odometry with the fused pose).
+
+experiment = "DRV-imu-vs-wheels"
+kind = "robot"
+routine = "CircleFacingTag_Tag10"
+cameras = ["LeftPi/LeftCam", "RightPi/RightCam"]
+
+[defaults]
+decimate = 2
+threads = 8
+low_latency = false
+exposure = 80.0
+gain = 25
+
+[settings.A]
+camera_mode = "800x600 MJPG @100"
+
+# Cost of the logging: off / on / off / on, same auto, same battery.
+[[runs]]
+id = "L0a"
+what = "IMU logging off (cost reference)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = false }
+prompt = "Same battery for every L run. Close every dashboard except the Driver Station."
+
+[[runs]]
+id = "L1a"
+what = "IMU logging on"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+
+[[runs]]
+id = "L0b"
+what = "IMU logging off"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = false }
+
+[[runs]]
+id = "L1b"
+what = "IMU logging on"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+
+# Make the wheels lie. Teleop, logging on. Leave the robot still, enabled, for 3 s at the start and end of each
+# (the analysis takes the resting tilt and gravity from those).
+[[runs]]
+id = "S1"
+what = "Hard starts and stops: full stick forward 2 m, full reverse, 5 times, then the same sideways"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+prompt = "Enable TELEOP (not the auto). Still 3 s, then full-stick dashes forward/back x5 and left/right x5, still 3 s, disable."
+
+[[runs]]
+id = "S2"
+what = "Spins: rotate in place at full rate 5 turns each way, then drive a circle while spinning"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+prompt = "Enable TELEOP. Still 3 s, 5 full-rate spins each way, then a 2 m circle while spinning, still 3 s, disable."
+
+[[runs]]
+id = "S3"
+what = "Pushed: robot holds still (brake/X), a person pushes it ~1 m sideways, then into a wall at walking speed"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+prompt = "Enable TELEOP, hold X-brake. Push the robot about 1 m sideways by hand (bumpers), let go, then drive it gently into a wall twice. Disable."
+ask = { push_tape_m = "Distance the robot was pushed, by tape (m)" }
+
+[[runs]]
+id = "S4"
+what = "Tilt: drive over a game piece or a 2 cm board at medium speed, 4 passes"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true }
+prompt = "Enable TELEOP. 4 passes over a game piece / 2 cm board at about half speed, facing a tag. Disable."

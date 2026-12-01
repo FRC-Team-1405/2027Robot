@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.Constants.ShooterPreferences;
 import frc.robot.commands.CalibrateCamerasCommand;
 import frc.robot.commands.CircleFacingTagCommand;
+import frc.robot.commands.OdometryShootoutCommand;
 import frc.robot.commands.DriveToHubDistance;
 import frc.robot.commands.AutoPilot.AutoPilotV2Command;
 import frc.robot.commands.Shooter.AutoFire;
@@ -145,6 +146,10 @@ public class CommandsForAutos {
         // Camera mount calibration: spins and drives in front of a tag with vision corrections off.
         // See docs/vision/camera-autocal-plan.md and tools/camera-calibration ("Quick (spin & drive)").
         Supplier<Command> CalibrateCameras = () -> new CalibrateCamerasCommand(drivetrain);
+
+        // Odometry test: a fixed pattern of stops in front of tag 10, driven on the pose a DRIVE_ON_* experiment
+        // switch picks. See docs/experiments/drivetrain/odometry-shootout/.
+        Supplier<Command> OdometryShootout = () -> OdometryShootoutCommand.create(drivetrain);
 
         // endregion Test Commands
 

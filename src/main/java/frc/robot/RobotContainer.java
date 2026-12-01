@@ -34,6 +34,7 @@ import frc.robot.commands.Autos.AutoCommands;
 import frc.robot.commands.Autos.CommandsForAutos;
 import frc.robot.commands.Autos.Full_Autos;
 import frc.robot.commands.Shooter.AutoFire;
+import frc.robot.constants.ExperimentSwitches;
 import frc.robot.constants.FeatureSwitches;
 import frc.robot.constants.FieldConstants;
 import frc.robot.generated.TunerConstants;
@@ -107,6 +108,13 @@ public class RobotContainer {
         public final Pickup pickup = new Pickup(
                         RobotBase.isReal() ? new PickupIOTalonFX() : new PickupIOSim());
         private final Vision vision = new Vision(buildVisionIOs());
+        // Logging only (ExperimentSwitches.IMU_ODOMETRY_LOGGING): IMU beside the wheels. Real and sim both use the
+        // CTRE devices (CTRE simulates the Pigeon).
+        private final frc.robot.subsystems.odometry.OdometryMonitor odometryMonitor =
+                        new frc.robot.subsystems.odometry.OdometryMonitor(
+                                        new frc.robot.subsystems.odometry.OdometrySensorsIOCtre(drivetrain),
+                                        drivetrain.getKinematics(), drivetrain.getModuleLocations(),
+                                        () -> drivetrain.getState().Pose);
         private final SwerveFeatures swerveFeatures = new SwerveFeatures(drivetrain);
         MoveMode moveMode = new MoveMode();
         public Shooter shooter = new Shooter(
@@ -139,6 +147,7 @@ public class RobotContainer {
         }
 
         public RobotContainer() {
+                frc.robot.commands.OdometryShootoutCommand.setPoseSource(this::shootoutDrivePose);
                 configureBindings();
                 // configureBindings_CTReDefault();
                 drivetrain.configureAutoBuilder();
@@ -151,6 +160,15 @@ public class RobotContainer {
 
         public Command getAutonomousCommand() {
                 return AutoCommands.getAutonomousCommand();
+        }
+
+        /** XY stddev multiplier for vision while a wheel slip is recent (SLIP_AWARE_VISION_TRUST). 0.33 makes a
+         *  sample at 2 m (0.15 m) close about 67% of the gap instead of 40%. TODO(2027): set from the shootout. */
+        static final double SLIP_VISION_STDDEV_SCALE = 0.33;
+
+        /** The pose the odometry-shootout auto drives on (fused unless a DRIVE_ON_* switch picks a shadow). */
+        public Pose2d shootoutDrivePose() {
+                return odometryMonitor.drivePose();
         }
 
         public void correctOdometry() {
@@ -169,6 +187,7 @@ public class RobotContainer {
                 vision.setHeading(edu.wpi.first.wpilibj.Timer.getFPGATimestamp(),
                                 drivetrain.getState().Pose.getRotation());
                 // System.out.println("vision sample count: " + visionSamples.size());
+                boolean slipAware = ExperimentSwitches.SLIP_AWARE_VISION_TRUST.get();
                 for (var sample : visionSamples) {
 
                         // P1: Smooth theta stddev - use a LerpTable curve instead of binary threshold.
@@ -192,10 +211,17 @@ public class RobotContainer {
                                 xyStddev = 0.1 / sample.weight();
                         }
 
+                        // Slip-aware vision trust: while the wheels are slipping (or just were), the odometry is
+                        // the thing that's wrong, so let vision pull harder. ExperimentSwitches.SLIP_AWARE_VISION_TRUST.
+                        if (slipAware && odometryMonitor.slipRecently()) {
+                                xyStddev *= SLIP_VISION_STDDEV_SCALE;
+                        }
+
                         drivetrain.addVisionMeasurement(
                                         sample.pose(),
                                         sample.timestamp(),
                                         VecBuilder.fill(xyStddev, xyStddev, thetaStddev));
+                        odometryMonitor.addVisionSample(sample.pose(), sample.timestamp(), xyStddev);
 
                         // P2: Log correction magnitude (distance between vision estimate and
                         // current odometry pose) for AdvantageScope tuning.

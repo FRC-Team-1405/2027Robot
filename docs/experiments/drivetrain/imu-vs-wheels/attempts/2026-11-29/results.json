@@ -1,0 +1,143 @@
+{
+  "runs": [
+    {
+      "log": "logs/11-17/akit_26-11-18_01-24-37.wpilog",
+      "vision_scatter_vs_motion": {
+        "LeftCam": {
+          "n": 14946,
+          "best_lag_ms": 10.0,
+          "gross_over_1m_pct": 0.0,
+          "bins": {
+            "speed_mps": [
+              {
+                "range": [
+                  0,
+                  0.25
+                ],
+                "n": 2314,
+                "median_cm": 0.9,
+                "p90_cm": 5.9
+              },
+              {
+                "range": [
+                  0.25,
+                  1.0
+                ],
+                "n": 4140,
+                "median_cm": 3.9,
+                "p90_cm": 5.7
+              },
+              {
+                "range": [
+                  1.0,
+                  2.0
+                ],
+                "n": 8492,
+                "median_cm": 3.0,
+                "p90_cm": 4.8
+              }
+            ],
+            "turn_rate_radps": [
+              {
+                "range": [
+                  0,
+                  0.25
+                ],
+                "n": 7441,
+                "median_cm": 2.6,
+                "p90_cm": 5.4
+              },
+              {
+                "range": [
+                  0.25,
+                  1.0
+                ],
+                "n": 6539,
+                "median_cm": 3.4,
+                "p90_cm": 5.6
+              },
+              {
+                "range": [
+                  1.0,
+                  2.0
+                ],
+                "n": 966,
+                "median_cm": 3.8,
+                "p90_cm": 4.6
+              }
+            ]
+          }
+        },
+        "RightCam": {
+          "n": 15175,
+          "best_lag_ms": -10.0,
+          "gross_over_1m_pct": 0.0,
+          "bins": {
+            "speed_mps": [
+              {
+                "range": [
+                  0,
+                  0.25
+                ],
+                "n": 2597,
+                "median_cm": 0.2,
+                "p90_cm": 1.6
+              },
+              {
+                "range": [
+                  0.25,
+                  1.0
+                ],
+                "n": 4113,
+                "median_cm": 1.0,
+                "p90_cm": 3.7
+              },
+              {
+                "range": [
+                  1.0,
+                  2.0
+                ],
+                "n": 8465,
+                "median_cm": 1.4,
+                "p90_cm": 4.8
+              }
+            ],
+            "turn_rate_radps": [
+              {
+                "range": [
+                  0,
+                  0.25
+                ],
+                "n": 7667,
+                "median_cm": 0.8,
+                "p90_cm": 1.8
+              },
+              {
+                "range": [
+                  0.25,
+                  1.0
+                ],
+                "n": 6555,
+                "median_cm": 2.2,
+                "p90_cm": 5.8
+              },
+              {
+                "range": [
+                  1.0,
+                  2.0
+                ],
+                "n": 953,
+                "median_cm": 0.9,
+                "p90_cm": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "imu": {
+        "skipped": "no OdometrySensors/* (IMU_ODOMETRY_LOGGING was off)"
+      },
+      "cost": {}
+    }
+  ]
+}

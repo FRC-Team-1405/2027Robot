@@ -4,10 +4,11 @@ A builder is `build(signals, title=...) -> (PlayerSpec, data)`. To add a new kin
 match playback, write a module beside camera_health.py exposing NAME, LABEL and build,
 then register it here. Nothing else in the tool changes.
 """
-from . import camera_health
+from . import camera_health, odometry
 
 BUILDERS = {
     camera_health.NAME: camera_health,
+    odometry.NAME: odometry,
 }
 
 DEFAULT = camera_health.NAME
