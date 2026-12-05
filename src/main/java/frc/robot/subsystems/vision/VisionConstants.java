@@ -17,49 +17,52 @@ public class VisionConstants {
 
         // PhotonVision intrinsics procedure and CONFIGS mapping:
         // docs/vision/photonvision-camera-intrinsics-calibration.md
-        // Recalibrated 2026-09-08 at 800x600 (Charuco board, PhotonVision calibrator):
-        // notes/09-08/left_photon_calibration_2a71f56c-10ea-45f0-ae8d-8483c4dcfd7f_800x600.json
-        // notes/09-08/right_photon_calibration_7ad62358-e6fe-4156-972e-6b9c2f831fc4_800x600.json
+        // Recalibrated 2026-12-05 Charuco board, PhotonVision calibrator:
+        // resources\photonvision-calibrations\ThriftyCam1_photon_calibration_921c6596-a17e-4ade-bbae-8272452fd479_1600x1304.json
+        // resources\photonvision-calibrations\right_photon_calibration_0610f729-9da4-4989-adf8-f1503450ad9a_1280x800.json
         // TODO(2027): Re-run PhotonVision camera calibration for each final physical camera.
         // TODO(2027): Update camera positions/angles to match 2027 physical layout.
+        
         public static final CameraConfig[] CONFIGS = {
+
+                        // ThriftyCam: on the left from robots perspective
                         new CameraConfig(
                                         "LeftCam",
                                         1.0,
                                         new Transform3d(
                                                         new Translation3d(
-                                                                        Units.inchesToMeters(2.19),
-                                                                        Units.inchesToMeters(10.91),
-                                                                        Units.inchesToMeters(28.7)),
-                                                        new Rotation3d(0, Math.toRadians(-25), Math.toRadians(-10))),
+                                                                        Units.inchesToMeters(2.0),
+                                                                        Units.inchesToMeters(-6.75),
+                                                                        Units.inchesToMeters(29.25)),
+                                                        new Rotation3d(180, 0, 0)),
                                         new CameraIntrinsics(
-                                                        800.0, // width: horizontal/X pixels
-                                                        600.0, // height: vertical/Y pixels
-                                                        690.33, // fx
-                                                        689.95, // fy
-                                                        400.09, // cx
-                                                        327.97, // cy
+                                                        1600.0, // width: horizontal/X pixels
+                                                        1304.0, // height: vertical/Y pixels
+                                                        1375.67, // fx
+                                                        1375.31 , // fy
+                                                        797.94, // cx
+                                                        730.96, // cy
                                                         // Distortion: [k1, k2, p1, p2, k3, k4, k5, k6]
-                                                        new double[] { 0.035, -0.026, 0, 0, -0.035, -0.002, 0.001,
-                                                                        0.001 })),
+                                                        new double[] { -0.036, 0.019, 0, 0, 0.021, 0.002, 0, -0.001 })),
+                        
+                        // Arducam: on the right from the robots perspective
                         new CameraConfig(
                                         "RightCam",
                                         1.0,
                                         new Transform3d(
-                                                        new Translation3d(Units.inchesToMeters(2.19),
-                                                                        Units.inchesToMeters(-10.91),
-                                                                        Units.inchesToMeters(28.7)),
-                                                        new Rotation3d(0, Math.toRadians(-25), Math.toRadians(10))),
+                                                        new Translation3d(Units.inchesToMeters(2.0),
+                                                                        Units.inchesToMeters(-8.5),
+                                                                        Units.inchesToMeters(29.25)),
+                                                        new Rotation3d(-90, 0, 0)),
                                         new CameraIntrinsics(
-                                                        800.0, // width: horizontal/X pixels
-                                                        600.0, // height: vertical/Y pixels
-                                                        687.70, // fx
-                                                        687.42, // fy
-                                                        417.59, // cx
-                                                        290.14, // cy
+                                                        1280.0, // width: horizontal/X pixels
+                                                        800.0, // height: vertical/Y pixels
+                                                        909.68 , // fx
+                                                        909.62 , // fy
+                                                        663.35 , // cx
+                                                        386.28 , // cy
                                                         // Distortion: [k1, k2, p1, p2, k3, k4, k5, k6]
-                                                        new double[] { 0.047, -0.094, 0, 0, 0.059, -0.001, 0.004,
-                                                                        -0.002 }))
+                                                        new double[] { 0.038, -0.034, 0.001, 0, -0.026, -0.001, 0.003, 0.002 }))
         };
 
         public static final class Filtering {
