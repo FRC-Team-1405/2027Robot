@@ -1,5 +1,7 @@
 # 2027 Robot — FRC Team 1405
 
+[2027Robot Github](https://github.com/FRC-Team-1405/2027Robot)
+
 FRC robot code for the 2027 season. Built on WPILib 2026.2.1 with CTRE Phoenix6, PathPlanner, and PhotonVision.
 
 ## Project Structure
