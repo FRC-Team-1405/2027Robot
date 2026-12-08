@@ -2,6 +2,21 @@
 
 FRC robot code for the 2027 season. Built on WPILib 2026.2.1 with CTRE Phoenix6, PathPlanner, and PhotonVision.
 
+## Repository layout
+
+```
+src/                  Robot code (WPILib layout) and the PathPlanner/Choreo files it deploys
+docs/                 All documentation: guides, logging, vision, coprocessor, tools, experiments, ADRs (see docs/README.md)
+notes/<MM-DD>/        Lab notebook, one folder per day (rough notes, screenshots; the cleaned-up record is in docs/experiments)
+logs/<MM-DD>/         Robot logs, one folder per day. LOCAL ONLY: git-ignored, never committed (they are gigabytes)
+tools/                Laptop tools: logbench, exprunner, camera-calibration, wpilog-utils, wpilog-janitor, vision-analyzer
+coprocessor/          Orange Pi scripts, bootstrap and setup
+resources/            Reference assets: AprilTag layouts, motor configs, dashboard layouts, camera calibration exports, Choreo files
+TODO.md               The high-level to-do list, experiments to run first
+```
+
+`python tools/organize_logs.py` files new logs (from LogBench or a download) into `logs/<MM-DD>/`.
+
 ## Project Structure
 
 ```
@@ -31,6 +46,25 @@ src/main/java/frc/robot/
 # Simulate (desktop)
 ./gradlew simulateJava
 ```
+
+## Pushing to the repo
+
+#### 1. Configure the Repository Remote
+Open your terminal or Git Bash inside your local project folder and update the remote URL to use the team's secure SSH connection string:
+
+```bash
+git remote set-url origin git@github.com:FRC-Team-1405/2027Robot.git
+```
+
+**Answer 'yes' to the following prompt**
+> Are you sure you want to continue connecting (yes/no/[fingerprint])?
+
+#### 2. Install the Access Keys
+To authenticate with the repository, you will need the correct access keys set up on your machine. 
+* **Get** the keys directly from your software mentor. 
+* Do **not** sign in with your personal GitHub account on the shared laptop.
+
+
 
 ## Feature Switches
 
@@ -142,7 +176,7 @@ in `Robot.java` once you no longer need CTRE Hoot replay.
 The robot uses PhotonVision cameras for AprilTag-based pose estimation.
 Vision filtering parameters (boundary rejection, stddev tuning, tag rankings)
 are controlled via feature switches in `FeatureSwitches.java`. See
-`docs/vision-testing-protocol.md` for the A/B testing methodology.
+`docs/vision/vision-testing-protocol.md` for the A/B testing methodology.
 
 Coprocessor (Orange Pi) scripts — metrics publishing and raw-frame vision recording — live
 in `coprocessor/`; see `coprocessor/README.md`.

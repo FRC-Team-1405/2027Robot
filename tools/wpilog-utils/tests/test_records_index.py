@@ -9,7 +9,7 @@ from wpilog_utils.index import build_index, load_index
 from wpilog_utils.records import (ControlRecord, encode_record, encode_start_payload, iter_records,
                                   parse_control, wpilog_header_end)
 
-NOTES = pathlib.Path(__file__).resolve().parents[3] / 'notes' / '6-20'
+NOTES = pathlib.Path(__file__).resolve().parents[3] / 'notes' / '06-20'
 
 
 # ── records ─────────────────────────────────────────────────────────────────────────────────────
@@ -126,6 +126,17 @@ def test_index_handles_wide_headers_and_huge_timestamps():
     raw, info = wb.ds_log(SPANS, t0_us=5_000_000_000, minimal=False)
     ix = build_index(raw)
     assert ix.t_min_us == 5_000_000_000 and list(ix.cycles_us) == info['cycles_us']
+
+
+@pytest.mark.parametrize('bad_timestamp', [2**63, 2**80])
+def test_invalid_timestamp_reports_record_offset_instead_of_overflowing(bad_timestamp):
+    raw, info = wb.ds_log(SPANS)
+    offset = len(raw)
+    raw += wb.record(info['ids']['/Sensor/X'], bad_timestamp, wb.double(1))
+    # 2**80 needs an illegal 11-byte timestamp field. The old 4-bit
+    # timestamp-width mask read it and later overflowed the cycle array.
+    with pytest.raises(ValueError, match=f'byte {offset}:'):
+        build_index(raw)
 
 
 def test_index_of_a_log_with_no_data_records():

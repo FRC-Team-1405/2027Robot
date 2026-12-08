@@ -13,6 +13,7 @@ import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -20,7 +21,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commands.PidToPose.PidToPoseCommands;
 import frc.robot.subsystems.AdjustableHood;
-import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Indexer;
@@ -33,7 +33,7 @@ public class AutoCommands {
 
         private static final String AUTO_SMARTDASHBOARD_FOLDER = "Auto";
 
-        public static void setupAutoChooser(CommandSwerveDrivetrain drivetrain, Climber climber, Intake intake,
+        public static void setupAutoChooser(CommandSwerveDrivetrain drivetrain, Intake intake,
                         Hopper hopper,
                         Indexer indexer,
                         Shooter shooter,
@@ -88,6 +88,7 @@ public class AutoCommands {
 
                 commandsToAddToChooser.put("CircleHub", NamedCommands.getCommand("CircleHub"));
                 commandsToAddToChooser.put("CircleFacingTag_Tag10", NamedCommands.getCommand("CircleFacingTag"));
+                commandsToAddToChooser.put("CalibrateCameras", NamedCommands.getCommand("CalibrateCameras"));
                 commandsToAddToChooser.put("TEST", NamedCommands.getCommand("TEST"));
                 // commandsToAddToChooser.put("fourMeters",
                 // NamedCommands.getCommand("fourMeters"));
@@ -191,13 +192,26 @@ public class AutoCommands {
         public static Command getAutonomousCommand() {
                 /* Run the path selected from the auto chooser */
                 if (DriverStation.isFMSAttached()
-                                || SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)) {
-                        SmartDashboard.putBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false);
+                                || RobotBase.isSimulation()){
+                                //SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)) 
+                                
+                       // SmartDashboard.putBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false);
+                 
                         if (Full_Autos.OVERRIDE_AUTO_COMMAND != null) {
                                 return Full_Autos.OVERRIDE_AUTO_COMMAND;
                         }
-                        return autoChooser.getSelected();
-                } else {
+                                return autoChooser.getSelected();
+                } 
+                else if(RobotBase.isReal()){
+                                 if(SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)){
+                                        //real robot, auto mode enable true
+                                     return autoChooser.getSelected();        
+                                       
+                                }
+                                return Commands.print("Auto Disabled");
+                }
+
+                else {
                         return Commands.print("Auto Disabled");
                 }
 

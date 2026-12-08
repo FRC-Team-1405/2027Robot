@@ -1,0 +1,314 @@
+{
+ "experiment": "RIO-loop-overruns-process-cpu",
+ "runs": {
+  "OFF1": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "Teleop, sticks untouched, for 2 minutes",
+    "use": {},
+    "asked": {},
+    "started": "2026-11-21T18:18:36Z",
+    "git": {
+     "sha": "14876cea40ee",
+     "branch": "feature/experiment-attempts",
+     "dirty": true
+    },
+    "switches_asked": {
+     "RIO_PROCESS_CPU_LOGGING": false
+    },
+    "read_back": {},
+    "switches_read_back": {
+     "RIO_PROCESS_CPU_LOGGING": false
+    },
+    "enable_window": {
+     "t_enable": 35.799332,
+     "t_disable": 156.507064,
+     "autonomous": false
+    },
+    "log": {
+     "name": "akit_26-11-21_18-18-28.wpilog",
+     "path": "akit_26-11-21_18-18-28.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-131845",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-131845"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-131845",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-131845"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-21_18-18-28.wpilog, so this bundle has it up to the moment of the download (15.0 of 15.2 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 12644352,
+     "fetch_seconds": 96.1
+    },
+    "finished": "2026-11-21T18:22:22Z"
+   }
+  },
+  "ON1": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "Teleop, sticks untouched, for 2 minutes",
+    "use": {},
+    "asked": {},
+    "started": "2026-11-21T18:22:22Z",
+    "git": {
+     "sha": "14876cea40ee",
+     "branch": "feature/experiment-attempts",
+     "dirty": true
+    },
+    "switches_asked": {
+     "RIO_PROCESS_CPU_LOGGING": true
+    },
+    "read_back": {},
+    "switches_read_back": {
+     "RIO_PROCESS_CPU_LOGGING": true
+    },
+    "enable_window": {
+     "t_enable": 285.809064,
+     "t_disable": 406.523215,
+     "autonomous": false
+    },
+    "log": {
+     "name": "akit_26-11-21_18-18-28.wpilog",
+     "path": "akit_26-11-21_18-18-28.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-131845",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-131845"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-131845",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-131845"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-132256",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-132256"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-132256",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-132256"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-21_18-18-28.wpilog, so this bundle has it up to the moment of the download (37.5 of 37.7 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 34471936,
+     "fetch_seconds": 164.6
+    },
+    "finished": "2026-11-21T18:27:41Z"
+   }
+  },
+  "OFF2": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "Teleop, sticks untouched, for 2 minutes",
+    "use": {},
+    "asked": {},
+    "started": "2026-11-21T18:27:41Z",
+    "git": {
+     "sha": "14876cea40ee",
+     "branch": "feature/experiment-attempts",
+     "dirty": true
+    },
+    "switches_asked": {
+     "RIO_PROCESS_CPU_LOGGING": false
+    },
+    "read_back": {},
+    "switches_read_back": {
+     "RIO_PROCESS_CPU_LOGGING": false
+    },
+    "enable_window": {
+     "t_enable": 628.024817,
+     "t_disable": 748.63974,
+     "autonomous": false
+    },
+    "log": {
+     "name": "akit_26-11-21_18-18-28.wpilog",
+     "path": "akit_26-11-21_18-18-28.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-131845",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-131845"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-131845",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-131845"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-132256",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-132256"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-132256",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-132256"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-132838",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-132838"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-132838",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-132838"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-21_18-18-28.wpilog, so this bundle has it up to the moment of the download (68.3 of 68.7 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 64389120,
+     "fetch_seconds": 237.5
+    },
+    "finished": "2026-11-21T18:34:36Z"
+   }
+  },
+  "ON2": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "Teleop, sticks untouched, for 2 minutes",
+    "use": {},
+    "asked": {},
+    "started": "2026-11-21T18:34:36Z",
+    "git": {
+     "sha": "14876cea40ee",
+     "branch": "feature/experiment-attempts",
+     "dirty": true
+    },
+    "switches_asked": {
+     "RIO_PROCESS_CPU_LOGGING": true
+    },
+    "read_back": {},
+    "switches_read_back": {
+     "RIO_PROCESS_CPU_LOGGING": true
+    },
+    "enable_window": {
+     "t_enable": 1014.289557,
+     "t_disable": 1142.8482,
+     "autonomous": false
+    },
+    "log": {
+     "name": "akit_26-11-21_18-18-28.wpilog",
+     "path": "akit_26-11-21_18-18-28.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-131845",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-131845"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-131845",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-131845"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-132256",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-132256"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-132256",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-132256"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-132838",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-132838"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-132838",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-132838"
+      },
+      {
+       "camera": "LeftCam",
+       "name": "boot0035-20261121-133504",
+       "pi": "LeftPi",
+       "path": "akit_26-11-21_18-18-28.vision/LeftCam/boot0035-20261121-133504"
+      },
+      {
+       "camera": "RightCam",
+       "name": "boot0070-20261121-133504",
+       "pi": "RightPi",
+       "path": "akit_26-11-21_18-18-28.vision/RightCam/boot0070-20261121-133504"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-11-21_18-18-28.wpilog, so this bundle has it up to the moment of the download (103.4 of 103.8 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 99106816,
+     "fetch_seconds": 309.7
+    },
+    "finished": "2026-11-21T18:42:22Z"
+   }
+  }
+ },
+ "history": [
+  {
+   "run": "OFF1",
+   "board": "robot",
+   "status": "failed",
+   "kind": "robot",
+   "routine": "Teleop, sticks untouched, for 2 minutes",
+   "use": {},
+   "asked": {},
+   "started": "2026-11-21T18:17:14Z",
+   "git": {
+    "sha": "14876cea40ee",
+    "branch": "feature/experiment-attempts",
+    "dirty": true
+   },
+   "switches_asked": {
+    "RIO_PROCESS_CPU_LOGGING": false
+   },
+   "read_back": {},
+   "switches_read_back": {
+    "RIO_PROCESS_CPU_LOGGING": false
+   },
+   "enable_window": {
+    "t_enable": 652.567257,
+    "t_disable": 664.718709,
+    "autonomous": false
+   },
+   "finished": "2026-11-21T18:17:39Z"
+  }
+ ],
+ "baseline_recorded": null,
+ "baseline": null,
+ "baseline_switches": null
+}

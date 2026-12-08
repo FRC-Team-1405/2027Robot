@@ -4,14 +4,19 @@ Run: python3 -m unittest discover -s coprocessor/tests -v
 """
 import os
 from pathlib import Path
-import pty
 import select
 import shutil
 import subprocess
 import tempfile
+import sys
 import time
 import unittest
 from unittest.mock import MagicMock, patch
+
+if sys.platform == "win32":
+    # The installer is a Linux shell script and these tests drive it in a PTY with fake apt/systemd/sudo.
+    raise unittest.SkipTest("needs a POSIX pty and bash: run it on Linux, macOS or WSL")
+import pty
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "setup-orangepi.sh"
@@ -251,6 +256,34 @@ class InstallerTests(unittest.TestCase):
         content = (folder / "left.env").read_text()
         self.assertIn("CAMERA_STREAM_URL=http://localhost:1193/stream.mjpg", content)
         self.assertIn(f"RECORDINGS_DIR={self.root}/vision-recordings", content)
+
+    def test_unattended_stream_url_replaces_a_different_existing_url(self):
+        # 11-07: RightPi kept http://rightpi.local:1181 although bootstrap asked for localhost.
+        folder = self.root / "etc/orangepi-vision-recorder"
+        folder.mkdir()
+        (folder / "right.env").write_text("CAMERA_STREAM_URL=http://rightpi.local:1181/stream.mjpg\n"
+                                          f"RECORDINGS_DIR={self.root}/vision-recordings\nOTHER=keep_me\n")
+        self.env.update(SETUP_UNATTENDED="1", SETUP_CHOICE="2", SETUP_BOARD_NAME="RightPi",
+                        SETUP_CAMERAS="right", SETUP_STREAMS="right=http://localhost:1181/stream.mjpg")
+        rc, out = self.run_script()
+        self.assertEqual(rc, 0, out)
+        content = (folder / "right.env").read_text()
+        self.assertIn("CAMERA_STREAM_URL=http://localhost:1181/stream.mjpg", content)
+        self.assertNotIn("rightpi.local", content)
+        self.assertIn("OTHER=keep_me", content)
+        self.assertIn("systemctl restart orangepi-vision-recorder@right.service", self.commands())
+
+    def test_unattended_same_stream_url_leaves_the_file_alone(self):
+        folder = self.root / "etc/orangepi-vision-recorder"
+        folder.mkdir()
+        original = f"CAMERA_STREAM_URL=http://localhost:1181/stream.mjpg\nRECORDINGS_DIR={self.root}/vision-recordings\n"
+        (folder / "left.env").write_text(original)
+        self.env.update(SETUP_UNATTENDED="1", SETUP_CHOICE="2", SETUP_BOARD_NAME="LeftPi",
+                        SETUP_CAMERAS="left", SETUP_STREAMS="left=http://localhost:1181/stream.mjpg")
+        rc, out = self.run_script()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(original, (folder / "left.env").read_text())
+        self.assertIn("Keeping existing", out)
 
     def test_rerun_installs_changed_scripts_and_units_then_reloads_and_restarts(self):
         rc, out = self.install("3", [("URL for left", "http://localhost:1183/stream.mjpg"),

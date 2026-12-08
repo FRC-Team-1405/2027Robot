@@ -30,6 +30,12 @@ that machine (e.g. Stephen on this laptop, individual students on their own mach
 
 This applies going forward; it is not a request to rewrite existing history.
 
+## If it isn't documented, it didn't happen
+
+A test, check, experiment or fix counts as done only when its **result is written down** (notes, the experiment's `results.json` or write-up, the
+Done list). A to-do item with no recorded result is **still open**: never assume it was done, never tick or remove it on a guess. When
+reviewing `TODO.md`, treat a missing result as "not done" and ask the user to re-run it or point at the record.
+
 ## Architecture
 
 This is a WPILib 2026.2.1 command-based robot project for FRC Team 1405. Key libraries: CTRE Phoenix 6 (motors + swerve), PathPlanner, PhotonVision, AdvantageKit.
@@ -63,9 +69,11 @@ To log a field: add `@AutoLogOutput(key = "Subsystem/FieldName")` to any instanc
 
 Camera configs (names, transforms, intrinsics) live in `VisionConstants.CONFIGS`. Two cameras: `"Left"` and `"Right"`.
 
+**The PhotonVision bottleneck** (results/s limited by one frame per camera in flight; the top vision priority): start at `docs/vision/photonvision-bottleneck.md`.
+
 ### Feature switches
 
-`constants/FeatureSwitches.java` contains `public static final boolean` flags. All vision improvement candidates (P1/P2/P3) are switches that default to `false` (2026 behavior baseline), allowing scientific A/B comparison against real match logs. See `docs/vision-testing-protocol.md` for the measurement methodology.
+**Every robot-code change goes behind a feature switch until its performance cost is measured**, unless it is clearly negligible. A change under validation goes in `constants/ExperimentSwitches.java` (an AdvantageKit `LoggedNetworkBoolean`, flippable while the robot code runs, so the experiment runner can toggle it, verify it and record it with each run; mark it `VALIDATE-THEN-REMOVE` and list it in `TODO.md`), and gets a `runs.toml` that toggles it (off/on/off/on, same maneuver). Delete the switch (keep or drop the code) once validated. Whenever you would write "next time on the robot, do X", write an experiment plan instead. `constants/FeatureSwitches.java` contains settled `public static final boolean` flags. All vision improvement candidates (P1/P2/P3) are switches that default to `false` (2026 behavior baseline), allowing scientific A/B comparison against real match logs. See `docs/vision/vision-testing-protocol.md` for the measurement methodology.
 
 ### Swerve drivetrain
 
@@ -85,21 +93,44 @@ Camera configs (names, transforms, intrinsics) live in `VisionConstants.CONFIGS`
 
 ### Coprocessor
 
-`coprocessor/orangepi-nt-publisher.py` runs on the Orange Pi alongside PhotonVision, publishing CPU/RAM/disk/temp to NT4 under `/OrangePi/`. Managed as a systemd service (`orangepi-nt-publisher.service`).
+`coprocessor/orangepi-nt-publisher.py` runs on the Orange Pi alongside PhotonVision, publishing CPU/RAM/disk/temp to NT4 under `/OrangePi/`, plus PhotonVision's active pipeline settings (read-only from its `photon.sqlite`) and each camera's real V4L2 mode, on change. The robot mirrors all of `/OrangePi/` into the log (`CoprocessorHealthLogger`). Managed as a systemd service (`orangepi-nt-publisher.service`).
 
-`coprocessor/orangepi-vision-recorder.py` also runs on the Orange Pi alongside PhotonVision: taps PhotonVision's own raw (pre-AprilTag-processing) MJPEG stream, gated on robot-enabled, and saves a low-rate JPEG sequence with NT-synced timestamps locally under a 5GB rotating cap — for post-match diagnosis of missed detections. Managed as a systemd service (`orangepi-vision-recorder.service`); see `docs/orangepi-vision-recorder-setup.md` for the two bench-verification steps (raw stream port, `/FMSInfo` bit decoding) required before trusting it on a given Pi/camera config.
+`coprocessor/orangepi-vision-recorder.py` also runs on the Orange Pi alongside PhotonVision: taps PhotonVision's own raw (pre-AprilTag-processing) MJPEG stream, gated on robot-enabled, and saves a low-rate JPEG sequence with NT-synced timestamps locally under a 5GB rotating cap — for post-match diagnosis of missed detections. Managed as a systemd service (`orangepi-vision-recorder.service`); see `docs/coprocessor/orangepi-vision-recorder-setup.md` for the two bench-verification steps (raw stream port, `/FMSInfo` bit decoding) required before trusting it on a given Pi/camera config.
+
+### Experiments
+
+Robot test write-ups live in `docs/experiments/<area>/<slug>/` (no date in the name; each run of it is `attempts/<date>/` holding its `manifest.json`, `data/` and `results.json`; README from
+`docs/experiments/_template.md`, plus an `analyze.py` that regenerates every number from the
+gitignored logs, and its `results.json`). `notes/<date>/` stays the rough lab notebook and links to
+the write-up. Index and conventions: `docs/experiments/README.md`.
+
+### Repository layout
+
+Documentation lives in `docs/` (guides, logging, vision, coprocessor, tools, experiments, adr; index in `docs/README.md`). Notes are
+`notes/<MM-DD>/` and logs are `logs/<MM-DD>/`, both zero-padded dates. **`logs/` is local only: git-ignored, never committed or merged**
+(multi-gigabyte; experiments commit a small extract instead). `python tools/organize_logs.py` files logs into their day folder. Keep the
+repo root to the files the tools require; new dashboards, calibration exports and similar go in `resources/`.
+
+### To-do list
+
+`TODO.md` at the repo root is the one open to-do list, and it is deliberately high level: experiments to run (in
+order, each linking to its detail doc), robot software for 2027, maintenance, tools, housekeeping. Specifics belong in
+the linked doc or a `TODO(2027):` marker in code, because specifics in the list go stale. Keep lines short. When a note, experiment or change leaves
+something undone, add it there with its source in brackets; move finished items to its Done table.
 
 ### Tools
 
 `tools/logbench/` is the primary tool: a generic (not vision-specific) metric/composite-score comparison library over `.wpilog`s, with a CLI and a Vite + React + TypeScript / FastAPI web UI as two views over the same core. It's in the process of absorbing `tools/vision-analyzer` and `tools/ab-metrics` (see `tools/logbench/README.md` for migration status) — check there before assuming a tool listed below still owns a piece of functionality.
 
+`tools/exprunner/` — the **experiment runner**: runs an experiment's `runs.toml` run by run and records what ran in `manifest.json` next to it. Bench experiments (copy `coprocessor/bench/` to the Pis, run a step over SSH, fetch the results) and robot experiments (`kind = "robot"`: set PhotonVision on the Pis over its web socket, check it from the Pi publisher, hand over for an auto, notice enable/disable on NetworkTables, fetch the log through LogBench, record it in `manifest.json`) are both built; `doctor PLAN` checks a session is ready and `finish PLAN` restores the cameras. Robot plans need `pip install -r requirements.txt`. Design and status: `docs/tools/experiment-runner-plan.md`. `cd tools/exprunner && python -m exprunner check|sync|run|status <plan>`; tests `python -m pytest`.
+
 `tools/wpilog-utils/` — shared, stdlib-only `.wpilog` library (`wpilog_utils`): record reader/writer, payload decoding, DS-mode spans, a per-log `LogIndex` (entry sizes, loop cycles), and the multi-segment trim engine + verifier. The parser and mode-span code moved here from `vision_analyzer`, which keeps a re-exporting shim (`vision_analyzer/parser.py`) so existing callers are unchanged. Reached via `sys.path` bridges like the other tools; `cd tools/wpilog-utils && python -m pytest`.
 
-`tools/wpilog-janitor/` — the **WPILog Janitor** (always call it that outside its own folder, never just "janitor"): makes logs smaller on purpose: trim to chosen modes/time ranges (original timestamps kept by default, because vision capture timestamps inside the data aren't shifted by re-timing; `--compact` re-times for viewing-only copies, recoverable from a `/Janitor/SegmentMap` entry) and drop entries. CLI (`python -m janitor analyze|trim|segmap|serve`) and the web Trim page (VS Code task `WPILogJanitor`, http://127.0.0.1:8767) work today; the Content page (size tree, duplicate detection, exclusions that feed the Trim savings; CLI `dupes`) works too; the Order page (CLI `reorder`) writes a time-ordered copy of plain WPILib `FRC_*.wpilog`s, whose NT-mirrored records are written out of time order and can't be trimmed until reordered — logbench notes this, pointing at the WPILog Janitor, when it opens one; the LLM extract is still planned. Design and status: `docs/wpilog-janitor-plan.md`, `tools/wpilog-janitor/README.md`.
+`tools/wpilog-janitor/` — the **WPILog Janitor** (always call it that outside its own folder, never just "janitor"): makes logs smaller on purpose: trim to chosen modes/time ranges (original timestamps kept by default, because vision capture timestamps inside the data aren't shifted by re-timing; `--compact` re-times for viewing-only copies, recoverable from a `/Janitor/SegmentMap` entry) and drop entries. CLI (`python -m janitor analyze|trim|segmap|serve`) and the web Trim page (VS Code task `WPILogJanitor`, http://127.0.0.1:8767) work today; the Content page (size tree, duplicate detection, exclusions that feed the Trim savings; CLI `dupes`) works too; the Order page (CLI `reorder`) writes a time-ordered copy of plain WPILib `FRC_*.wpilog`s, whose NT-mirrored records are written out of time order and can't be trimmed until reordered — logbench notes this, pointing at the WPILog Janitor, when it opens one; the LLM extract is still planned. Design and status: `docs/tools/wpilog-janitor-plan.md`, `tools/wpilog-janitor/README.md`.
 
 `tools/vision-analyzer/analyze.py` — Streamlit + Plotly dashboard over a `.wpilog`: vision acceptance/rejection, pose estimates, correction magnitudes, and a CSV/Markdown export for comparing two runs. Being migrated into `logbench`; being kept in place until that migration is reviewed for parity. `streamlit run analyze.py`.
 
-`tools/camera-calibration/calibrate.py` — Streamlit app for solving camera mount transforms from a tape-measure calibration run, plus live health monitoring over NetworkTables. Six tabs; Tab 6 (Replay) embeds `logbench`'s player below. Out of scope for the `logbench` migration — it solves a geometry problem (mount transform), not a metrics problem.
+`tools/camera-calibration/calibrate.py` — Streamlit app for solving camera mount transforms, plus live health monitoring over NetworkTables. **Quick · Spin & drive** (first tab) solves the mounts from a log of the robot's `CalibrateCameras` auto with no tape measuring (`autocal.py`; plan and procedure in `docs/vision/camera-autocal-plan.md`); **Manual 1-4** are the original tape-measure workflow, kept for cross-checks. Tab 6 (Replay) embeds `logbench`'s player below. Out of scope for the `logbench` migration — it solves a geometry problem (mount transform), not a metrics problem.
 
 `tools/logbench/` — shares the `vision_analyzer/parser.py` stdlib-only `.wpilog` parser (bridged onto `sys.path`, see `server/paths.py`) rather than vendoring a copy. Vite + React + TypeScript front end (canvas, 60fps) with a FastAPI back end, for playing back a log and watching metrics move against the robot's field position — this replaced a Streamlit implementation that took seconds per frame; see its README for the measurements and the reasoning. **The player core is metric-agnostic** — adding a new kind of playback (shooter, swerve modules) means writing one `server/specs/*.py` builder and registering it, with no front-end changes. `server/assets/player.singlefile.html` is a committed build artifact; rebuild it with `cd web && npm run build:single` whenever `web/src` changes, or the Streamlit tab and the standalone export will serve stale UI.
 
