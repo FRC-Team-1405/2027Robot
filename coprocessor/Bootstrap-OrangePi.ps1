@@ -6,7 +6,7 @@
     Run this on the Windows laptop. It is NOT the same thing as setup-orangepi.sh, which runs
     ON the Pi; this script prepares the Pi and then drives setup-orangepi.sh for you.
 
-    It follows docs/orangepi-internet-access.md and docs/orangepi-vision-recorder-setup.md and,
+    It follows docs/coprocessor/orangepi-internet-access.md and docs/coprocessor/orangepi-vision-recorder-setup.md and,
     for each step, tells you what it is about to do and why, then reports PASS / FAIL / ACTION.
     When something needs a human (enabling Internet Connection Sharing, activating the camera
     in PhotonVision, typing the Pi's password once), it stops and tells you exactly what to do.
@@ -339,7 +339,7 @@ function Step-FindPi {
         }
         Write-Fail 'No Pi found.'
         Write-Info 'Typical causes: Pi not powered/booted yet (wait ~1 minute), cable not DIRECTLY into the Pi, or ICS is off.'
-        Write-Action 'To enable ICS (from docs/orangepi-internet-access.md):'
+        Write-Action 'To enable ICS (from docs/coprocessor/orangepi-internet-access.md):'
         Write-Info '  1. Win+R > ncpa.cpl   2. right-click your Wi-Fi > Properties > Sharing tab'
         Write-Info '  3. tick "Allow other network users to connect..." and pick the USB-Ethernet adapter'
         Write-Info '     (if already ticked: untick, OK, then tick again)   4. wait ~30 s for the Pi to get an address'
@@ -467,9 +467,14 @@ function Step-Camera {
         Write-Action ("Open http://{0}:5800/#/dashboard and click the 'camera matching tab' link (or the camera-config icon)," -f $script:Pi)
         Write-Info '  then click ACTIVATE on your USB camera. You should see it switch to "Active".'
         if ($tries -eq 1 -and -not $Yes) { try { Start-Process ("http://{0}:5800/#/dashboard" -f $script:Pi) } catch {} }
-        if ($Yes) { Add-Result 'ACTION' 'Camera' 'camera not activated in PhotonVision'; Stop-Run 'Camera not activated.' }
-        Wait-Enter 'Activate the camera, then'
-        if ($tries -ge 8) { Add-Result 'FAIL' 'Camera' 'no stream'; Stop-Run 'No camera stream after several tries.' }
+        # A camera that isn't activated yet is a warning, not a failure: the rest of the setup doesn't need it.
+        $giveUp = $Yes -or $tries -ge 8 -or -not (Ask-YesNo 'Check again now? (No = carry on without the camera; re-run later)' $true)
+        if ($giveUp) {
+            Write-Warn2 'Continuing without a camera stream; activate the camera in PhotonVision and re-run to finish the camera setup.'
+            Add-Result 'ACTION' 'Camera' 'camera not activated in PhotonVision - re-run after activating it'
+            $script:RawPorts = @()
+            return
+        }
     }
     Write-Pass ("PhotonVision is serving streams on port(s): " + ($ports -join ', '))
     # PhotonVision numbers streams per camera: input (RAW) = 1181 + 2*i, output (PROCESSED) = 1182 + 2*i.

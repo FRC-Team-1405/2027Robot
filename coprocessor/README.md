@@ -2,7 +2,7 @@
 
 Python scripts that run on the Orange Pi alongside PhotonVision, each installed as a
 systemd service. Full bench-verification/install walkthroughs live in
-`docs/orangepi-nt-publisher-setup.md` and `docs/orangepi-vision-recorder-setup.md` — this
+`docs/coprocessor/orangepi-nt-publisher-setup.md` and `docs/coprocessor/orangepi-vision-recorder-setup.md` — this
 file is just "what's in this folder and why."
 
 ## `Bootstrap-OrangePi.ps1` (runs on the LAPTOP, PowerShell)
@@ -43,7 +43,8 @@ It finds the Pi (mDNS, the Internet-Connection-Sharing subnet, the bench address
 installs an SSH key (you type the Pi password into ssh itself; the script never sees it), offers
 passwordless sudo, checks the Pi (OS, Python, disk, internet), checks the camera is activated in
 PhotonVision and finds its raw stream port, checks PhotonVision's team number is 1405, copies the
-scripts, runs `setup-orangepi.sh` unattended and verifies the services. Things only a person can
+scripts, runs `setup-orangepi.sh` unattended (which also adds `pi` to the `video` group, so bench
+capture can open the camera) and verifies the services. Things only a person can
 do (enable Internet Connection Sharing, press ACTIVATE on the camera in PhotonVision) stop the
 script with exact instructions. `Get-Help .\Bootstrap-OrangePi.ps1 -Full` lists the parameters.
 
@@ -243,4 +244,4 @@ mean something to you — `left`/`right` here, but it could as easily be `cam0`/
 - The `/FMSInfo` enabled-bit decoding the script relies on should be bench-verified once
   (shared across both instances, not per-camera).
 
-Full steps, exact bench values, and troubleshooting: `docs/orangepi-vision-recorder-setup.md`.
+Full steps, exact bench values, and troubleshooting: `docs/coprocessor/orangepi-vision-recorder-setup.md`.

@@ -1,0 +1,694 @@
+{
+ "plan": "C:\\Users\\importsjc\\robotics\\2027Robot\\docs\\experiments\\vision\\pv-crossover-odometry\\runs.toml",
+ "manifest": "C:\\Users\\importsjc\\robotics\\2027Robot\\docs\\experiments\\vision\\pv-crossover-odometry\\attempts\\2026-11-17\\manifest.json",
+ "runs": [
+  {
+   "id": "X1b",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 19.484002999999973,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1966,
+     "results_per_s": 100.90328973979335,
+     "median_interval_ms": 8.046999999976379,
+     "max_gap_ms": 20.07399999996551,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.817961851475076,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.785118135775885,
+     "jitter_xy_mm": 7.249958763401013,
+     "jitter_yaw_deg": 0.14103794355215554,
+     "jitter_scored": 1966,
+     "noise_per_sqrt_s_mm": 0.721743487020593
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1191,
+     "results_per_s": 61.12706921673137,
+     "median_interval_ms": 19.974499999989348,
+     "max_gap_ms": 31.99899999998479,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 29.157065491183875,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.8262498274400099,
+     "jitter_xy_mm": 6.399720793262445,
+     "jitter_yaw_deg": 0.12426186770156053,
+     "jitter_scored": 1189,
+     "noise_per_sqrt_s_mm": 0.8185481667150686
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1387,
+    "bias_xy_mm": 14.373711034090196,
+    "scatter_xy_mm": 56.502096435391515,
+    "bias_yaw_deg": -1.3960948479623985,
+    "scatter_yaw_deg": 0.9312918930612408
+   }
+  },
+  {
+   "id": "X1a",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 20.68897400000003,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2090,
+     "results_per_s": 101.01999258155561,
+     "median_interval_ms": 8.043999999983953,
+     "max_gap_ms": 12.172000000020944,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.764143062200958,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7297044804448,
+     "jitter_xy_mm": 6.899659307981204,
+     "jitter_yaw_deg": 0.13418231735220035,
+     "jitter_scored": 2090,
+     "noise_per_sqrt_s_mm": 0.6864738219894756
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1272,
+     "results_per_s": 61.48202419317643,
+     "median_interval_ms": 19.963000000018383,
+     "max_gap_ms": 32.02899999996589,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 29.038486635220128,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7789022407740063,
+     "jitter_xy_mm": 6.116314309659195,
+     "jitter_yaw_deg": 0.11846761660947099,
+     "jitter_scored": 1270,
+     "noise_per_sqrt_s_mm": 0.7800379215176632
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1606,
+    "bias_xy_mm": 13.981112926471623,
+    "scatter_xy_mm": 54.13137452218942,
+    "bias_yaw_deg": -1.3689015991748004,
+    "scatter_yaw_deg": 0.8958432697917849
+   }
+  },
+  {
+   "id": "AA1",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 20.590330999999992,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2075,
+     "results_per_s": 100.77545620806197,
+     "median_interval_ms": 8.045499999980166,
+     "max_gap_ms": 20.08699999998953,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.747491566265058,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7283794942379167,
+     "jitter_xy_mm": 6.798600307836899,
+     "jitter_yaw_deg": 0.1375586438694743,
+     "jitter_scored": 2075,
+     "noise_per_sqrt_s_mm": 0.677239254792135
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2075,
+     "results_per_s": 100.77545620806197,
+     "median_interval_ms": 8.047500000003538,
+     "max_gap_ms": 20.021000000042477,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.881279999999997,
+     "tags_mean": 1.9869494290375205,
+     "distance_m_mean": 1.798210972886157,
+     "jitter_xy_mm": 16.92858143565471,
+     "jitter_yaw_deg": 0.29020164280064087,
+     "jitter_scored": 2075,
+     "noise_per_sqrt_s_mm": 1.6863323856463737
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 2073,
+    "bias_xy_mm": 21.335740869852003,
+    "scatter_xy_mm": 57.381985071609925,
+    "bias_yaw_deg": -1.5091391976459558,
+    "scatter_yaw_deg": 0.9509455127574584
+   }
+  },
+  {
+   "id": "X2a",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 19.891226000000074,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1237,
+     "results_per_s": 62.188223088913446,
+     "median_interval_ms": 19.95900000002848,
+     "max_gap_ms": 32.02899999996589,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 28.77944624090542,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7491318117616619,
+     "jitter_xy_mm": 5.610430465467692,
+     "jitter_yaw_deg": 0.11737840313206781,
+     "jitter_scored": 1236,
+     "noise_per_sqrt_s_mm": 0.71144627570269
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2008,
+     "results_per_s": 100.94903149760566,
+     "median_interval_ms": 8.048000000030697,
+     "max_gap_ms": 20.009999999956563,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.967610557768925,
+     "tags_mean": 1.989247311827957,
+     "distance_m_mean": 1.8245092374046754,
+     "jitter_xy_mm": 13.968369987888364,
+     "jitter_yaw_deg": 0.23398077434153194,
+     "jitter_scored": 2008,
+     "noise_per_sqrt_s_mm": 1.3902555950673887
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1235,
+    "bias_xy_mm": 19.604289807920544,
+    "scatter_xy_mm": 56.42884146018837,
+    "bias_yaw_deg": -1.551482907926408,
+    "scatter_yaw_deg": 0.9392778341146624
+   }
+  },
+  {
+   "id": "X1c",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 20.99598000000003,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2120,
+     "results_per_s": 100.97170982254683,
+     "median_interval_ms": 8.042000000045846,
+     "max_gap_ms": 12.096000000042295,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.67629952830189,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7237884209125558,
+     "jitter_xy_mm": 6.748119528642026,
+     "jitter_yaw_deg": 0.13004330399729555,
+     "jitter_scored": 2120,
+     "noise_per_sqrt_s_mm": 0.6715570479070868
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1294,
+     "results_per_s": 61.630845523762076,
+     "median_interval_ms": 19.961999999964064,
+     "max_gap_ms": 32.007000000021435,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 28.991297527047916,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7697673828447344,
+     "jitter_xy_mm": 5.442488521700231,
+     "jitter_yaw_deg": 0.10964862860420782,
+     "jitter_scored": 1293,
+     "noise_per_sqrt_s_mm": 0.6932636970092978
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1293,
+    "bias_xy_mm": 12.829454109704608,
+    "scatter_xy_mm": 54.166500114478296,
+    "bias_yaw_deg": -1.349591365108823,
+    "scatter_yaw_deg": 0.8920824183905778
+   }
+  },
+  {
+   "id": "AA2",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 21.700976999999966,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2188,
+     "results_per_s": 100.82495364148828,
+     "median_interval_ms": 8.044999999924585,
+     "max_gap_ms": 20.015999999941414,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.75881627056673,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.6929367075282287,
+     "jitter_xy_mm": 6.674191876358974,
+     "jitter_yaw_deg": 0.12851682522772362,
+     "jitter_scored": 2188,
+     "noise_per_sqrt_s_mm": 0.6646831548515029
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2189,
+     "results_per_s": 100.8710345160959,
+     "median_interval_ms": 8.044999999924585,
+     "max_gap_ms": 12.11799999998675,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.84976381909548,
+     "tags_mean": 1.9910313901345291,
+     "distance_m_mean": 1.7623714476712757,
+     "jitter_xy_mm": 10.265115743337812,
+     "jitter_yaw_deg": 0.16483477347720912,
+     "jitter_scored": 2189,
+     "noise_per_sqrt_s_mm": 1.02206993446346
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 2187,
+    "bias_xy_mm": 18.820053643202485,
+    "scatter_xy_mm": 56.369629135234334,
+    "bias_yaw_deg": -1.5029728159940994,
+    "scatter_yaw_deg": 0.8984074243980915
+   }
+  },
+  {
+   "id": "X2c",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 20.08805600000005,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1250,
+     "results_per_s": 62.22603122970171,
+     "median_interval_ms": 19.959000000199012,
+     "max_gap_ms": 20.16300000013871,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 28.819468800000003,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.7422346113108154,
+     "jitter_xy_mm": 5.605683004024193,
+     "jitter_yaw_deg": 0.11316745691968463,
+     "jitter_scored": 1248,
+     "noise_per_sqrt_s_mm": 0.7106282755810752
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2029,
+     "results_per_s": 101.00529389205181,
+     "median_interval_ms": 8.04399999992711,
+     "max_gap_ms": 12.101000000029671,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.84876343026121,
+     "tags_mean": 1.9879518072289157,
+     "distance_m_mean": 1.8178881362156085,
+     "jitter_xy_mm": 14.832434515951507,
+     "jitter_yaw_deg": 0.1890840282510441,
+     "jitter_scored": 2029,
+     "noise_per_sqrt_s_mm": 1.4758437189728142
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1250,
+    "bias_xy_mm": 19.54833262505665,
+    "scatter_xy_mm": 58.96811464544634,
+    "bias_yaw_deg": -1.5511843220265527,
+    "scatter_yaw_deg": 0.9331590170363464
+   }
+  },
+  {
+   "id": "X2b",
+   "log": "akit_26-11-18_01-24-37.wpilog",
+   "window_s": 28.43217800000002,
+   "window_source": "enable window from the runner",
+   "git_sha": "c6882947889b88008db84f24b779d0c6ea19716d",
+   "git_dirty": "All changes committed",
+   "feature_switches": "{BATCH_COPROCESSOR_HEALTH_LOGGING=true, BRAKE_WHILE_SHOOTING=false, COPROCESSOR_HEALTH_LOGGING=true, CUSTOM_SIMULATION_SHOOTER_PIDS=false, DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER=true, DISABLE_HOPPER=true, DISABLE_INDEXER=true, DISABLE_INTAKE=false, DISABLE_VISION_ODOM_NEAR_AUTOPILOT_TARGET=true, ENABLE_POWER_TELEMETRY=false, ENABLE_SHOOTER_TEST_CONTROLLER=true, ENABLE_SUBSYSTEM_DEBUG_PRINTS=false, ENABLE_SUBSYSTEM_NT_LOGGING=true, INTAKE_SAFTEY_MODE_NO_DEPLOY=false, LOG_NETWORKTABLES_TO_WPILOG=false, LOG_SUBSYSTEM_TIMINGS=true, LOW_RATE_SHOOTER_DIAGNOSTICS=true, MECHANISM_STATUS_SIGNAL_HZ=20.0, MIRROR_TRACER_TIMINGS=false, OPTIMIZE_BUS_UTILIZATION=true, PHOENIX_SIGNAL_LOGGING=false, POWER_REQUEST_DETAILS=false, POWER_TELEMETRY_10_HZ=false, POWER_TELEMETRY_SIGNALS=false, PUBLISH_INDIVIDUAL_DRIVE_CURRENTS=false, QUIET_JOYSTICK_WARNINGS=true, QUIET_SCHEDULER_OVERRUN_WARNINGS=true, RETRACT_INTAKE_USING_INDEXER_ROTATIONS=false, RETRACT_INTAKE_WITH_TIME=false, RIO_SYSTEM_STATS_LOGGING=true, ROBOT_DASHBOARD_10_HZ=true, SKIP_ABSENT_DEVICES=true, SWERVE_TELEMETRY_10_HZ=false, VISION_AMBIGUITY_THRESHOLD=true, VISION_DISTANCE_BASED_STDDEV=true, VISION_EXTENDED_NT_LOGGING=false, VISION_FIELD_BOUNDARY_REJECTION=true, VISION_FUTURE_TIMESTAMP_REJECTION=true, VISION_SMOOTH_THETA_STDDEV=true, VISION_TAG_RANKINGS_FILTER=false, ZERO_UNUSED_MECHANISM_STATUS_SIGNALS=true}",
+   "cameras": {
+    "left": {
+     "camera": "LeftCam",
+     "setting": "B",
+     "log_settings": {
+      "camera_mode": "1280x800 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 1773,
+     "results_per_s": 62.358923048385485,
+     "median_interval_ms": 19.95500000020911,
+     "max_gap_ms": 20.24899999992158,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 28.815561759729274,
+     "tags_mean": 2.0,
+     "distance_m_mean": 1.524838699061355,
+     "jitter_xy_mm": 4.61089015644977,
+     "jitter_yaw_deg": 0.093623690773866,
+     "jitter_scored": 1771,
+     "noise_per_sqrt_s_mm": 0.5838959638061392
+    },
+    "right": {
+     "camera": "RightCam",
+     "setting": "A",
+     "log_settings": {
+      "camera_mode": "800x600 MJPG @100",
+      "decimate": 2,
+      "threads": 8,
+      "exposure": 80.0,
+      "gain": 25,
+      "multitag": true,
+      "low_latency": false,
+      "pipeline": "New Pipeline"
+     },
+     "n": 2870,
+     "results_per_s": 100.94196793506279,
+     "median_interval_ms": 8.045000000038272,
+     "max_gap_ms": 12.124999999969077,
+     "gap_share_pct": 0.0,
+     "dropouts": 0,
+     "latency_ms_mean": 16.673383623693383,
+     "tags_mean": 1.9914089347079038,
+     "distance_m_mean": 1.5891861231240536,
+     "jitter_xy_mm": 10.340813071357493,
+     "jitter_yaw_deg": 0.17990598539546876,
+     "jitter_scored": 2870,
+     "noise_per_sqrt_s_mm": 1.0292450899846495
+    }
+   },
+   "problems": [],
+   "left_minus_right": {
+    "pairs": 1772,
+    "bias_xy_mm": 13.002996680827508,
+    "scatter_xy_mm": 48.95731775559397,
+    "bias_yaw_deg": -1.5327327101670423,
+    "scatter_yaw_deg": 0.7811858538757517
+   }
+  }
+ ],
+ "summary": {
+  "left": {
+   "results_per_s": {
+    "A": 100.89908039868921,
+    "B": 62.25772578900021,
+    "change_pct": -38.29703348831611,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "latency_ms_mean": {
+    "A": 16.752942455761943,
+    "B": 28.804825600211565,
+    "change_pct": 71.9389037255634,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "jitter_xy_mm": {
+    "A": 6.874105956844023,
+    "B": 5.275667875313885,
+    "change_pct": -23.25303234435447,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "jitter_yaw_deg": {
+    "A": 0.13426780679976988,
+    "B": 0.10805651694187281,
+    "change_pct": -19.521648921386863,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "noise_per_sqrt_s_mm": {
+    "A": 0.6843393533121587,
+    "B": 0.6686568383633015,
+    "change_pct": -2.291628396489962,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "max_gap_ms": {
+    "A": 16.88899999999194,
+    "B": 24.147000000008727,
+    "change_pct": 42.97471727171682,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "gap_share_pct": {
+    "A": 0.0,
+    "B": 0.0,
+    "change_pct": null,
+    "n_A": 5,
+    "n_B": 3
+   }
+  },
+  "right": {
+   "results_per_s": {
+    "A": 100.90855680977563,
+    "B": 61.41331297788996,
+    "change_pct": -39.13963798564556,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "latency_ms_mean": {
+    "A": 16.8441602861638,
+    "B": 29.062283217817306,
+    "change_pct": 72.53625425121233,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "jitter_xy_mm": {
+    "A": 13.267062950837976,
+    "B": 5.986174541540624,
+    "change_pct": -54.87942912668154,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "jitter_yaw_deg": {
+    "A": 0.21160144085317895,
+    "B": 0.11745937097174644,
+    "change_pct": -44.49027828064441,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "noise_per_sqrt_s_mm": {
+    "A": 1.3207493448269372,
+    "B": 0.7639499284140099,
+    "change_pct": -42.15784157635807,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "max_gap_ms": {
+    "A": 15.274999999996908,
+    "B": 32.01166666665737,
+    "change_pct": 109.56901254771752,
+    "n_A": 5,
+    "n_B": 3
+   },
+   "gap_share_pct": {
+    "A": 0.0,
+    "B": 0.0,
+    "change_pct": null,
+    "n_A": 5,
+    "n_B": 3
+   }
+  }
+ }
+}

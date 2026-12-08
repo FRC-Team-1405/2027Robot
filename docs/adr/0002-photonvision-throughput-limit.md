@@ -6,10 +6,44 @@
 - **Scope:** PhotonVision v2026.1.1 on 2× Orange Pi 5 (RK3588S), one Arducam OV9281 (USB, MJPEG)
   per Pi, AprilTag 36h11 pipeline, 3D mode. Robot side: `Vision.java`.
 - **Triggering evidence:** the three PhotonVision experiments,
-  [throughput (10-27)](../experiments/vision/2026-10-27-pv-throughput/README.md),
-  [frame pacing (11-03, 11-07)](../experiments/vision/2026-10-28-pv-frame-pacing/README.md) and
-  [frame budget (11-10)](../experiments/vision/2026-11-10-pv-frame-budget/README.md), plus the
+  [throughput (10-27)](../experiments/vision/pv-throughput/README.md),
+  [frame pacing (11-03, 11-07)](../experiments/vision/pv-frame-pacing/README.md) and
+  [frame budget (11-10)](../experiments/vision/pv-frame-budget/README.md), plus the
   PhotonVision and WPILib (cscore) source.
+
+## Update 2026-11-14: bench results
+
+The [frame-cost bench test](../experiments/vision/pv-frame-cost/README.md) ran on both
+Pis. It confirms the main claims and answers two open questions; the text below is as written on
+11-11, so read it with these in mind:
+
+- **Frames in flight scale** (answer 3, option O4): 4 workers gave 3.8-4.3x one worker, up to
+  159 frames/s at 800x600 dec 1 and 199 at 1280x800 dec 2. The ~160/s estimate held. 1280x800
+  dec 1 only reaches 79/s even so.
+- **Cost:** each frame takes ~25 ms in flight instead of ~14 ms.
+- **Where the main thread's time goes** (answer 5): decode to colour is 2.4 ms (800x600) and
+  5.1 ms (1280x800); the detector is the largest piece; pose is ~1 ms.
+- **The OV9281 sends 3-channel colour JPEGs**, so option O2 (decode to grey) saves 1.3 ms at
+  800x600 and 2.8 ms at 1280x800.
+- **Eight detector threads are never better than four** on the four fast cores.
+- **Not shown:** that any of this improves odometry. At 800x600 dec 2 we are already at the
+  camera's 100/s, so the decision above stands until the range experiment says a finer image
+  is worth having.
+
+## Known improvement: decode to grey (not available as a setting)
+
+AprilTag detection only needs grey, but stock PhotonVision decodes every frame to **colour** and then converts it back to grey
+(steps 2-3 below), even for our mono OV9281. The bench measured the cost on the Pi: **1.3 ms per frame at 800x600 and 2.8 ms at
+1280x800**, about 15-20% of the frame's time on the main thread (see the [diagram](../vision/frame-time-breakdown.svg)).
+
+- **There is no PhotonVision setting to turn this off.** It needs a change in PhotonVision (`USBFrameProvider` asks for grey instead
+  of colour), either upstream or in our own build. The OV9281's JPEGs are 3-channel, but decoding them to grey works and was measured.
+- **It also applies to colour cameras** that send MJPEG, such as the ThriftyCam if it does: decoding a colour JPEG straight to grey
+  skips the colour work too. So the ThriftyCam comparison should use the same decode path for both cameras, and stage 0 should
+  check what the ThriftyCam sends.
+- At 800x600 decimate 2 we are already camera-limited at 100/s, so today the gain is spare CPU, not more results/s. It matters at
+  finer settings.
+- **When setting up a mono camera:** nothing to switch off today. Until PhotonVision is changed, expect the colour decode cost above.
 
 ## Summary
 
@@ -51,7 +85,7 @@ by its fastest core, and is it true that nothing can be spread over the other co
    frame whatever the decimate, and 11.8 ms at 1280x800. The source shows that thread decodes the
    camera's MJPEG into a **colour** image and then converts it to grey, even though the OV9281 is
    a mono camera. How the time divides between decode, grey conversion and detection has **not
-   been measured**. It's the first thing to measure (next steps, bench test 1).
+   been measured** as of 11-11 (measured 11-14: see the update above).
 
 6. **2D mode wouldn't speed us up much.** Detection is identical in 2D and 3D. 3D only adds the
    pose solve: small fixed math per tag, not per pixel. A camera runs one pipeline at a time.
@@ -62,10 +96,12 @@ by its fastest core, and is it true that nothing can be spread over the other co
 **Decision:** for 2027 competition we stay on stock PhotonVision at **800x600 @100, decimate 2,
 Low Latency Mode off, threads 8**. That's the only setting at the full 101/s. Whether to chase
 higher resolution at all depends on the
-[range experiment](../experiments/vision/2026-11-03-pv-range/README.md). If a finer image doesn't
+[range experiment](../experiments/vision/pv-range/README.md). If a finer image doesn't
 see tags meaningfully farther or more accurately, none of the options below are worth doing.
 
 ## The frame, step by step (PhotonVision v2026.1.1)
+
+![Where one frame spends its time, in ms, for four settings](../vision/frame-time-breakdown.svg)
 
 One camera, one frame. Everything in the left column happens one after another on that camera's
 `VisionRunner` thread. Only the step marked "parallel" uses more than one core.
@@ -292,11 +328,11 @@ tests 1–2 below, which put numbers on steps 2–3 and on frames in flight.
 
 ## Next steps
 
-1. **Range experiment** ([plan](../experiments/vision/2026-11-03-pv-range/README.md)). Does
+1. **Range experiment** ([plan](../experiments/vision/pv-range/README.md)). Does
    1280x800 or decimate 1 see tags meaningfully farther or more accurately than 800x600 dec 2? If
    not, stop here: the current setting is the right one.
 Bench tests 1 and 2 are written up and scripted as the
-[frame-cost bench test](../experiments/vision/2026-11-11-pv-frame-cost/README.md), run by the
+[frame-cost bench test](../experiments/vision/pv-frame-cost/README.md), run by the
 [experiment runner](../../tools/exprunner/README.md).
 
 2. **Bench test 1: where the main thread's time goes.** No robot needed. On a Pi, record a few
