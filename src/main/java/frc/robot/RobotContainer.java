@@ -62,6 +62,7 @@ import frc.robot.subsystems.IntakeIOSim;
 import frc.robot.subsystems.IntakeIOTalonFX;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.MoveMode;
+import frc.robot.subsystems.MyReallyLongSentenceAboutAnIntake;
 import frc.robot.subsystems.PickupIO;
 import frc.robot.subsystems.PickupIOSim;
 import frc.robot.subsystems.PickupIOTalonFX;
@@ -119,6 +120,8 @@ public class RobotContainer {
                         RobotBase.isReal() ? new ShooterIOTalonFX() : new ShooterIOSim(),
                         operatorJoystick, moveMode.setToStandardMode());
         ShootMode shootMode = new ShootMode(drivetrain, swerveFeatures, intake, indexer, shooter, driverJoystick);
+
+        public final MyReallyLongSentenceAboutAnIntake myIntake = new MyReallyLongSentenceAboutAnIntake();
         public final CommandsForAutos commandsForAutos = new CommandsForAutos(drivetrain, climber,
                         intake,
                         pickup,
@@ -387,6 +390,9 @@ public class RobotContainer {
                 Supplier<Command> driveToDistanceCommand = () -> new DriveToHubDistance(drivetrain,
                                 FieldConstants.ALLIANCE_HUB_POSITION,
                                 shooter.getDistanceFromSpeed());
+
+                cmd = myIntake.unfold(600);
+                driverJoystick.povDown().onTrue(cmd);
 
                 driverJoystick.x()
                                 .whileTrue(
