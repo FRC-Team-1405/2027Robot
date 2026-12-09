@@ -65,6 +65,7 @@ import frc.robot.subsystems.Pickup;
 import frc.robot.subsystems.ShooterIO;
 import frc.robot.subsystems.ShooterIOSim;
 import frc.robot.subsystems.ShooterIOTalonFX;
+import frc.robot.subsystems.Suffering;
 import frc.robot.subsystems.ShootMode;
 import frc.robot.subsystems.ShootMode.Mode;
 import frc.robot.subsystems.Shooter;
@@ -87,6 +88,8 @@ public class RobotContainer {
         private final CommandXboxController shooterJoystick = new CommandXboxController(2);
 
         public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+
+        public final Suffering unfold = new Suffering();
 
         // Vision publishers
         StructPublisher<Pose2d> cameraEstimatedPosePublisher1 = NetworkTableInstance.getDefault()
@@ -173,7 +176,8 @@ public class RobotContainer {
                         // ON: smooth monotonically decreasing curve from 99999 -> 5 as weight -> 1.
                         double thetaStddev;
                         if (FeatureSwitches.VISION_SMOOTH_THETA_STDDEV) {
-                                thetaStddev = VisionConstants.Filtering.THETA_STDDEV_WEIGHT_COEFFICIENT.lerp(sample.weight());
+                                thetaStddev = VisionConstants.Filtering.THETA_STDDEV_WEIGHT_COEFFICIENT
+                                                .lerp(sample.weight());
                         } else {
                                 // 2026 baseline: binary threshold
                                 thetaStddev = sample.weight() > 0.9 ? 10.0 : 99999.0;
@@ -184,7 +188,8 @@ public class RobotContainer {
                         // ON: LerpTable keyed on actual camera-to-tag distance (meters)
                         double xyStddev;
                         if (FeatureSwitches.VISION_DISTANCE_BASED_STDDEV) {
-                                xyStddev = VisionConstants.Filtering.DISTANCE_XY_STDDEV.lerp(sample.avgDistanceMeters());
+                                xyStddev = VisionConstants.Filtering.DISTANCE_XY_STDDEV
+                                                .lerp(sample.avgDistanceMeters());
                         } else {
                                 xyStddev = 0.1 / sample.weight();
                         }
@@ -202,9 +207,14 @@ public class RobotContainer {
                                                 .getDistance(odomNow.getTranslation());
                                 // Logger.recordOutput writes into the AKit WPILog so replay
                                 // diffs for SMOOTH_THETA_STDDEV and DISTANCE_BASED_STDDEV
-                                // are captured.  SmartDashboard.putNumber() only goes to NT
+                                // are captured. SmartDashboard.putNumber() only goes to NT
                                 // and is invisible in replay logs.
-                                Logger.recordOutput("Vision/CorrectionMagnitude", correctionMag); // TODO determine if this also logs to NT and if it doesn't we need a generic solution to this problem
+                                Logger.recordOutput("Vision/CorrectionMagnitude", correctionMag); // TODO determine if
+                                                                                                  // this also logs to
+                                                                                                  // NT and if it
+                                                                                                  // doesn't we need a
+                                                                                                  // generic solution to
+                                                                                                  // this problem
                                 Logger.recordOutput("Vision/XYStddev", xyStddev);
                                 Logger.recordOutput("Vision/ThetaStddev", thetaStddev);
                         }
@@ -249,9 +259,13 @@ public class RobotContainer {
                 cmd = new InstantCommand(() -> intake.toggleIntakeMovementDisabledFlag(operatorJoystick));
                 operatorJoystick.povRight().onTrue(cmd);
 
-                operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
+                // operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
                 operatorJoystick.b().onTrue(new SetHoodPosition(hood, HoodAngles.MEDIUM));
                 operatorJoystick.a().onTrue(new SetHoodPosition(hood, HoodAngles.LONG));
+                operatorJoystick.y().onTrue(Commands.runOnce(() -> {
+                        new Suffering();
+                        unfold();
+                }));
 
                 // Set Shooter Speeds
 
@@ -438,14 +452,12 @@ public class RobotContainer {
                 // A: spin up to whatever value is set in the Shooter/TestTargetRPS dashboard
                 // slider
                 if (FeatureSwitches.ENABLE_SHOOTER_TEST_CONTROLLER) {
-                    shooterJoystick.a().onTrue(shooter.runShooterAtTestRPS());
-                    // // B: stop shooter
-                    shooterJoystick.b().onTrue(shooter.stopShooter());
-                    // // Preset speeds
-                    shooterJoystick.y().onTrue(shooter.runSetRequestedSpeed(() ->
-                    ShooterPreferences.SHORT));
-                    shooterJoystick.x().onTrue(shooter.runSetRequestedSpeed(() ->
-                    ShooterPreferences.MEDIUM));
+                        shooterJoystick.a().onTrue(shooter.runShooterAtTestRPS());
+                        // // B: stop shooter
+                        shooterJoystick.b().onTrue(shooter.stopShooter());
+                        // // Preset speeds
+                        shooterJoystick.y().onTrue(shooter.runSetRequestedSpeed(() -> ShooterPreferences.SHORT));
+                        shooterJoystick.x().onTrue(shooter.runSetRequestedSpeed(() -> ShooterPreferences.MEDIUM));
                 }
                 // // shooterJoystick.a().onTrue(shooter.runSetRequestedSpeed(() ->
                 // // ShooterPreferences.LONG));
