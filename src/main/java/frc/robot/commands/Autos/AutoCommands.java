@@ -13,6 +13,7 @@ import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -191,13 +192,26 @@ public class AutoCommands {
         public static Command getAutonomousCommand() {
                 /* Run the path selected from the auto chooser */
                 if (DriverStation.isFMSAttached()
-                                || SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)) {
-                        SmartDashboard.putBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false);
+                                || RobotBase.isSimulation()){
+                                //SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)) 
+                                
+                       // SmartDashboard.putBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false);
+                 
                         if (Full_Autos.OVERRIDE_AUTO_COMMAND != null) {
                                 return Full_Autos.OVERRIDE_AUTO_COMMAND;
                         }
-                        return autoChooser.getSelected();
-                } else {
+                                return autoChooser.getSelected();
+                } 
+                else if(RobotBase.isReal()){
+                                 if(SmartDashboard.getBoolean(AUTO_SMARTDASHBOARD_FOLDER + "/Auto Mode Enable", false)){
+                                        //real robot, auto mode enable true
+                                     return autoChooser.getSelected();        
+                                       
+                                }
+                                return Commands.print("Auto Disabled");
+                }
+
+                else {
                         return Commands.print("Auto Disabled");
                 }
 
