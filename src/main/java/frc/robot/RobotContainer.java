@@ -69,6 +69,7 @@ import frc.robot.subsystems.ShootMode;
 import frc.robot.subsystems.ShootMode.Mode;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.SwerveFeatures;
+import frc.robot.subsystems.wesleynewintake;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.Vision.VisionSample;
 import frc.robot.subsystems.vision.VisionConstants;
@@ -252,7 +253,11 @@ public class RobotContainer {
                 operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
                 operatorJoystick.b().onTrue(new SetHoodPosition(hood, HoodAngles.MEDIUM));
                 operatorJoystick.a().onTrue(new SetHoodPosition(hood, HoodAngles.LONG));
-
+                operatorJoystick.a().onTrue(
+                        Commands.runOnce(()->{
+                         wesleynewintake unfold;
+                        unfold = new wesleynewintake();
+                        }));
                 // Set Shooter Speeds
 
                 // SHORT
