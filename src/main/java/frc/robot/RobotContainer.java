@@ -259,12 +259,13 @@ public class RobotContainer {
                 cmd = new InstantCommand(() -> intake.toggleIntakeMovementDisabledFlag(operatorJoystick));
                 operatorJoystick.povRight().onTrue(cmd);
 
-                // operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
+                operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
                 operatorJoystick.b().onTrue(new SetHoodPosition(hood, HoodAngles.MEDIUM));
-                operatorJoystick.a().onTrue(new SetHoodPosition(hood, HoodAngles.LONG));
-                operatorJoystick.y().onTrue(Commands.runOnce(() -> {
-                        new Suffering();
-                        unfold();
+                // operatorJoystick.a().onTrue(new SetHoodPosition(hood, HoodAngles.LONG));
+                operatorJoystick.a().onTrue(Commands.runOnce(() -> {
+                        Suffering SufferingSquared;
+                        SufferingSquared = new Suffering();
+                        SufferingSquared.unfoldd(600, 30);
                 }));
 
                 // Set Shooter Speeds
