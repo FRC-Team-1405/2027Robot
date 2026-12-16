@@ -3,9 +3,26 @@
 ## Uncategorized
 TODO items that need to be categorized
 
+## A few spare minutes at the robot
+
+Start with [quick paired-camera run cards](docs/experiments/vision/quick-paired-camera-checks.md), not the distance ladder.
+The current reported rig is a ThriftyCam + Arducam sharing one coprocessor; the old two-Arducam plans are not drop-in launchers.
+
+- **Capture now, once the working build/logging and safety gates pass:** stationary paired health, or three unchanged
+  `CircleFacingTag_Tag10` repeats. No camera swaps or 2/4/6/8 m setup. These provide health/motion consistency evidence,
+  not absolute accuracy or a proven camera winner. Save exact settings, build, log and windows; inspect with LogBench.
+- **Software preparation still needed:** current-rig repeat plan + one-command paired report; then a small automatic settings
+  shortlist. Reuse the runner/analyzer primitives, verify actual camera/Pi mapping, preserve per-camera supported modes,
+  check restoration and bind logs to runs. This work is **not blocked by range testing**. The circle auto exists;
+  the fully packaged mixed-camera comparison does not yet.
+- **Needs a dedicated setup session:** tape-referenced range/accuracy and additional uncalibrated resolutions.
+- **No new robot run required initially:** locate/analyze the previously reported December 5 pilot logs and November 21
+  loop-overrun logs. Their outcomes remain unverified until the files and deployed-build provenance are available.
+
 ## Experiments to run on the robot
 
-In the order to run them. Each detail doc has the commands and what the result will mean. After every
+The historical queue below mixes setup-heavy work and older-rig plans; use the quick cards above when time is short.
+For a dedicated experiment session, follow its prerequisites. Each detail doc has the commands and what the result will mean. After every
 robot experiment, run its `analyze.py` **before leaving the robot** and commit its attempt folder (`attempts/<date>/`: `manifest.json`,
 `results.json` and `data/`, the small extract; the full logs stay out of git).
 
