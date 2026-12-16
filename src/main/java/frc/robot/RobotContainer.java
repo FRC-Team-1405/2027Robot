@@ -389,6 +389,13 @@ public class RobotContainer {
                 cmd = myIntake.unfold(600);
                 driverJoystick.povDown().onTrue(cmd);
 
+
+                cmd = myIntake.fold(601);
+                driverJoystick.povUp().onTrue(cmd);
+
+                cmd = myIntake.slurp();
+                driverJoystick.y().onTrue(cmd);
+
                 driverJoystick.x()
                                 .whileTrue(
                                                 Commands.either(Commands.defer(driveToDistanceCommand,
