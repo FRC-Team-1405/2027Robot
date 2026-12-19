@@ -220,8 +220,9 @@ Each `*IOSim` class owns its own `DCMotorSim` instance. The sim is
 stepped inside `updateInputs()`, called by `SubsystemBase.periodic()`,
 which is called by `CommandScheduler.run()` every 20 ms.
 
-There is no global physics sim singleton — `PhysicsSim` /
-`PhysicsSim_SJC` are no longer called in `Robot.simulationPeriodic()`.
+There is no global physics sim singleton. The unused duplicate helpers have been
+removed; the optional canonical `frc.robot.sim.motor` adapter is not wired into
+these IO simulations or `Robot.simulationPeriodic()`. See `motor-simulation.md`.
 
 ```
 CommandScheduler.run()
