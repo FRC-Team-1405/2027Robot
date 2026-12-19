@@ -267,7 +267,7 @@ public class RobotContainer {
                         SufferingSquared = new Suffering();
                         SufferingSquared.unfoldd(600, 30);
                 }));
-
+                
                 // Set Shooter Speeds
 
                 // SHORT
