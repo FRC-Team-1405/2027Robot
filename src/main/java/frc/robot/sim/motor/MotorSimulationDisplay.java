@@ -60,9 +60,4 @@ public final class MotorSimulationDisplay implements AutoCloseable {
         for (var ligament : ligaments) ligament.close();
         mechanism.close();
     }
-
-    public void update(int i) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'update'");
-    }
 }

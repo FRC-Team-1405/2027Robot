@@ -44,17 +44,11 @@ private void setupMotors() {
 - Motion Magic parameters (velocity, acceleration, jerk)
 - Neutral mode (Brake/Coast)
 
-### 3. Motor Visualization (`MotorSim_Mech`)
-```java
-private MotorSim_Mech motorSimMech = new MotorSim_Mech("MotorName");
+### 3. Motor Visualization
 
-@Override
-public void periodic() {
-    motorSimMech.update(motor.getPosition(), motor.getVelocity());
-}
-```
-- Simple Mechanism2d display showing position and velocity
-- Update in `periodic()` method
+The optional canonical display is `frc.robot.sim.motor.MotorSimulationDisplay`.
+It accepts mechanism/output rotations and rotations per second, not raw rotor signals.
+See `docs/motor-simulation.md` for the API and migration contract.
 
 ### 4. Custom Mechanism2d (when applicable)
 ```java
@@ -73,21 +67,12 @@ private void updateMechanism() {
 - Visualize mechanism state intuitively (positions, targets, game pieces)
 
 ### 5. Motor Simulation
-```java
-private MotorSim_Mech motorSimMech = new MotorSim_Mech("MotorName");
 
-public void simulationInit() {
-    PhysicsSim.getInstance().addTalonFX(motor, loadInertia);
-}
-
-@Override
-public void simulationPeriodic() {
-    PhysicsSim.getInstance().run();
-}
-```
-- Configure simulated load and inertia
-- Enables accurate PID tuning in simulation
-- Required methods: `simulationInit()` and `simulationPeriodic()`
+Simulation ownership belongs to the selected IO implementation. Existing `*IOSim`
+classes retain their own physics; do not add a second simulation owner or global runner.
+The optional `frc.robot.sim.motor.TalonFXMotorSim` adapter is documented in
+`docs/motor-simulation.md`. Its moment of inertia is measured at the mechanism shaft.
+Simulation results alone do not establish safe hardware tuning.
 
 ### 6. Logging
 ```java
@@ -121,7 +106,7 @@ if (current > 40)
 ### Naming Conventions
 - **Fields**: camelCase with descriptive names
   - `private TalonFX mainMotor`
-  - `private MotorSim_Mech elevator_motorSimMech`
+  - `private MotorSimulationDisplay motorDisplay`
 - **Methods**: camelCase, verb-based
   - `setupMotors()`, `moveTo()`, `isAtPosition()`
 - **Enums**: PascalCase with descriptive values
@@ -144,7 +129,7 @@ if (current > 40)
 ```java
 public SubsystemName() {
     setupMotors();
-    simulationInit();
+    // Simulation is owned by the selected IO implementation.
     initMechanism(); // if applicable
 }
 ```
@@ -154,13 +139,7 @@ public SubsystemName() {
 @Override
 public void periodic() {
     updateMechanism(); // if applicable
-    motorSimMech.update(motor. getPosition(), motor.getVelocity());
     SmartDashboard.putNumber(... );
-}
-
-@Override
-public void simulationPeriodic() {
-    PhysicsSim.getInstance().run();
 }
 ```
 
