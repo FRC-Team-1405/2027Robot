@@ -340,6 +340,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         // the right source for instantaneous velocity — not the fused pose.
         ChassisSpeeds speeds = getState().Speeds;
         Logger.recordOutput("Drivetrain/Speeds/vxMetersPerSecond",    speeds.vxMetersPerSecond);
+        // vy too: without it a log cannot rebuild sideways motion (wheel odometry, LogBench speed metrics).
+        Logger.recordOutput("Drivetrain/Speeds/vyMetersPerSecond",    speeds.vyMetersPerSecond);
         Logger.recordOutput("Drivetrain/Speeds/omegaRadiansPerSecond", speeds.omegaRadiansPerSecond);
 
         // Fused (vision-corrected) pose estimate, for offline tools that replay a wpilog and

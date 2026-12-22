@@ -147,7 +147,9 @@ public class Vision extends SubsystemBase {
         double weight = weightScalar;
         weight *= Filtering.LINEAR_VELOCITY_WEIGHT_COEFFICIENT
                 .lerp(Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond));
-        weight *= Filtering.ANGULAR_VELOCITY_WEIGHT_COEFFICIENT.lerp(speeds.omegaRadiansPerSecond);
+        // Turn rate by magnitude: the table is keyed 0..12 rad/s, and LerpTable clamps below its first key, so a
+        // signed clockwise (negative) rate used to read as 1.0 and never down-weighted vision.
+        weight *= Filtering.ANGULAR_VELOCITY_WEIGHT_COEFFICIENT.lerp(Math.abs(speeds.omegaRadiansPerSecond));
         if (DriverStation.isDisabled()) weight = 1.0;
         return Optional.of(new VisionSample(pose, timestamp, weight, avgDistMeters));
     }

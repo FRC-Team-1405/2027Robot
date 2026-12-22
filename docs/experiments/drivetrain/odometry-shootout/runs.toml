@@ -1,0 +1,111 @@
+# Run plan for the odometry shootout (README.md next to this file; background: docs/odometry/README.md).
+#
+# The OdometryShootout auto drives a fixed pattern of stops in front of tag 10 (a gentle lap, then a hard lap) on the
+# pose a DRIVE_ON_* switch picks, and holds still at each corner. Every run has IMU_ODOMETRY_LOGGING on, so every run
+# also records all five shadow estimators and their blackout copies (the open-loop comparison comes from any run).
+#
+#   F runs: drive on the fused pose (today's robot).                 V runs: on vision only (no wheel odometry).
+#   I runs: on vision + IMU between frames.                          H runs: on wheels, IMU during slip.
+#   SA runs: fused pose, slip-aware vision trust off / on.
+# Interleaved F V I H F V I H so battery and carpet wear don't line up with one source.
+#
+# From tools/exprunner:
+#   python -m exprunner doctor ../../docs/experiments/drivetrain/odometry-shootout/runs.toml
+#   python -m exprunner run    ../../docs/experiments/drivetrain/odometry-shootout/runs.toml
+#   python -m exprunner finish ../../docs/experiments/drivetrain/odometry-shootout/runs.toml
+# Then from the repo root:
+#   python docs/experiments/drivetrain/odometry-shootout/analyze.py --attempt <date>
+#
+# Needs a robot build with the DRIVE_ON_* and SLIP_AWARE_VISION_TRUST switches deployed. Clear space: the pattern
+# reaches 3.5 m out from tag 10 and 1.2 m to each side of it. A DRIVE_ON_* run falls back to the fused pose if its
+# shadow loses vision for 0.5 s, and stops if it disagrees with the fused pose by 0.75 m (Shootout/Aborted).
+
+experiment = "DRV-odometry-shootout"
+kind = "robot"
+routine = "OdometryShootout"
+cameras = ["LeftPi/LeftCam", "RightPi/RightCam"]
+
+[defaults]
+decimate = 2
+threads = 8
+low_latency = false
+exposure = 80.0
+gain = 25
+
+[settings.A]
+camera_mode = "800x600 MJPG @100"
+
+[[runs]]
+id = "F1"
+what = "Drive on the fused pose (wheels + vision, today)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+prompt = "Place the robot roughly 2.5 m in front of tag 10, facing it. Clear 3.5 m out and 1.5 m to each side. Same battery for F1-H2."
+
+[[runs]]
+id = "V1"
+what = "Drive on vision only (no wheel odometry)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = true, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+prompt = "Vision only: watch the robot and be ready to disable (it may overshoot corners on the fast lap)."
+
+[[runs]]
+id = "I1"
+what = "Drive on vision + IMU between frames"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = true, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+prompt = "Vision + IMU: be ready to disable."
+
+[[runs]]
+id = "H1"
+what = "Drive on wheels with the IMU during slip"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = true, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "F2"
+what = "Drive on the fused pose (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "V2"
+what = "Drive on vision only (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = true, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "I2"
+what = "Drive on vision + IMU (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = true, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "H2"
+what = "Drive on wheels with the IMU during slip (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = true, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "SA0a"
+what = "Fused pose, slip-aware vision trust off"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "SA1a"
+what = "Fused pose, slip-aware vision trust on"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = true }
+
+[[runs]]
+id = "SA0b"
+what = "Fused pose, slip-aware vision trust off (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = false }
+
+[[runs]]
+id = "SA1b"
+what = "Fused pose, slip-aware vision trust on (repeat)"
+use = { all = "A" }
+switches = { IMU_ODOMETRY_LOGGING = true, DRIVE_ON_VISION_ONLY_POSE = false, DRIVE_ON_VISION_IMU_POSE = false, DRIVE_ON_HYBRID_POSE = false, SLIP_AWARE_VISION_TRUST = true }
