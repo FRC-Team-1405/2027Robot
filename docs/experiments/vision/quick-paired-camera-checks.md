@@ -11,12 +11,38 @@ Status: source-checked run cards, not newly executed hardware tests. Current rig
 
 ## Gate once before either capture
 
-1. Use the already working, corrected robot build. Record its SHA and any local diff; do not redeploy the fetched vision branch blindly. The committed mount rotations at the reviewed tip use `Rotation3d(180, 0, 0)` / `Rotation3d(-90, 0, 0)` although that API takes radians. The operator previously reported fixing these locally and adding the ThriftyCam image size; those deployed changes are not verified here.
+1. Record the deployed Git SHA and any local changes. Check that the running build includes the
+   [paired-camera transforms](../../../../src/main/java/frc/robot/subsystems/vision/VisionConstants.java).
 2. Both physical cameras are producing plausible poses with their own calibration and measured transform; active resolutions match their calibrations. Record physical camera → logical name → actual Pi mapping, active settings, and software/build identity. Keep both cameras active on their shared processor.
 3. A known tag is visible. For the auto, tag 10 and the active field layout must match its real location; the robot's pose must already be credible. Do not use the auto to discover whether geometry is correct.
 4. Close browser video streams. Keep recording/streaming policy and settings unchanged across repeats. Confirm a `.wpilog` is actually being written and can be fetched with LogBench.
 
 If geometry is uncertain, a stationary recording can still diagnose it, but label it diagnostic: do not score a camera winner or enable a pose-driven auto.
+
+## Stationary tag 10 check
+
+Keep the robot parked and disabled. Run the doctor command below. Verify the physical cameras by
+covering each lens in turn and watching which feed goes dark. Check the active mode and calibration
+in PhotonVision. Verify any image rotation in the pipeline against the calibration and mount convention.
+
+| PhotonVision name | Device on RightPi | Calibration | X, Y, Z from robot origin (inches) | Roll about forward X |
+|---|---|---|---|---|
+| LeftCam | ThriftyCam | 1600 × 1304 | 2, −6.75, 29.25 | 180° |
+| RightCam | Arducam | 1280 × 800 | 2, −8.5, 29.25 | +90° |
+
+Both mounts are on the robot's right. The table records the current software assumptions. Confirm the
+optical centers, zero pitch and yaw, and the sign of the Arducam roll on the robot. In WPILib, +90°
+roll maps camera left to robot up. A rotated dashboard preview alone does not establish the sign.
+
+1. Confirm the physical tag size, height and orientation. The deployed
+   [field layout](../../../../src/main/deploy/2026-rebuilt-welded.json) puts tag 10 at
+   (12.519, 4.035, 1.124) m with zero rotation. A practice tag elsewhere changes the absolute field pose.
+2. For each camera inspect `Vision/<name>/RawTagIdsFlat`, `RawEstimatedPoses` and `RawAmbiguities`
+   for fresh observations of tag 10. Compare simultaneous X, Y, heading and robot Z (near floor height)
+   with each other and with the measured position. Check `AcceptedPoses` separately for filtering.
+3. Repeat from a second parked position at an oblique angle. A single planar tag can give two plausible
+   solutions, especially head-on. If the disagreement persists, save both sets of raw poses, settings
+   and the log before changing a mount. Keep the circle auto off until the pose is credible.
 
 ## Card 1 — stationary shared-processor health
 

@@ -120,17 +120,15 @@ public class Camera {
     }
 
     // Image sizes PhotonVision may run these cameras at. The pixel-offset filter has to divide by the size of
-    // the image PhotonVision actually used, not the size in VisionConstants (800x600): at 1280x800 every
-    // corner would otherwise look too far from the centre and be trusted less.
+    // the active image, even when its resolution differs from the configured calibration.
     private static final double[][] KNOWN_IMAGE_SIZES = {
-            { 800, 600 }, { 1280, 800 }, { 640, 480 }, { 1280, 720 }, { 960, 720 }, { 320, 240 } };
+            { 1600, 1304 }, { 800, 600 }, { 1280, 800 }, { 640, 480 }, { 1280, 720 }, { 960, 720 }, { 320, 240 } };
     private double imageWidth;
     private double imageHeight;
 
     /**
      * Re-reads PhotonVision's calibration for the current camera mode and picks the known image size whose
-     * centre is nearest its principal point. With 800x600 running this returns 800x600, the same as
-     * VisionConstants, so nothing changes at the competition setting.
+     * centre is nearest its principal point.
      */
     private void updateImageSize() {
         var matrix = camera.getCameraMatrix();

@@ -17,6 +17,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.common.dataflow.structures.Packet;
 import org.photonvision.estimation.TargetModel;
 import org.photonvision.simulation.PhotonCameraSim;
@@ -76,6 +77,30 @@ class PoseSolverComparisonTest {
 
     private static double xyErr(double[][] rows, Pose2d truth) {
         return Math.hypot(rows[0][0] - truth.getX(), rows[1][0] - truth.getY());
+    }
+
+    @Test
+    void bothCamerasRecoverTheSameRobotFromTag10Alone() {
+        var layout = AprilTags.getAprilTagFieldLayout();
+        var tag = layout.getTagPose(10).orElseThrow();
+        var target = new VisionTargetSim(tag, TargetModel.kAprilTag36h11, 10);
+        var robot = new Pose2d(tag.getX() + 2.0, tag.getY() + 0.4, Rotation2d.k180deg);
+        for (var config : VisionConstants.CONFIGS) {
+            var lens = config.intrinsics();
+            var props = new SimCameraProperties();
+            props.setCalibration((int) lens.width(), (int) lens.height(), lens.cameraMatrix(), lens.distortionMatrix());
+            props.setCalibError(0, 0);
+            try (var camera = new PhotonCamera("Tag10" + config.name());
+                    var sim = new PhotonCameraSim(camera, props, layout)) {
+                var result = sim.process(0, new Pose3d(robot).transformBy(config.transform()), List.of(target));
+                assertEquals(1, result.targets.size(), config.name());
+                var estimator = new PhotonPoseEstimator(layout, config.transform());
+                var pose = estimator.estimateLowestAmbiguityPose(result).orElseThrow().estimatedPose;
+                double error = pose.getTranslation().getDistance(new Pose3d(robot).getTranslation());
+                assertTrue(error < 0.05, config.name() + " tag 10 translation error (m): " + error);
+                assertEquals(0, pose.toPose2d().getRotation().minus(robot.getRotation()).getDegrees(), 2.0);
+            }
+        }
     }
 
     @Test

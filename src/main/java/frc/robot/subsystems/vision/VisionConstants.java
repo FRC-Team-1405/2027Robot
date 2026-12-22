@@ -25,7 +25,7 @@ public class VisionConstants {
         
         public static final CameraConfig[] CONFIGS = {
 
-                        // ThriftyCam: on the left from robots perspective
+                        // Both mounts are right of center (-Y). ThriftyCam is the inner, upside-down camera.
                         new CameraConfig(
                                         "LeftCam",
                                         1.0,
@@ -34,7 +34,7 @@ public class VisionConstants {
                                                                         Units.inchesToMeters(2.0),
                                                                         Units.inchesToMeters(-6.75),
                                                                         Units.inchesToMeters(29.25)),
-                                                        new Rotation3d(180, 0, 0)),
+                                                        new Rotation3d(Units.degreesToRadians(180), 0, 0)),
                                         new CameraIntrinsics(
                                                         1600.0, // width: horizontal/X pixels
                                                         1304.0, // height: vertical/Y pixels
@@ -45,7 +45,7 @@ public class VisionConstants {
                                                         // Distortion: [k1, k2, p1, p2, k3, k4, k5, k6]
                                                         new double[] { -0.036, 0.019, 0, 0, 0.021, 0.002, 0, -0.001 })),
                         
-                        // Arducam: on the right from the robots perspective
+                        // Outer Arducam. Positive roll maps camera left (+Y) to robot up (+Z).
                         new CameraConfig(
                                         "RightCam",
                                         1.0,
@@ -53,7 +53,7 @@ public class VisionConstants {
                                                         new Translation3d(Units.inchesToMeters(2.0),
                                                                         Units.inchesToMeters(-8.5),
                                                                         Units.inchesToMeters(29.25)),
-                                                        new Rotation3d(-90, 0, 0)),
+                                                        new Rotation3d(Units.degreesToRadians(90), 0, 0)),
                                         new CameraIntrinsics(
                                                         1280.0, // width: horizontal/X pixels
                                                         800.0, // height: vertical/Y pixels

@@ -2,6 +2,12 @@
 
 FRC robot code for the 2027 season. Built on WPILib 2026.2.1 with CTRE Phoenix6, PathPlanner, and PhotonVision.
 
+## Robot testing baseline
+
+Use `main` for the paired cameras on RightPi. Start with the
+[stationary tag 10 check](docs/experiments/vision/quick-paired-camera-checks.md#stationary-tag-10-check)
+before driving. See [branch status](docs/testing-baseline.md) for integrated and shelved work.
+
 ## Repository layout
 
 ```
