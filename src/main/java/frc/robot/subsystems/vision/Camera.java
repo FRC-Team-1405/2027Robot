@@ -4,6 +4,7 @@ import edu.wpi.first.math.MatBuilder;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.Nat;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -11,6 +12,7 @@ import edu.wpi.first.math.numbers.N8;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Robot;
+import frc.robot.constants.ExperimentSwitches;
 import frc.robot.lib.AprilTags;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,7 @@ import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
+import org.photonvision.common.dataflow.structures.Packet;
 import org.photonvision.estimation.TargetModel;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
@@ -86,6 +89,9 @@ public class Camera {
 
     private ArrayList<Integer> seenTags = new ArrayList<>();
     private ArrayList<RawVisionData> rawData = new ArrayList<>();
+    // Full results as PhotonLib packet bytes, only while VISION_RAW_RESULT_LOGGING is on.
+    private ArrayList<byte[]> rawResultBytes = new ArrayList<>();
+    private final Packet rawResultPacket = new Packet(512);
     // Per result received (with or without targets) since the last flush: PhotonVision's own
     // capture-to-publish time on the coprocessor, and its sequence id. Unlike LatencyMsLatest these
     // exclude NT transport and the wait for the next robot loop, so they show coprocessor load.
@@ -216,6 +222,18 @@ public class Camera {
         return trustScalar;
     }
 
+    /** Returns and clears the full results (PhotonLib packet bytes) since the last call. */
+    public List<byte[]> flushRawResultBytes() {
+        var out = rawResultBytes;
+        rawResultBytes = new ArrayList<>();
+        return out;
+    }
+
+    /** The robot's field-relative heading at an FPGA timestamp; PNP_DISTANCE_TRIG_SOLVE needs it every loop. */
+    public void addHeadingData(double timestampSec, Rotation2d heading) {
+        poseEstimator.addHeadingData(timestampSec, heading);
+    }
+
     /** Returns and clears the raw data accumulated since the last call. */
     public List<RawVisionData> flushRawData() {
         var out = rawData;
@@ -265,8 +283,18 @@ public class Camera {
         if (Robot.isReal()) {
             seenTags.clear();
             updateImageSize();
+            final boolean logRawResults = ExperimentSwitches.VISION_RAW_RESULT_LOGGING.get();
+            poseEstimator.setMultiTagFallbackStrategy(ExperimentSwitches.VISION_TRIG_SOLVE_FALLBACK.get()
+                    ? PoseStrategy.PNP_DISTANCE_TRIG_SOLVE
+                    : PoseStrategy.LOWEST_AMBIGUITY);
             final var results = camera.getAllUnreadResults();
             for (var result : results) {
+                if (logRawResults && result.hasTargets()) {
+                    // Before pruneTags, which changes result.targets in place.
+                    rawResultPacket.clear();
+                    PhotonPipelineResult.photonStruct.pack(rawResultPacket, result);
+                    rawResultBytes.add(rawResultPacket.getWrittenDataCopy());
+                }
                 if (result.metadata != null) {
                     pipelineLatenciesMs.add(result.metadata.getLatencyMillis());
                     sequenceIds.add(result.metadata.getSequenceID());

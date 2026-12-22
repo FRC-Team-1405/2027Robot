@@ -130,18 +130,26 @@ class PvClient:
         """Index in this camera's video-mode list of the mode named like '1280x800 MJPG @100'."""
         if not self.messages:
             self.drain()
-        w, h, fmt, fps = parse_mode(wanted)
         modes = find_modes(self.messages, camera_unique_name)
         if not modes:
             raise PvError(f"couldn't find {camera_unique_name}'s mode list in what PhotonVision sent "
                           f"(run `pv-dump` to see its messages)")
-        matches = [i for i, m in modes.items()
-                   if m.get("width") == w and m.get("height") == h and abs(float(m.get("fps", 0)) - fps) < 1.0
-                   and (not m.get("format") or _format_key(m["format"]) == _format_key(fmt))]
+        matches = [i for i, m in modes.items() if mode_matches(m, wanted)]
         if not matches:
             have = ", ".join(f"{i}: {m.get('width')}x{m.get('height')} @{m.get('fps')}" for i, m in sorted(modes.items()))
             raise PvError(f"{camera_unique_name} has no mode {wanted!r}. It has: {have}")
         return min(matches)
+
+
+def mode_matches(mode: dict, actual: str) -> bool:
+    """Compare a PhotonVision format entry with a V4L2 mode reported by the Pi."""
+    try:
+        w, h, fmt, fps = parse_mode(actual)
+        return (mode.get("width") == w and mode.get("height") == h
+                and abs(float(mode.get("fps", 0)) - fps) < 1.0
+                and (not mode.get("format") or _format_key(mode["format"]) == _format_key(fmt)))
+    except (TypeError, ValueError):
+        return False
 
 
 def _format_key(text) -> str:

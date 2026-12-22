@@ -1,8 +1,8 @@
 """The robot's NetworkTables, as the runner needs them: what the Pis report, and whether the robot is enabled.
 
-Two things are read, nothing is written:
+Camera topics are read-only. Robot experiment switches are read and written separately.
 
-  * ``/OrangePi/<Pi>/PhotonVision/<camera>/*`` and ``/OrangePi/<Pi>/Video/video0/Mode``: the Pi publisher's
+  * ``/OrangePi/<Pi>/PhotonVision/<camera>/*`` and ``/OrangePi/<Pi>/Video/<node>/Mode``: the Pi publisher's
     copy of each camera's saved PhotonVision settings and its real capture mode (so a setting
     PhotonVision ignored, or a camera mode that didn't switch, shows up). The publisher refreshes about
     every 5 s and PhotonVision saves 1-2 s after a change.
@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from .settings import FIELDS, MODE_KEY, MODE_TOPIC, SWITCH_PREFIX
+from .settings import FIELDS, MODE_KEY, SWITCH_PREFIX
 
 ENABLED_BIT, AUTO_BIT = 0x01, 0x02
 
@@ -65,6 +65,15 @@ class NtLink:
         v = self.inst.getEntry(path).getValue()
         return v.value() if v.isValid() else None
 
+    def camera_names(self, pi: str) -> set[str]:
+        return {t.getName().split("/")[-2] for t in self.inst.getTopics(f"/OrangePi/{pi}/PhotonVision/")
+                if t.getName().endswith("/UniqueName")}
+
+    def video_modes(self, pi: str) -> dict[str, str]:
+        prefix = f"/OrangePi/{pi}/Video/"
+        return {t.getName().split("/")[-2]: mode for t in self.inst.getTopics(prefix)
+                if t.getName().endswith("/Mode") and (mode := self._value(t.getName()))}
+
     def readback(self, pi: str, camera: str) -> dict[str, Any]:
         """The camera's settings as the Pi publisher last reported them, with our friendly names."""
         base = f"/OrangePi/{pi}/"
@@ -73,9 +82,16 @@ class NtLink:
             v = self._value(f"{base}PhotonVision/{camera}/{f.topic}")
             if v is not None:
                 out[key] = f.kind(v)
-        mode = self._value(base + MODE_TOPIC)
-        if mode is not None:
-            out[MODE_KEY] = str(mode)
+        for topic, key in (("CalibratedResolutions", "calibrated_resolutions"),
+                           ("VideoModeIndex", "video_mode_index"), ("PipelineName", "pipeline"),
+                           ("PipelineJson", "_pipeline_json")):
+            value = self._value(f"{base}PhotonVision/{camera}/{topic}")
+            if value is not None:
+                out[key] = list(value) if key == "calibrated_resolutions" else value
+        # A Pi with one camera and one capture device needs no additional mapping.
+        nodes = self.video_modes(pi)
+        if len(nodes) == 1 and len(self.camera_names(pi)) == 1:
+            out["video_node"], out[MODE_KEY] = next(iter(nodes.items()))
         unique = self._value(f"{base}PhotonVision/{camera}/UniqueName")
         if unique:
             out["_unique_name"] = str(unique)

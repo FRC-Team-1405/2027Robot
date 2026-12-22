@@ -6,10 +6,11 @@ Per run, in order:
   3. read what each camera is set to now (the Pi publisher, over NetworkTables) and send only the
      differences to PhotonVision's web socket;
   4. read them back until every value matches (or tell the person exactly what to set by hand and wait);
-  5. tell the person to close PhotonVision tabs and enable the auto; notice enable -> disable;
-  6. fetch the newest log through LogBench;
-  7. write the run into manifest.json: what was asked, what was read back, the enable window (robot time),
-     the log, and anything that didn't match.
+  5. if the run asks for numbers (``ask``, e.g. a tape-measured distance), ask for them;
+  6. tell the person to close PhotonVision tabs and enable the auto; notice enable -> disable;
+  7. fetch the newest log through LogBench;
+  8. write the run into manifest.json: what was asked, what was read back, the enable window (robot time),
+     the numbers typed in, the log, and anything that didn't match.
 
 Everything outside the runner (NetworkTables, PhotonVision, LogBench, the keyboard, the clock) is passed
 in, so the whole flow is tested end to end without a robot.
@@ -20,7 +21,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from . import settings as S
+from . import capture, settings as S
 from .logbench import LogBenchClient, LogBenchError
 from .manifest import Manifest, now_utc
 from .plan import Plan, Run
@@ -51,6 +52,7 @@ class Session:
     apply_settings: bool = True                    # False: don't send; just verify (and wait for the person)
     wait_for_person: bool = True                   # keep waiting for hand changes instead of failing
     enable_timeout: float = 300.0                  # say so if no enable is seen for this long
+    formats: dict = field(default_factory=dict)
     log: list[str] = field(default_factory=list)
 
     def out(self, text: str) -> None:
@@ -62,7 +64,44 @@ class Session:
 
 def readback_all(s: Session) -> dict[str, dict[str, Any]]:
     """{camera: settings} as the Pis report them now (friendly names, plus _unique_name)."""
-    return {cam: s.link.readback(pi, cam) for pi, cam in s.plan.cameras}
+    if s.link is None:
+        return {}
+    now = {cam: s.link.readback(pi, cam) for pi, cam in s.plan.cameras}
+    if hasattr(s.link, "video_modes"):
+        for pi in dict.fromkeys(pi for pi, _ in s.plan.cameras):
+            capture.resolve_devices(s, pi, {c: now[c] for board, c in s.plan.cameras if board == pi})
+    return now
+
+
+def check_cameras(s, now, wanted):
+    if s.link is None and s.plan.cameras and (s.plan.require_calibration or not wanted):
+        raise RobotRunError("camera observation requires a NetworkTables connection")
+    for cam, rb in now.items():
+        issue = capture.problem(rb, s.plan.require_calibration, wanted.get(cam, {}).get(S.MODE_KEY))
+        if issue:
+            raise RobotRunError(f"{cam}: {issue}")
+
+
+def snapshot(readbacks):
+    """Keep the full publisher pipeline alongside the common fields, without printing it in doctor."""
+    out = {}
+    for cam, rb in readbacks.items():
+        out[cam] = public(rb)
+        if "_pipeline_json" in rb:
+            out[cam]["pipeline_json"] = rb["_pipeline_json"]
+    return out
+
+
+def changes(previous, current):
+    """Compare saved settings, including fields the plan never writes."""
+    diff = {}
+    for cam, old in previous.items():
+        new = current.get(cam, {})
+        changed = [f"{k}: {old.get(k)!r} -> {new.get(k)!r}" for k in sorted(old.keys() | new.keys())
+                   if k != "pipeline_json" and not k.startswith("_") and old.get(k) != new.get(k)]
+        if changed:
+            diff[cam] = ", ".join(changed)
+    return diff
 
 
 def plan_switch_names(plan: Plan) -> list[str]:
@@ -211,6 +250,26 @@ def apply_and_verify(s: Session, wanted: dict[str, dict[str, Any]]) -> dict[str,
         s.sleep(s.poll)
 
 
+# ---------------------------------------------------------------------------- numbers the person types in
+
+def ask_values(s: Session, questions: dict[str, str]) -> dict[str, float | None]:
+    """Ask for each number (a tape measurement, say). Blank means "none" (stored as null); anything else
+    that isn't a number is asked again. Returns {key: value}."""
+    out: dict[str, float | None] = {}
+    for key, question in questions.items():
+        while True:
+            text = s.ask(f"  ► {question} (a number; blank if none): ").strip()
+            if not text:
+                out[key] = None
+                break
+            try:
+                out[key] = float(text.replace(",", "."))
+                break
+            except ValueError:
+                s.out(f"    {text!r} isn't a number")
+    return out
+
+
 # ---------------------------------------------------------------------------- handing over
 
 def wait_for_enable_window(s: Session) -> tuple[float | None, float | None, bool | None]:
@@ -292,6 +351,25 @@ def fetch_pending(s: Session, manifest: Manifest) -> bool:
 
 # ---------------------------------------------------------------------------- one run
 
+def save_restore(s, run, manifest, before):
+    """Save each controlled field before its first use, including standalone apply commands."""
+    data = manifest.data
+    if not data.get("baseline_recorded"):
+        data["baseline_recorded"] = True
+        data["baseline"] = {c: public(v) for c, v in before.items()}
+        data["baseline_switches"] = {}
+    for name, value in switches_now(s, list(run.switches)).items():
+        if value is not None:
+            data["baseline_switches"].setdefault(name, value)
+    restore = data.setdefault("restore", {})
+    for cam, values in s.plan.settings_for(run).items():
+        for key in values:
+            if key not in before[cam]:
+                raise RobotRunError(f"{cam}: cannot save {key} for restoration")
+            restore.setdefault(cam, {}).setdefault(key, before[cam][key])
+    manifest.save()
+
+
 def run_one(s: Session, run: Run, manifest: Manifest, git: dict | None = None) -> bool:
     plan = s.plan
     wanted = plan.settings_for(run)
@@ -300,25 +378,38 @@ def run_one(s: Session, run: Run, manifest: Manifest, git: dict | None = None) -
                              "asked": wanted, "started": now_utc(), "git": git or {}}
     try:
         require_disabled(s)
-        if s.link is not None and not manifest.data.get("baseline_recorded"):
-            manifest.data["baseline_recorded"] = True
-            manifest.data["baseline"] = {c: public(v) for c, v in readback_all(s).items()}
-            manifest.data["baseline_switches"] = {n: v for n, v in switches_now(s, plan_switch_names(plan)).items() if v is not None}
-            manifest.save()
+        before = readback_all(s)
+        check_cameras(s, before, wanted)
+        if s.link is not None:
+            save_restore(s, run, manifest, before)
+            drift = changes(manifest.data.get("last_read_back", {}), before)
+            if drift:
+                entry["drifted_between_runs"] = drift
+                s.out(f"  !! settings changed between runs: {drift}")
         if run.switches:
             entry["switches_asked"] = dict(run.switches)
-        final = apply_and_verify(s, wanted) if wanted else {}
-        entry["read_back"] = {c: public(v) for c, v in final.items()}
+        final = apply_and_verify(s, wanted) if wanted else before
+        check_cameras(s, final, wanted)
+        entry["read_back"] = snapshot(final)
         if run.switches:
             entry["switches_read_back"] = apply_switches(s, run.switches)
         if run.prompt:
             s.out(f"  {run.prompt}")
+        if run.ask:
+            entry["recorded"] = ask_values(s, run.ask)
         s.out(f"  ► Close any PhotonVision tabs. Enable {plan.routine} now; disable when it's done.")
         t0, t1, was_auto = wait_for_enable_window(s)
         entry["enable_window"] = {"t_enable": t0, "t_disable": t1, "autonomous": was_auto}
         # the readback again: the settings must still be what we asked for after the run
         after = readback_all(s) if s.link is not None else {}
-        drift = {c: S.describe(d) for c, d in _pending(wanted, after).items()} if (after and wanted) else {}
+        entry["read_back_after"] = snapshot(after)
+        if s.link is not None:
+            manifest.data["last_read_back"] = entry["read_back_after"]
+        drift = changes(entry["read_back"], after)
+        for cam, rb in after.items():
+            issue = capture.problem(rb, plan.require_calibration)
+            if issue:
+                drift[cam] = issue
         if run.switches and s.link is not None:
             for n, v in run.switches.items():
                 if s.link.switch(n) != v:
@@ -350,24 +441,37 @@ def run_one(s: Session, run: Run, manifest: Manifest, git: dict | None = None) -
 
 # ---------------------------------------------------------------------------- the other commands
 
-def apply_only(s: Session, run: Run) -> None:
+def apply_only(s: Session, run: Run, manifest: Manifest | None = None) -> None:
     require_disabled(s)
+    before = readback_all(s)
+    check_cameras(s, before, s.plan.settings_for(run))
+    if manifest is not None and s.link is not None:
+        save_restore(s, run, manifest, before)
     if s.plan.settings_for(run):
-        apply_and_verify(s, s.plan.settings_for(run))
+        final = apply_and_verify(s, s.plan.settings_for(run))
+        check_cameras(s, final, s.plan.settings_for(run))
     apply_switches(s, run.switches)
 
 
 def finish(s: Session, manifest: Manifest) -> bool:
-    """Put every camera back to what it was when the first run started."""
-    base = manifest.data.get("baseline")
+    """Restore only fields controlled by this session."""
+    base = manifest.data.get("restore")
+    if base is None and manifest.data.get("baseline"):
+        # Older manifests only recorded the complete baseline and per-run requests.
+        base = {}
+        for run in manifest.data["runs"].values():
+            for cam, values in run.get(BOARD, {}).get("asked", {}).items():
+                saved = manifest.data["baseline"].get(cam, {})
+                base.setdefault(cam, {}).update({k: saved[k] for k in values if k in saved})
     base_sw = manifest.data.get("baseline_switches")
     if not base and not base_sw:
-        s.out("no baseline recorded (no run has started a session yet); nothing to restore")
+        s.out("nothing to restore")
         return True
     require_disabled(s)
     if base:
         wanted = {cam: {k: v for k, v in b.items() if k in S.SETTING_KEYS} for cam, b in base.items()}
         s.out("restoring the settings the cameras had before the first run:")
+        check_cameras(s, readback_all(s), wanted)
         apply_and_verify(s, wanted)
     if base_sw:
         s.out("restoring the robot-code switches to what they were before the first run:")
@@ -397,28 +501,35 @@ def doctor(s: Session) -> bool:
              (f"enabled={st[0]}" if st else "not published; the runner can't see enable/disable (use --no-robot)"))
         if st and st[0]:
             line(False, "the robot is ENABLED; disable it before a session")
-    try:
-        from .pv import _modules
-        _modules()
-    except PvError as e:
-        line(False, str(e))
-        s.apply_settings = False          # can't talk to PhotonVision from here; the Pis are checked below
+    requests = [s.plan.settings_for(run) for run in s.plan.runs]
+    if not any(requests):
+        line(True, "no camera changes requested")
     names = plan_switch_names(s.plan)
     if names and s.link is not None:
         for n, v in switches_now(s, names).items():
             line(v is not None, f"switch {n}: " + (f"the robot reports {v}" if v is not None else
                  f"the robot isn't publishing {S.SWITCH_PREFIX}{n}: deploy the code that has this switch, and start it"))
-    modes = sorted({v["camera_mode"] for v in list(s.plan.settings.values()) + [s.plan.defaults] if "camera_mode" in v})
     now = readback_all(s) if s.link else {}
     for pi, cam in s.plan.cameras:
         rb = now.get(cam, {})
         if not rb.get("_unique_name"):
             line(False, f"{pi}/{cam}: the Pi publisher isn't reporting this camera (is orangepi-nt-publisher running on {pi}?)")
             continue
-        line(True, f"{pi}/{cam}: reports {rb.get('camera_mode')}, decimate {rb.get('decimate')}, threads {rb.get('threads')}")
-        if rb.get("_settings_ok") is False:
-            line(False, f"{pi}: the publisher couldn't read PhotonVision's settings (PvSettingsOk is false)")
-        if s.apply_settings:
+        values = [request[cam] for request in requests if cam in request]
+        modes = sorted({v[S.MODE_KEY] for v in values if S.MODE_KEY in v})
+        missing = sorted({key for v in values for key in v if key not in rb})
+        if missing:
+            line(False, f"{pi}/{cam}: cannot save for restoration: {', '.join(missing)}")
+        details = ", ".join(f"{k}={v}" for k, v in public(rb).items() if k != S.MODE_KEY)
+        issue = capture.problem(rb, s.plan.require_calibration)
+        line(not issue, f"{pi}/{cam}: reports {rb.get('camera_mode')}, {details}" +
+             (f" ({issue})" if issue else " (calibration matches)" if s.plan.require_calibration else ""))
+        if s.plan.require_calibration:
+            for mode in modes:
+                problem = capture.problem(rb, True, mode)
+                if problem:
+                    line(False, f"{pi}/{cam}: {problem}")
+        if values and s.apply_settings:
             for host in _hosts(s, pi):
                 try:
                     with s.pv(host) as pv:

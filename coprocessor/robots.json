@@ -12,6 +12,19 @@
   ],
   "defaultRobot": "2027",
   "robots": {
+    "2027-paired": {
+      "description": "ThriftyCam and Arducam on RightPi. Verify raw stream ports during bootstrap.",
+      "boards": [
+        {
+          "name": "RightPi",
+          "hosts": ["RightPi.local"],
+          "cameras": [
+            { "name": "LeftCam", "stream": null },
+            { "name": "RightCam", "stream": null }
+          ]
+        }
+      ]
+    },
     "2027": {
       "description": "2027 offseason robot: two Orange Pi 5s, one Arducam OV9281 each",
       "boards": [

@@ -136,7 +136,11 @@ def _check_robot(plan: Plan) -> int:
     print(f"{plan.experiment}  (robot, routine {plan.routine})")
     for pi, cam in plan.cameras:
         flag = "" if pi in known else "   ! not in coprocessor/robots.json"
-        print(f"  camera {pi}/{cam}{flag}")
+        print(f"  camera {pi}/{cam}{flag} (device {plan.video_nodes.get(cam, 'auto')})")
+    if plan.require_calibration:
+        print("  require matching PhotonVision calibration")
+    if plan.cameras and not any(plan.settings_for(r) for r in plan.runs):
+        print("  observe only: no camera changes")
     print("  defaults: " + (", ".join(f"{k}={v}" for k, v in plan.defaults.items()) or "(none)"))
     for name, st in plan.settings.items():
         print(f"  setting {name}: " + ", ".join(f"{k}={v}" for k, v in st.items()))
@@ -146,6 +150,10 @@ def _check_robot(plan: Plan) -> int:
             print(f"  {cam}: " + ", ".join(f"{k}={v}" for k, v in full.items()))
         if r.switches:
             print("  switches: " + ", ".join(f"{k}={v}" for k, v in r.switches.items()))
+        if r.prompt:
+            print(f"  prompt: {r.prompt}")
+        for k, q in r.ask.items():
+            print(f"  asks {k}: {q}")
     return 0
 
 
@@ -160,11 +168,11 @@ def _status_robot(plan: Plan, args, m: Manifest) -> int:
         extra = f"  {log.get('name', '')}" if log else ""
         use = ", ".join([f"{c}={n}" for c, n in r.use.items()] + [f"{k}={v}" for k, v in r.switches.items()])
         print(f"{r.id:<{width}}  {state:<28}{use}{extra}")
-    base = m.data.get("baseline")
+    base = m.data.get("restore", m.data.get("baseline"))
     if base or m.data.get("baseline_switches"):
         print("\nCameras and switches were changed from their baseline; `finish` puts them back:")
         for cam, b in (base or {}).items():
-            print(f"  {cam}: " + ", ".join(f"{k}={v}" for k, v in b.items() if k in ("camera_mode", "decimate", "threads")))
+            print(f"  {cam}: " + ", ".join(f"{k}={v}" for k, v in b.items()))
         for k, v in (m.data.get("baseline_switches") or {}).items():
             print(f"  switch {k}: {v}")
     return 0
@@ -219,8 +227,10 @@ def _run_robot(plan: Plan, args) -> int:
                 return 1
     if s.fetch == "end":
         robot.fetch_pending(s, m)
-    print(f"\ndone: {len(todo)} run(s), {failed} failed. Next: `finish` puts the cameras back to their baseline, and "
-          "run the experiment's analyze.py NOW, before leaving the robot, so a wrong or missing log is caught while it can be fixed.")
+    print(f"\ndone: {len(todo)} run(s), {failed} failed.")
+    if m.data.get("restore") or m.data.get("baseline_switches"):
+        print("Run `finish` to restore the controlled settings and switches.")
+    print("Check logs and run windows before leaving the robot.")
     return 1 if failed else 0
 
 
@@ -248,7 +258,7 @@ def cmd_apply(plan: Plan, args) -> int:
     if plan.kind != "robot":
         raise PlanError("`apply` is for robot plans")
     s = _robot_session(plan, args)
-    robot.apply_only(s, plan.run(args.id))
+    robot.apply_only(s, plan.run(args.id), _open(plan, args, create=True))
     return 0
 
 
@@ -261,8 +271,8 @@ def cmd_finish(plan: Plan, args) -> int:
     s = _robot_session(plan, args)
     ok = robot.finish(s, m)
     if ok and m.data.get("baseline_recorded"):
-        for k in ("baseline", "baseline_switches", "baseline_recorded"):
-            m.data[k] = None
+        for k in ("baseline", "baseline_switches", "baseline_recorded", "restore", "last_read_back"):
+            m.data.pop(k, None)
         m.save()
     return 0 if ok else 1
 

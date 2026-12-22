@@ -75,6 +75,7 @@ brownout), `drivetrain`, `mechanisms`, `tools`. Add an area when the first exper
 | 2026-11-17 | coprocessor | [Left Pi Ethernet link at 100 Mbit/s vs the Right Pi's 1000](coprocessor/left-pi-link-speed/README.md) | planned | Steady in every log since 11-07, no errors. Swap cable, port and path one at a time; `python -m exprunner link` says which end limits it |
 | 2026-11-14 | vision | [Camera-setting crossover on the same autonomous](vision/pv-crossover-odometry/README.md) | analyzed | Same auto, setting A/B swapped between cameras, plus an A/A control. 11-17: 1280x800 ties on Left, better on Right only because Right is noisy at 800x600; stay at A |
 | 2026-11-17 | vision | [ThriftyCam vs the OV9281 for AprilTags and odometry](vision/thriftycam-vs-ov9281/README.md) | planned | Four stages: bench (can the Pi use it?), stationary range, `CircleFacingTag` with it in one slot and the OV9281 as control, replay |
+| 2026-11-29 | vision | [Single-tag pose solvers and full-result logging cost](vision/pose-solver-comparison/README.md) | planned | Trig solve / constrained solvePnP vs lowest-ambiguity in replay (leave-one-out, flips) and on the robot; is logging every result cheap enough to leave on? |
 | 2026-11-10 | vision | [PhotonVision frame budget: detector threads and output drawing](vision/pv-frame-budget/README.md) | analyzed | Threads 3–8 all ~69/s at dec 1 (keep 8); drawing runs off the main thread and has no UI switch; decimate is the lever. B6 still open. |
 
 ### Earlier experiment docs (not yet moved into this layout)

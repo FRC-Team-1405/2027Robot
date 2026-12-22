@@ -38,7 +38,6 @@ FIELDS: dict[str, Field] = {f.friendly: f for f in (
 # The camera mode is special: set by index into the camera's mode list, confirmed by the real mode string.
 MODE_KEY = "camera_mode"
 SETTING_KEYS = tuple(FIELDS) + (MODE_KEY,)
-MODE_TOPIC = "Video/video0/Mode"          # under /OrangePi/<Pi>/ ; e.g. "800x600 MJPG @100"
 
 _MODE = re.compile(r"^\s*(\d+)\s*x\s*(\d+)\s+([A-Za-z0-9]+)\s*@\s*(\d+(?:\.\d+)?)\s*$")
 

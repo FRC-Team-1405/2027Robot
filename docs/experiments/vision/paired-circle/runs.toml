@@ -1,0 +1,20 @@
+# Read quick-paired-camera-checks.md before enabling. The operator starts and stops each auto.
+experiment = "VIS-paired-circle"
+kind = "robot"
+robot = "2027-paired"
+routine = "CircleFacingTag_Tag10"
+cameras = ["RightPi/LeftCam", "RightPi/RightCam"]
+require_calibration = true
+
+[[runs]]
+id = "R1"
+what = "Paired baseline, unchanged camera settings"
+prompt = "Check tag 10, pose, clear approach and orbit, and logging. Record build and start pose."
+
+[[runs]]
+id = "R2"
+what = "Repeat from the same start with unchanged settings"
+
+[[runs]]
+id = "R3"
+what = "Final repeat from the same start with unchanged settings"

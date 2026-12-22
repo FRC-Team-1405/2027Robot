@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.util.struct.Struct;
 import edu.wpi.first.util.struct.StructSerializable;
@@ -70,6 +71,13 @@ public class Vision extends SubsystemBase {
     private final ChassisSpeeds speeds = new ChassisSpeeds();
     private final ArrayList<VisionSample> samples = new ArrayList<>();
 
+    // The robot's heading, one sample per loop, logged as an input so replay sees what the robot saw.
+    private final VisionHeadingInputsAutoLogged headingInputs = new VisionHeadingInputsAutoLogged();
+    private double pendingHeadingTimestampSec = Double.NaN;
+    private Rotation2d pendingHeading = Rotation2d.kZero;
+    // Replay only (null on the robot): every logged result solved with each PhotonLib strategy.
+    private final PoseSolverComparison[] solverComparisons;
+
     public record VisionUpdate(Pose2d pose, double timestamp, double weightScalar, double avgDistanceMeters)
             implements StructSerializable {
         private static final VisionUpdate kEmpty = new VisionUpdate(Pose2d.kZero, 0.0, 1.0, 0.0);
@@ -99,6 +107,14 @@ public class Vision extends SubsystemBase {
         this.recentHealthLatencies = new ArrayList<>(ios.length);
         this.recentHealthAcceptance = new ArrayList<>(ios.length);
         this.recentMultiTagFlags = new ArrayList<>(ios.length);
+        this.solverComparisons = new PoseSolverComparison[ios.length];
+        if (Logger.hasReplaySource()) {
+            for (int i = 0; i < ios.length; i++) {
+                for (var config : VisionConstants.CONFIGS) {
+                    if (config.name().equals(ios[i].getName())) solverComparisons[i] = new PoseSolverComparison(config);
+                }
+            }
+        }
         for (int i = 0; i < ios.length; i++) {
             inputs[i] = new VisionIOInputsAutoLogged();
             lastAcceptedPose[i] = Pose2d.kZero;
@@ -112,6 +128,12 @@ public class Vision extends SubsystemBase {
             recentHealthAcceptance.add(new ArrayDeque<>());
             recentMultiTagFlags.add(new ArrayDeque<>());
         }
+    }
+
+    /** The robot's field-relative heading now (FPGA time). Call once per loop, before the scheduler runs. */
+    public void setHeading(double timestampSec, Rotation2d heading) {
+        pendingHeadingTimestampSec = timestampSec;
+        pendingHeading = heading;
     }
 
     public void updateSpeeds(ChassisSpeeds speeds) {
@@ -219,6 +241,18 @@ public class Vision extends SubsystemBase {
     private void periodicImpl() {
         Tracer.startTrace("VisionPeriodic");
 
+        headingInputs.valid = !Double.isNaN(pendingHeadingTimestampSec);
+        headingInputs.timestampSec = headingInputs.valid ? pendingHeadingTimestampSec : 0.0;
+        headingInputs.headingRad = pendingHeading.getRadians();
+        Logger.processInputs("Vision/Heading", headingInputs);
+        if (headingInputs.valid) {
+            Rotation2d heading = Rotation2d.fromRadians(headingInputs.headingRad);
+            for (int i = 0; i < ios.length; i++) {
+                ios[i].addHeadingData(headingInputs.timestampSec, heading);
+                if (solverComparisons[i] != null) solverComparisons[i].addHeading(headingInputs.timestampSec, heading);
+            }
+        }
+
         for (int i = 0; i < ios.length; i++) {
             String name = ios[i].getName();
             Tracer.startTrace(name + "Periodic");
@@ -234,6 +268,10 @@ public class Vision extends SubsystemBase {
             long logStart = frc.robot.util.LoopTimings.begin();
             Logger.processInputs("Vision/" + name, inputs[i]);
             frc.robot.util.LoopTimings.end("Timing/Vision/" + name + "/ProcessInputs", logStart);
+
+            if (solverComparisons[i] != null && inputs[i].rawResultByteLengths.length > 0) {
+                solverComparisons[i].process(inputs[i].rawResultBytes, inputs[i].rawResultByteLengths);
+            }
 
             // -------------------------------------------------------------------
             // All filter logic below runs AFTER processInputs() — this is the

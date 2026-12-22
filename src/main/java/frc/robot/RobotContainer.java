@@ -165,6 +165,9 @@ public class RobotContainer {
 
                 List<VisionSample> visionSamples = vision.flushSamples();
                 vision.updateSpeeds(drivetrain.getState().Speeds);
+                // Heading for the heading-based pose solvers (VISION_TRIG_SOLVE_FALLBACK, PoseSolverComparison).
+                vision.setHeading(edu.wpi.first.wpilibj.Timer.getFPGATimestamp(),
+                                drivetrain.getState().Pose.getRotation());
                 // System.out.println("vision sample count: " + visionSamples.size());
                 for (var sample : visionSamples) {
 
