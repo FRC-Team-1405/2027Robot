@@ -401,3 +401,103 @@ def test_ask_errors(tmp_path):
         f.write_text(PLAN.replace('id = "X2"\n', f'id = "X2"\n{bad}\n', 1))
         with pytest.raises(PlanError):
             load(f)
+
+
+@pytest.fixture
+def paired(tmp_path):
+    from exprunner.boards import REPO, load as load_boards
+
+    plan = load(REPO / "docs/experiments/vision/paired-circle/runs.toml")
+    assert set(load_boards(plan.robot)) == {"RightPi"}
+    world = World(plan.cameras)
+    s = session(plan, world)
+    # Both cameras have mode index 4, but different format lists. Reverse device order.
+    world.set_now("LeftCam", video_mode_index=4, calibrated_resolutions=["1600x1304"], exposure=40.0)
+    world.set_now("RightCam", video_mode_index=4, calibrated_resolutions=["1280x800"])
+    s.link.video_modes = lambda pi: {"video2": "1600x1304 MJPG @30", "video0": "1280x800 MJPG @100"}
+    s.pv.messages = [{"uniqueName": f"uid-{cam}", "videoFormatList": {
+        4: {"width": width, "height": height, "fps": fps, "pixelFormat": "kMJPEG"}}}
+        for cam, width, height, fps in [("LeftCam", 1600, 1304, 30), ("RightCam", 1280, 800, 100)]]
+    return s, Manifest.open(tmp_path, plan.experiment)
+
+
+def test_paired_observation_and_between_run_drift(paired, lb):
+    s, m = paired
+    s.logbench = LogBenchClient(lb.url)
+    assert robot.doctor(s)
+    assert "exposure=40" in "\n".join(s.log)
+    s.link.i = 0
+    assert robot.run_one(s, s.plan.run("R1"), m)
+    entry = m.entry("R1", "robot")
+    assert entry["read_back"] == entry["read_back_after"]
+    assert entry["read_back"]["LeftCam"]["video_node"] == "video2"
+    assert entry["read_back"]["RightCam"]["camera_mode"] == "1280x800 MJPG @100"
+    s.world.set_now("LeftCam", exposure=55.0)
+    s.link.i = 0
+    assert robot.run_one(s, s.plan.run("R2"), m)
+    assert "exposure" in m.entry("R2", "robot")["drifted_between_runs"]["LeftCam"]
+    assert robot.finish(s, m)
+    assert not s.world.sent and not s.link.switch_writes
+
+
+def test_invalid_calibration_prevents_run_and_doctor(paired, lb):
+    s, m = paired
+    s.logbench = LogBenchClient(lb.url)
+    s.world.set_now("LeftCam", calibrated_resolutions=["800x600"])
+    assert not robot.doctor(s)
+    s.link.i = 0
+    assert not robot.run_one(s, s.plan.run("R1"), m)
+    assert "calibration for 1600x1304" in m.entry("R1", "robot")["error"]
+    assert not s.world.sent
+
+
+def test_ambiguous_nodes_require_explicit_mapping(paired):
+    s, m = paired
+    s.link.video_modes = lambda pi: {"video0": "1280x800 MJPG @100", "video2": "1280x800 MJPG @100"}
+    s.world.set_now("LeftCam", calibrated_resolutions=["1280x800"])
+    assert not robot.run_one(s, s.plan.run("R1"), m)
+    assert "video_nodes" in m.entry("R1", "robot")["error"]
+    s.plan.video_nodes = {"LeftCam": "video2", "RightCam": "video0"}
+    s.link.i = 0
+    s.pv = FakePv(s.world, fail="unavailable")
+    assert robot.run_one(s, s.plan.run("R1"), m)
+    assert m.entry("R1", "robot")["read_back"]["LeftCam"]["video_node"] == "video2"
+
+
+def test_partial_apply_and_finish_leave_other_fields_alone(plan):
+    plan.defaults = {}
+    plan.settings["A"] = {"decimate": 3}
+    run = plan.run("AA")
+    run.use = {"LeftCam": "A"}
+    s = session(plan)
+    m = Manifest.open(plan.folder, plan.experiment)
+    s.link.states = [(False, False)]  # no enable cycle between apply and finish
+    robot.apply_only(s, run, m)
+    s.world.set_now("LeftCam", exposure=42.0)
+    s.world.set_now("RightCam", decimate=1)
+    assert robot.finish(s, Manifest.open(plan.folder, plan.experiment))
+    assert s.world.sent == [("LeftCam", {"decimate": 3}), ("LeftCam", {"decimate": 2})]
+    assert s.world.readback("RightPi", "RightCam")["decimate"] == 1
+    assert s.world.readback("LeftPi", "LeftCam")["exposure"] == 42.0
+
+
+def test_pose_plan_only_writes_switches(paired):
+    from exprunner.boards import REPO
+
+    s, m = paired
+    s.plan = load(REPO / "docs/experiments/vision/pose-solver-comparison/runs.toml")
+    run = s.plan.run("C1a")
+    s.link.switches = dict.fromkeys(run.switches, False)
+    assert robot.run_one(s, run, m)
+    assert m.entry(run.id, "robot")["read_back"]["LeftCam"]["exposure"] == 40
+    assert robot.finish(s, m)
+    assert not s.world.sent and s.link.switch_writes and not any(s.link.switches.values())
+
+
+def test_doctor_only_checks_modes_assigned_to_each_camera(plan, lb):
+    plan.runs = [plan.run("X1")]
+    s = session(plan, lb=lb)
+    checked = []
+    s.pv.mode_index = lambda uid, mode: checked.append((uid, mode)) or 1
+    assert robot.doctor(s)
+    assert checked == [("uid-LeftCam", "800x600 MJPG @100"), ("uid-RightCam", "1280x800 MJPG @100")]

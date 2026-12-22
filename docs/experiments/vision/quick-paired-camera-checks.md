@@ -37,12 +37,35 @@ Value: reveals gross dropouts, unstable pose output, thermal/resource problems a
 
 Value: a moving baseline of the actual paired deployment and evidence of obvious motion-related failures. It cannot prove absolute trajectory accuracy, maximum range, or isolate sensor quality from optics/settings/mounting. Neither fused pose nor the other camera is independent ground truth.
 
-## What is automated, and what is missing
+## Run Card 2 with exprunner
 
-The existing robot experiment runner can apply PhotonVision settings, verify readback, wait for operator enable/disable, and fetch logs. The old crossover plan and pose-solver plan, however, name `LeftPi/LeftCam` and `RightPi/RightCam` and request OV9281 modes (including 800x600) that the ThriftyCam does not offer. Their treatment assumptions are not the current mixed pair on one Pi. Do not use them as this run card's launcher.
+From `tools/exprunner`, with the robot disabled and LogBench running, check the
+[paired-circle plan](paired-circle/runs.toml).
 
-`pv-crossover-odometry/analyze.py` contains reusable rate/gap/jitter and camera-delta calculations, but its full experiment comparison expects its own manifest/run arms. It is not a verified one-command report for these new captures. LogBench provides inspection; a ready automated paired report and settings shortlist remain engineering work.
+```sh
+python -m exprunner doctor ../../docs/experiments/vision/paired-circle/runs.toml
+```
 
-Next software task (no distance-test prerequisite): provide a current-rig plan that preserves each camera's working mode/settings, repeats the circle without swaps, records exact boot/log/windows, and produces a paired rate/gap/latency/repeatability/health report. Validate against recorded logs and fake services, then hardware readback before claiming ready. Add a small best-practical candidate shortlist only after this baseline path works. Keep operator enable mandatory and restore/read back any changed settings.
+Verify both camera nicknames, reported modes and calibrations on RightPi. If the runner cannot
+identify a video device, follow the [mapping instructions](../../../tools/exprunner/README.md#observing-cameras).
+Only after the checks above pass, start the session.
 
-The range experiment is necessary for range and tape-referenced accuracy claims, not a prerequisite to collecting useful current-rig health/motion evidence.
+```sh
+python -m exprunner run ../../docs/experiments/vision/paired-circle/runs.toml
+```
+
+The runner watches operator enable/disable, captures settings and fetches logs for R1–R3. It leaves
+both cameras unchanged. Review each window and any drift warnings in the attempt manifest.
+The [pose-solver plan](pose-solver-comparison/runs.toml) uses the same rig and changes robot switches.
+The crossover and range plans still deliberately vary resolution on the older rig.
+
+Use LogBench for inspection. A combined paired report and automated settings shortlist remain future work.
+Validate the mapping on hardware and record build, log identity and the actual circle phase before comparing runs.
+
+### Offline verification
+
+The runner suite passed 89 tests, including shared-Pi mode matching, calibration failures, ambiguous
+devices, per-camera restoration, switch-only runs and local NetworkTables integration. The Java bench
+bundle test skipped because javac was unavailable. All five vision plans passed `exprunner check`.
+The pose-solver analyzer self-test passed with synthetic device mappings. Live device names,
+calibrations, capture windows and robot behavior still need verification on the robot.

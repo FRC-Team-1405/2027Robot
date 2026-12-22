@@ -79,9 +79,9 @@ If it fails, it stays off by default and is switched on only for experiments (th
 
 ## The runs
 
-Every run: `CircleFacingTag_Tag10` autonomous, both cameras at the competition setting (800x600 MJPG @100, decimate 2,
-threads 8, exposure 80, gain 25, Low Latency off), the same battery, only the Driver Station open. The runner sets
-both robot-code switches over NetworkTables, reads them back, and `analyze.py` checks the log agrees.
+Run `CircleFacingTag_Tag10` with both cameras on RightPi, the same battery and only the Driver Station open.
+Leave each camera at its calibrated settings. The runner records them and changes only the two robot-code switches.
+Check the [device mapping](../../../../tools/exprunner/README.md#observing-cameras) and the replay calibration before starting.
 
 | Run | VISION_RAW_RESULT_LOGGING | VISION_TRIG_SOLVE_FALLBACK | What it checks | Status |
 |---|---|---|---|---|
@@ -167,9 +167,9 @@ python docs/experiments/vision/pose-solver-comparison/analyze.py selftest       
   is consistent, not proven right. The range experiment's logs give true ground truth (see Next experiment).
 - **LOO only covers tags seen with others.** Frames with one tag in view are never scored by LOO; the replay flip rate
   and jitter cover those.
-- **Intrinsics are 800x600.** `PoseSolverComparison` uses `VisionConstants`' intrinsics, calibrated at 800x600.
-  Constrained reprojects tag corners with them, so its numbers are only valid for 800x600 runs (all of these). The
-  others use PhotonVision's own per-tag solves.
+- **Check replay intrinsics per camera.** Constrained reprojects tag corners using the replay build's
+  `VisionConstants`. Verify the camera identity and active resolution against that build (currently LeftCam
+  1600x1304 and RightCam 1280x800). Doctor checks PhotonVision calibration availability only.
 - **Trig solve depends on the gyro and timing.** The replay uses the heading the robot logged each loop
   (`Vision/Heading`), so it sees the same gyro the robot did; the C runs check it on the robot.
 - **Heading jitter of trig solve and constrained** mostly reflects the gyro (the heading comes from it), so compare

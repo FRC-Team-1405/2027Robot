@@ -95,6 +95,8 @@ class Plan:
     cameras: list[tuple[str, str]] = field(default_factory=list)   # (Pi, camera)
     defaults: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, dict[str, Any]] = field(default_factory=dict)
+    video_nodes: dict[str, str] = field(default_factory=dict)
+    require_calibration: bool = False
     # The attempt folder this invocation reads and writes (attempts/<date>/); set by the CLI. See attempts.py.
     attempt_dir: Path | None = None
 
@@ -233,7 +235,8 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
     from .settings import SettingsError, validate, validate_switches
 
     where = path.name
-    extra = set(data) - {"experiment", "kind", "robot", "routine", "cameras", "defaults", "settings", "runs"}
+    extra = set(data) - {"experiment", "kind", "robot", "routine", "cameras", "defaults", "settings", "runs",
+                         "video_nodes", "require_calibration"}
     if extra:
         raise PlanError(f"{where}: unknown keys {sorted(extra)}")
     # cameras and settings are optional: an experiment may only flip robot-code switches
@@ -255,9 +258,18 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
         settings = {name: validate(tbl, f"{where}: [settings.{name}]") for name, tbl in data["settings"].items()}
     except SettingsError as e:
         raise PlanError(str(e)) from None
-    if cameras and not settings:
-        raise PlanError(f"{where}: cameras are listed but there are no [settings.X] tables")
     camera_names = [cam for _pi, cam in cameras]
+    nodes = data.get("video_nodes", {})
+    if not isinstance(nodes, dict) or any(
+            cam not in camera_names
+            or not isinstance(node, str) or not re.fullmatch(r"video[0-9]+", node)
+            for cam, node in nodes.items()):
+        raise PlanError(f"{where}: video_nodes maps camera names to devices such as video2")
+    if len({(pi, nodes[c]) for pi, c in cameras if c in nodes}) != len(nodes):
+        raise PlanError(f"{where}: cameras on one Pi must use distinct video nodes")
+    calibrated = data.get("require_calibration", False)
+    if not isinstance(calibrated, bool) or (calibrated and not cameras):
+        raise PlanError(f"{where}: require_calibration must be a boolean and needs cameras when true")
     runs: list[Run] = []
     seen: set[str] = set()
     for i, r in enumerate(data["runs"], 1):
@@ -281,7 +293,7 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
             raise PlanError(str(e)) from None
         if not isinstance(use, dict):
             raise PlanError(f"{here}: 'use' must be a table")
-        if not use and not run_switches:
+        if not use and not run_switches and not (cameras and not settings and not defaults):
             raise PlanError(f"{here}: a run needs 'use' (a setting per camera, e.g. use = {{ LeftCam = \"A\" }}) "
                             "and/or 'switches' (e.g. switches = { RIO_PROCESS_CPU_LOGGING = true })")
         if use and not cameras:
@@ -313,4 +325,5 @@ def parse_robot(data: dict[str, Any], path: Path) -> Plan:
     if robot is not None and not isinstance(robot, str):
         raise PlanError(f"{where}: 'robot' must be a string")
     return Plan(path=path, experiment=data["experiment"], kind="robot", boards=["robot"], robot=robot, runs=runs,
-                routine=data["routine"], cameras=cameras, defaults=defaults, settings=settings)
+                routine=data["routine"], cameras=cameras, defaults=defaults, settings=settings,
+                video_nodes=nodes, require_calibration=calibrated)

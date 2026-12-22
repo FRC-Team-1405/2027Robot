@@ -73,7 +73,7 @@ def in_window(series, window):
     return [(t, v) for t, v in (series or []) if window[0] <= t <= window[1]]
 
 
-def camera_extract(sig, pi, cam, window):
+def camera_extract(sig, pi, cam, window, node="video0"):
     """One camera's raw per-result estimates (and what goes with them) inside the window."""
     poses = in_window(X.find(sig, f"Vision/{cam}/RawEstimatedPoses"), window)
     par = {k: step_lookup(X.find(sig, f"Vision/{cam}/{k}")) for k in
@@ -96,8 +96,8 @@ def camera_extract(sig, pi, cam, window):
     seq = [int(s) for _t, vs in in_window(X.find(sig, f"Vision/{cam}/SequenceIds"), window) for s in vs]
     lat = [float(v) for _t, vs in in_window(X.find(sig, f"Vision/{cam}/PipelineLatenciesMs"), window) for v in vs]
     raw_packets = sum(len(vs) for _t, vs in in_window(X.find(sig, f"Vision/{cam}/RawResultByteLengths"), window))
-    settings = X.pv_settings(sig, pi, cam, window[0])
-    settings["fps"] = X.last_at(sig, f"OrangePi/{pi}/Video/video0/Fps", window[0])
+    settings = X.pv_settings(sig, pi, cam, window[0], node)
+    settings["fps"] = X.last_at(sig, f"OrangePi/{pi}/Video/{node}/Fps", window[0]) if node else None
     return {"camera": cam, "rows": rows, "seq": seq, "latency_ms": lat, "raw_result_packets": raw_packets,
             "log_settings": settings}
 
@@ -127,7 +127,8 @@ def read_log(entry, plan):
             "switches_in_log": switches, "pose": pose, "cams": {}}
     for c in plan["cameras"]:
         pi, cam = c.split("/")
-        data["cams"][cam] = camera_extract(sig, pi, cam, window)
+        node = X.video_node(entry, X.sides_of(plan), pi, cam)
+        data["cams"][cam] = camera_extract(sig, pi, cam, window, node)
     return data
 
 

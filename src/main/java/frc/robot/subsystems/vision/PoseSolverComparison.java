@@ -40,7 +40,7 @@ import org.photonvision.targeting.PhotonTrackedTarget;
  * That is an accuracy proxy that needs no ground truth: how far each single-tag solver lands from the all-tags
  * answer, by tag distance.
  *
- * <p>Caveat: the intrinsics are VisionConstants' (calibrated at 800x600). Results taken at another resolution
+ * <p>Caveat: each camera uses its own VisionConstants intrinsics. Results taken at a different resolution
  * give wrong answers for Constrained (it reprojects corners); the others use PhotonVision's own per-tag solves.
  */
 final class PoseSolverComparison {

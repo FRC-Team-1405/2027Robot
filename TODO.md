@@ -11,7 +11,7 @@ The current reported rig is a ThriftyCam + Arducam sharing one coprocessor; the 
 - **Capture now, once the working build/logging and safety gates pass:** stationary paired health, or three unchanged
   `CircleFacingTag_Tag10` repeats. No camera swaps or 2/4/6/8 m setup. These provide health/motion consistency evidence,
   not absolute accuracy or a proven camera winner. Save exact settings, build, log and windows; inspect with LogBench.
-- **Software preparation still needed:** current-rig repeat plan + one-command paired report; then a small automatic settings
+- **Software preparation still needed:** hardware verification of the [repeat plan](docs/experiments/vision/paired-circle/runs.toml) and a one-command paired report; then a small automatic settings
   shortlist. Reuse the runner/analyzer primitives, verify actual camera/Pi mapping, preserve per-camera supported modes,
   check restoration and bind logs to runs. This work is **not blocked by range testing**. The circle auto exists;
   the fully packaged mixed-camera comparison does not yet.

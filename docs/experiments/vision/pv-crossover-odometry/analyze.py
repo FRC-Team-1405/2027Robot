@@ -114,14 +114,20 @@ def last_at(sig, key, t):
     return before[-1] if before else s[0][1]
 
 
-def pv_settings(sig, pi, cam, t=None):
+def video_node(entry, sides, pi, cam):
+    """Older manifests assumed video0. Only use that convention on single-camera Pis."""
+    fallback = "video0" if sum(board == pi for board, _ in sides.values()) == 1 else None
+    return entry.get("read_back", {}).get(cam, {}).get("video_node", fallback)
+
+
+def pv_settings(sig, pi, cam, t=None, node="video0"):
     """The camera's PhotonVision settings as the Pi publisher logged them, with the runner's names.
     t = the run's start (robot time): the settings IN FORCE THEN. (Reading the last value in the log gave the
     settings of the final run, so every other run was wrongly flagged as a mismatch.)"""
     b = f"OrangePi/{pi}/"
     last = (lambda sg, k: last_at(sg, k, t)) if t is not None else globals()["last"]
     return {
-        "camera_mode": last(sig, b + "Video/video0/Mode"),
+        "camera_mode": last(sig, b + f"Video/{node}/Mode") if node else None,
         "decimate": last(sig, b + f"PhotonVision/{cam}/Decimate"),
         "threads": last(sig, b + f"PhotonVision/{cam}/Threads"),
         "exposure": last(sig, b + f"PhotonVision/{cam}/Exposure"),
@@ -285,9 +291,11 @@ def read_log(run_id, entry, plan):
     data = {"log": path.name, "window": window, "window_source": source, "git_sha": last(sig, "RealMetadata/GitSHA"),
             "git_dirty": last(sig, "RealMetadata/GitDirty"), "feature_switches": last(sig, "RealMetadata/FeatureSwitches"),
             "cams": {}}
-    for side, (pi, cam) in sides_of(plan).items():
+    sides = sides_of(plan)
+    for side, (pi, cam) in sides.items():
+        node = video_node(entry, sides, pi, cam)
         series = camera_series(sig, cam, window)
-        data["cams"][side] = {"camera": cam, "series": series, "log_settings": pv_settings(sig, pi, cam, window[0] if window else None)}
+        data["cams"][side] = {"camera": cam, "series": series, "log_settings": pv_settings(sig, pi, cam, window[0] if window else None, node)}
     pose = find(sig, "Drivetrain/Pose") or []
     lo, hi = (window[0] - 1.0, window[1] + 1.0) if window else (-1e18, 1e18)
     data["pose"] = [(t, v[-1]["x"], v[-1]["y"], v[-1]["rot"]) for t, v in pose if v and lo <= t <= hi]

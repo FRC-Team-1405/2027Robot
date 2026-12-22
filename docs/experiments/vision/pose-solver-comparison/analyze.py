@@ -199,7 +199,7 @@ def raw_series(sig, cam, window):
     return cols
 
 
-def read_real(path, window, window_source, sides, switch_names):
+def read_real(path, window, window_source, sides, switch_names, entry):
     sig = parsed(path)
     out = {"log": Path(path).name, "window": list(window), "window_source": window_source,
            "git_sha": X.last(sig, "RealMetadata/GitSHA"), "git_dirty": X.last(sig, "RealMetadata/GitDirty"),
@@ -212,7 +212,8 @@ def read_real(path, window, window_source, sides, switch_names):
     w = (ts >= window[0]) & (ts <= window[1])
     out["log_bytes"] = {"total": float(sizes[w].sum())}
     for side, (pi, cam) in sides.items():
-        c = {"camera": cam, "log_settings": X.pv_settings(sig, pi, cam, window[0]),
+        node = X.video_node(entry, sides, pi, cam)
+        c = {"camera": cam, "log_settings": X.pv_settings(sig, pi, cam, window[0], node),
              "raw": raw_series(sig, cam, window),
              "accepted": [[t, len(v or [])] for t, v in (X.find(sig, f"Vision/{cam}/AcceptedPoses") or [])
                           if inside(t, window)],
@@ -469,7 +470,7 @@ def load_run(run, entry, sides, switch_names, from_extract):
         try:
             path = X.find_log(entry["log"]["name"])
             window, src = run_window(entry, path)
-            real = read_real(path, window, src, sides, switch_names)
+            real = read_real(path, window, src, sides, switch_names, entry)
             write_json_gz(d / "real.json.gz", real)
             if raw_on:
                 sp = sim_path(path)
@@ -506,11 +507,16 @@ def check_run(run, entry, real, plan, sides):
         if raw_on is False and c["raw_result_records"] > 0:
             sw.append(f"{run['id']} {side}: {RAW_SWITCH} off but {c['raw_result_records']} RawResultBytes records")
         cam = c["camera"]
-        name = (entry.get("use") or {}).get(cam) or run["use"].get(cam) or run["use"].get("all")
+        use = run.get("use", {})
+        name = (entry.get("use") or {}).get(cam) or use.get(cam) or use.get("all")
+        if not name:
+            continue
         want = {**plan.get("defaults", {}), **plan["settings"][name]}
         for k, v in want.items():
             if not X.matches(v, c["log_settings"].get(k)):
                 other.append(f"{side} ({cam}) {k}: asked for {v}, the log says {c['log_settings'].get(k)}")
+    if entry.get("drifted_between_runs"):
+        other.append(f"settings changed between runs: {entry['drifted_between_runs']}")
     if entry.get("drifted_during_run"):
         other.append(f"settings changed during the run: {entry['drifted_during_run']}")
     return sw, other
@@ -890,6 +896,17 @@ def selftest():
     assert dd[TRIG_SWITCH]["verdict"].startswith("adopt") and dd[RAW_SWITCH]["verdict"].startswith("leave on"), dd
     s["robot_ab"]["left"]["noise_per_sqrt_s_mm"]["C1"] = 1.3
     assert decide(s)[TRIG_SWITCH]["verdict"] == "keep LOWEST_AMBIGUITY"
+    # Settings-free mixed-camera runs must use the device recorded for each camera.
+    sides = {"left": ("RightPi", "LeftCam"), "right": ("RightPi", "RightCam")}
+    entry = {"read_back": {"LeftCam": {"video_node": "video2"}, "RightCam": {"video_node": "video0"}}}
+    sig = {"OrangePi/RightPi/Video/video2/Mode": [(1, "1600x1304 MJPG @30")],
+           "OrangePi/RightPi/Video/video0/Mode": [(1, "1280x800 MJPG @100")]}
+    for cam, size in [("LeftCam", "1600x1304"), ("RightCam", "1280x800")]:
+        node = X.video_node(entry, sides, "RightPi", cam)
+        assert X.pv_settings(sig, "RightPi", cam, 1, node)["camera_mode"].startswith(size)
+        assert X.video_node({}, sides, "RightPi", cam) is None
+    run.pop("use")
+    assert not check_run(run, entry, real, {}, sides)[1]
     print("selftest: all checks passed")
 
 
