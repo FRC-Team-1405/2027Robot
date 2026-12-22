@@ -223,3 +223,23 @@ def test_cli_run_end_to_end(tmp_path, monkeypatch, capsys):
         lb.close()
         pv.shutdown()
         inst.stopServer()
+
+
+def test_ntlink_does_not_share_video0_between_two_cameras(nt_server):
+    inst, pubs = nt_server
+    base = "/OrangePi/LeftPi/PhotonVision/"
+    pubs["other"] = inst.getStringTopic(base + "RightCam/UniqueName").publish()
+    pubs["other"].set("uid-right")
+    pubs["cal"] = inst.getStringArrayTopic(base + "LeftCam/CalibratedResolutions").publish()
+    pubs["cal"].set(["800x600"])
+    pubs["index"] = inst.getIntegerTopic(base + "LeftCam/VideoModeIndex").publish()
+    pubs["index"].set(4)
+    inst.flush()
+    link = NtLink(host="127.0.0.1", port=PORT, connect_timeout=5)
+    try:
+        rb = link.readback("LeftPi", "LeftCam")
+        assert rb["calibrated_resolutions"] == ["800x600"] and rb["video_mode_index"] == 4
+        assert "camera_mode" not in rb
+        assert "camera_mode" not in link.readback("LeftPi", "RightCam")
+    finally:
+        link.close()

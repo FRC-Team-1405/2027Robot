@@ -1,0 +1,154 @@
+{
+  "accel_drift_m": {
+    "tilt_1deg": {
+      "0.1s": 0.0009,
+      "0.25s": 0.0053,
+      "0.5s": 0.0214,
+      "1.0s": 0.0856,
+      "2.0s": 0.3423,
+      "5.0s": 2.1394,
+      "15.0s": 19.2543,
+      "150.0s": 1925.4335
+    },
+    "tilt_0.1deg": {
+      "0.1s": 0.0001,
+      "0.25s": 0.0005,
+      "0.5s": 0.0021,
+      "1.0s": 0.0086,
+      "2.0s": 0.0342,
+      "5.0s": 0.2139,
+      "15.0s": 1.9255,
+      "150.0s": 192.553
+    },
+    "consumer_mems_bias_10mg": {
+      "0.1s": 0.0005,
+      "0.25s": 0.0031,
+      "0.5s": 0.0123,
+      "1.0s": 0.049,
+      "2.0s": 0.1961,
+      "5.0s": 1.2258,
+      "15.0s": 11.0325,
+      "150.0s": 1103.2481
+    },
+    "good_frc_imu_1mg": {
+      "0.1s": 0.0,
+      "0.25s": 0.0003,
+      "0.5s": 0.0012,
+      "1.0s": 0.0049,
+      "2.0s": 0.0196,
+      "5.0s": 0.1226,
+      "15.0s": 1.1032,
+      "150.0s": 110.3248
+    },
+    "industrial_adis16470_13ug": {
+      "0.1s": 0.0,
+      "0.25s": 0.0,
+      "0.5s": 0.0,
+      "1.0s": 0.0001,
+      "2.0s": 0.0003,
+      "5.0s": 0.0016,
+      "15.0s": 0.0143,
+      "150.0s": 1.4342
+    }
+  },
+  "centripetal_mps2_at_r_0.15m": {
+    "2rad/s": 0.6,
+    "5rad/s": 3.75,
+    "10rad/s": 15.0
+  },
+  "xy_gain_per_sample_by_tag_distance": {
+    "0.5m": {
+      "vision_sd_m": 0.05,
+      "gain": 0.667,
+      "samples_to_close_90pct": 2.1
+    },
+    "2.0m": {
+      "vision_sd_m": 0.15,
+      "gain": 0.4,
+      "samples_to_close_90pct": 4.5
+    },
+    "4.0m": {
+      "vision_sd_m": 0.45,
+      "gain": 0.182,
+      "samples_to_close_90pct": 11.5
+    },
+    "6.0m": {
+      "vision_sd_m": 1.5,
+      "gain": 0.062,
+      "samples_to_close_90pct": 35.7
+    },
+    "7.5m": {
+      "vision_sd_m": 9999.0,
+      "gain": 0.0,
+      "samples_to_close_90pct": 230236.6
+    }
+  },
+  "theta_gain_per_sample_by_weight": {
+    "w0.0": {
+      "vision_sd_rad": 99999.0,
+      "gain": 1.0000090000810007e-06,
+      "samples_to_close_90pct": 2302563.0
+    },
+    "w0.5": {
+      "vision_sd_rad": 200.0,
+      "gain": 0.0004997501249375313,
+      "samples_to_close_90pct": 4606.0
+    },
+    "w0.75": {
+      "vision_sd_rad": 20.0,
+      "gain": 0.004975124378109453,
+      "samples_to_close_90pct": 462.0
+    },
+    "w0.9": {
+      "vision_sd_rad": 10.0,
+      "gain": 0.009900990099009901,
+      "samples_to_close_90pct": 231.0
+    },
+    "w1.0": {
+      "vision_sd_rad": 5.0,
+      "gain": 0.019607843137254905,
+      "samples_to_close_90pct": 116.0
+    }
+  },
+  "theta_seconds_to_close_90pct": {
+    "w0.5": {
+      "2026_two_cams_~60/s": 76.77,
+      "2027_four_cams_~200/s": 23.03,
+      "2027_four_cams_~400/s": 11.52
+    },
+    "w0.75": {
+      "2026_two_cams_~60/s": 7.69,
+      "2027_four_cams_~200/s": 2.31,
+      "2027_four_cams_~400/s": 1.15
+    },
+    "w0.9": {
+      "2026_two_cams_~60/s": 3.86,
+      "2027_four_cams_~200/s": 1.16,
+      "2027_four_cams_~400/s": 0.58
+    },
+    "w1.0": {
+      "2026_two_cams_~60/s": 1.94,
+      "2027_four_cams_~200/s": 0.58,
+      "2027_four_cams_~400/s": 0.29
+    }
+  },
+  "gyro_drift_over_150s_deg": {
+    "pigeon2_after_4s_still_0.4deg_per_min": 1.0,
+    "pigeon2_right_after_boot_1.0deg_per_min": 2.5,
+    "canandgyro_0.11_to_0.40deg_per_min": [
+      0.28,
+      1.0
+    ]
+  },
+  "lateral_miss_m_per_deg_heading_at": {
+    "2m": 0.035,
+    "4m": 0.07,
+    "6m": 0.105
+  },
+  "pose_lag_m_without_odometry": {
+    "2m/s_30ms": 0.06,
+    "2m/s_60ms": 0.12,
+    "4m/s_30ms": 0.12,
+    "4m/s_60ms": 0.24
+  }
+}

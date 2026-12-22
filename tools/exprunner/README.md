@@ -43,12 +43,13 @@ python analyze.py                    # (each experiment's own) reads manifest.js
    download the Pis' vision recordings unless you pass `--with-pi` (they are large, and every session since the log
    rotation comes along, so each download was bigger than the last).
 
-Before the first run it records each camera's settings as a **baseline**; `finish` puts them back, so a
-session never leaves the cameras on an experiment setting.
+Before the first change, `run` and `apply` save each requested field. Use `finish` while disabled to restore
+only the camera fields and switches controlled in that attempt. Observation-only camera plans never write camera
+settings, even during `finish`.
 
 | Command | Does |
 |---|---|
-| `doctor PLAN` | Checks NetworkTables, the Driver Station word, each camera's publisher, PhotonVision's web socket and its camera-mode list, and LogBench |
+| `doctor PLAN` | Checks NetworkTables, the Driver Station word, camera readback, requested modes per camera, required calibration and LogBench |
 | `run PLAN [IDS...]` | Runs the runs not done yet (or the named IDs again). `--attempt NAME`, `--redo` (new attempt), `--keep-going` |
 | `fetch PLAN` | Downloads the robot log for runs that don't have it yet (`run` does this itself at the end; use this to retry) |
 | `apply PLAN ID` | Sets PhotonVision to a run's settings without running it |
@@ -74,6 +75,41 @@ broken web socket shows up as "set these by hand", not as a wrong experiment. `p
 pv-dump LeftPi.local` prints the messages PhotonVision sends (and the camera mode list it found), which
 is what to look at when fixing it. **The first live session is the first test against real PhotonVision**:
 the message shapes were checked against the PhotonVision v2026.1.1 source (`DataSocketHandler`, `VisionModuleChangeSubscriber`, `UIPhotonConfiguration`) and tested here against fake servers.
+
+## Observing cameras
+
+For a baseline, list the cameras and leave out `[defaults]`, `[settings.*]` and `use`. Runs can
+still change robot switches. See the [three-repeat plan](../../docs/experiments/vision/paired-circle/runs.toml).
+
+```toml
+experiment = "VIS-paired-circle"
+kind = "robot"
+robot = "2027-paired"
+routine = "CircleFacingTag_Tag10"
+cameras = ["RightPi/LeftCam", "RightPi/RightCam"]
+require_calibration = true
+
+[[runs]]
+id = "R1"
+```
+
+- `doctor` reports the mode, device, exposure, gain, decimation and other available values per camera.
+  `require_calibration = true` checks that PhotonVision lists a calibration for each active resolution
+  and any requested modes. Check the deployed robot and replay intrinsics separately.
+- On a shared Pi, the runner matches each camera's published `VideoModeIndex` against its own
+  PhotonVision format list (read over the WebSocket), then matches that format to the Pi's live
+  `/OrangePi/RightPi/Video/<node>/Mode` topics. One camera with a single capture device needs no lookup.
+- If matching is ambiguous or unavailable, verify the physical mapping using the Pi's device names,
+  `Video/<node>/Card` and PhotonVision. Put an explicit mapping **above the first TOML table**.
+  For example, use `video_nodes = { LeftCam = "video2", RightCam = "video0" }` only if verified.
+  Device numbers may change after reconnecting USB devices. Explicit mappings bypass format discovery.
+- Each run's `manifest.json` entry includes `read_back` and `read_back_after`, with the video node, mode,
+  settings and raw pipeline JSON where published. Changes in reported fields between runs produce a
+  `drifted_between_runs` warning. A mismatch across a run's two snapshots fails the run.
+  These snapshots cannot detect a change that reverted before the second read.
+- To vary just decimation, add `[settings.A]` with `decimate = 2` before the runs and
+  `use = { all = "A" }` inside the run. Omit exposure and mode to keep them independent on each camera.
+  A requested unsupported mode fails validation. The runner never substitutes another resolution.
 
 ## Flipping robot-code switches (the common validation experiment)
 
@@ -132,7 +168,13 @@ id = "X1a"
 what = "Left on A, Right on B"
 use = { LeftCam = "A", RightCam = "B" }             # or  use = { all = "A" }
 prompt = "Optional text shown before the run"
+ask = { left_tape_m = "LeftCam lens to tag centre, by tape (m)" }   # optional, see below
 ```
+
+`ask` asks for numbers before the hand-over (after `prompt`), one per key: a tape-measured distance, say. Blank
+means "none" (stored as `null`); anything that isn't a number is asked again. The answers go into the run's
+manifest entry as `"recorded": {"left_tape_m": 4.02}`, so the analysis reads them from there. The range
+experiment ([`pv-range/runs.toml`](../../docs/experiments/vision/pv-range/runs.toml)) uses it.
 
 Settings you can name (see [`settings.py`](exprunner/settings.py)): `camera_mode`, `decimate`, `threads`,
 `low_latency`, `multitag`, `refine_edges`, `blur`, `decision_margin`, `pose_iterations`, `hamming`,

@@ -3,16 +3,37 @@
 ## Uncategorized
 TODO items that need to be categorized
 
+## A few spare minutes at the robot
+
+Start with [quick paired-camera run cards](docs/experiments/vision/quick-paired-camera-checks.md), not the distance ladder.
+The current reported rig is a ThriftyCam + Arducam sharing one coprocessor; the old two-Arducam plans are not drop-in launchers.
+
+- **Capture now, once the working build/logging and safety gates pass:** stationary paired health, or three unchanged
+  `CircleFacingTag_Tag10` repeats. No camera swaps or 2/4/6/8 m setup. These provide health/motion consistency evidence,
+  not absolute accuracy or a proven camera winner. Save exact settings, build, log and windows; inspect with LogBench.
+- **Software preparation still needed:** hardware verification of the [repeat plan](docs/experiments/vision/paired-circle/runs.toml) and a one-command paired report; then a small automatic settings
+  shortlist. Reuse the runner/analyzer primitives, verify actual camera/Pi mapping, preserve per-camera supported modes,
+  check restoration and bind logs to runs. This work is **not blocked by range testing**. The circle auto exists;
+  the fully packaged mixed-camera comparison does not yet.
+- **Needs a dedicated setup session:** tape-referenced range/accuracy and additional uncalibrated resolutions.
+- **No new robot run required initially:** locate/analyze the previously reported December 5 pilot logs and November 21
+  loop-overrun logs. Their outcomes remain unverified until the files and deployed-build provenance are available.
+
 ## Experiments to run on the robot
 
-In the order to run them. Each detail doc has the commands and what the result will mean. After every
+The historical queue below mixes setup-heavy work and older-rig plans; use the quick cards above when time is short.
+For a dedicated experiment session, follow its prerequisites. Each detail doc has the commands and what the result will mean. After every
 robot experiment, run its `analyze.py` **before leaving the robot** and commit its attempt folder (`attempts/<date>/`: `manifest.json`,
 `results.json` and `data/`, the small extract; the full logs stay out of git).
 
 - **Left Pi Ethernet at 100 Mbit/s**: partly tested on 11-21 (cable swap, no change; both Pis then read 100). Needs a conclusion, see
   [attempt notes](docs/experiments/coprocessor/left-pi-link-speed/attempt1.md) and [detail](docs/experiments/coprocessor/left-pi-link-speed/README.md).
+- **Pose-solver comparison**: trig solve vs lowest-ambiguity on single tags, and the cost of full-result logging.
+  `python -m exprunner run ../../docs/experiments/vision/pose-solver-comparison/runs.toml`, then `analyze.py replay`.
+  [detail](docs/experiments/vision/pose-solver-comparison/README.md)
 - **Range experiment** (2 / 4 / 6 / 8 m): whether a finer image sees tags farther. Matters before spending
-   effort on faster pipelines. [detail](docs/experiments/vision/pv-range/README.md)
+   effort on faster pipelines. Automated: `python -m exprunner run ../../docs/experiments/vision/pv-range/runs.toml`
+   (from `tools/exprunner`). [detail](docs/experiments/vision/pv-range/README.md)
 - **roboRIO loop overruns**: the four runs (switch off, on, off, on) were recorded on 11-21 but not analyzed. Find the logs (not in `logs/` on this
    machine), run `analyze.py --manifest`, write up the result. [detail](docs/experiments/roborio/loop-overruns/README.md)
 - **ThriftyCam on the robot (redo the 11-29 bench sweep)**: the bench Pi had no fan or regulated power, ran at 85-88 C and reset itself
@@ -20,6 +41,12 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
    sweeps with a tag in view. **Step-by-step: [robot-session.md](docs/experiments/vision/thriftycam-vs-ov9281/robot-session.md)** (about 2.5 h).
    Then the rest of [the experiment](docs/experiments/vision/thriftycam-vs-ov9281/README.md): range, `CircleFacingTag` with it in the Left
    slot, replay. Write `runs.toml` after this.
+- **IMU vs wheels**: cost of the Pigeon logging, then dashes, spins, a push and a tilt run to set slip/hit/tilt thresholds.
+   `python -m exprunner run ../../docs/experiments/drivetrain/imu-vs-wheels/runs.toml`. [detail](docs/experiments/drivetrain/imu-vs-wheels/README.md),
+   [research](docs/odometry/imu-odometry-research.md)
+- **Odometry shootout** (after IMU vs wheels sets the slip thresholds): the `OdometryShootout` auto driven on the fused pose, vision only,
+   vision + IMU and the slip-aware hybrid, then slip-aware vision trust off/on. Every run also logs all five shadow estimators with
+   scheduled blackouts. [detail](docs/experiments/drivetrain/odometry-shootout/README.md), [hub](docs/odometry/README.md)
 - **Frame-cost follow-up (bench)**: 2 workers x 2 threads. **Blocked on the range experiment**: only worth doing if finer images help.
    [detail](docs/experiments/vision/pv-frame-cost/README.md)
 
@@ -35,12 +62,13 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 - **Update the field and game-specific code** (tag rankings, field size, autonomous length) when the 2027
   game is published. The `TODO(2027)` list is in [CLAUDE.md](CLAUDE.md).
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
-  cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`.
-- **HIGHEST PRIORITY: remove the PhotonVision bottleneck** (before the 2027 season, with little time to test a new pipeline).
-  Start at [photonvision-bottleneck.md](docs/vision/photonvision-bottleneck.md). [ADR 0002](docs/adr/0002-photonvision-throughput-limit.md); where a frame's time goes: [diagram](docs/vision/frame-time-breakdown.svg).
-  Ways to get more out of PhotonVision, and well-worn libraries and methods used outside it. Known improvements: decode to grey instead of
-  colour (saves 1.3-2.8 ms; needs a PhotonVision change, no setting exists) and several frames in flight (~4x results/s, ~10 ms later each).
-  The range experiment only decides whether we want finer images, not whether to do this.
+  cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`,
+  `VISION_RAW_RESULT_LOGGING`, `VISION_TRIG_SOLVE_FALLBACK` [pose-solver comparison], `IMU_ODOMETRY_LOGGING` [imu-vs-wheels],
+  `SLIP_AWARE_VISION_TRUST`, `DRIVE_ON_VISION_ONLY_POSE`, `DRIVE_ON_VISION_IMU_POSE`, `DRIVE_ON_HYBRID_POSE` [odometry shootout].
+- **PhotonVision bottleneck: gated, not first** ([ADR 0003](docs/adr/0003-vision-priorities-2027.md)). At one camera per Pi, more
+  results/s barely changes accuracy; it matters again with 2-3 cameras per Pi or if the range experiment favours finer images. Next:
+  measure a Pi running 2 cameras (not built yet). Then grey decode, frames in flight, NPU region finding. Hub:
+  [photonvision-bottleneck.md](docs/vision/photonvision-bottleneck.md).
 - **Camera frame rate: prefer 800x600 @120, decimate 2.** The 11-07 R12 runs gave 112 results/s (vs 101 at @100), but every seventh gap was
   doubled and each result ~4 ms older, so it failed the old bar. Decide at which rate odometry is better (A/B on a real auto), not just results/s.
   (frame-budget B6, which this replaces; [frame-pacing](docs/experiments/vision/pv-frame-pacing/README.md))
@@ -48,6 +76,12 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
   brightness 0; later logs show 80 and 25); it looked better on AprilTag detection, anecdotally ([notes/09-05](notes/09-05/9-5.md)). Find out if a
   better setting is worth having with a few automated spot checks, or a known method. The runner can already set exposure and gain on the Pis,
   and the Pi publisher logs all of them each run.
+- **Vision turn-rate weighting: try the gyro's ω instead of the wheels'** (the clockwise `abs` bug is fixed). [P3 in the IMU research](docs/odometry/imu-odometry-research.md)
+- **Set the slip thresholds and the Pigeon mount yaw** from the imu-vs-wheels S runs (`SlipDetector`, `OdometryMonitor.IMU_MOUNT_YAW_DEG`,
+  both `TODO(2027)`). [imu-vs-wheels]
+- **Re-tune vision σ for the 2027 sample rate**: each sample's pull doesn't depend on rate, so four cameras trust vision far more
+  with no setting changed (heading especially). [P6 in the IMU research]
+- **Decide on QuestNav** (Quest 3S, ~$300) as an independent second pose; check 2027 legality first. [P5 in the IMU research]
 - **Rework the camera health score**: it began as a still-robot calibration indicator and is being stretched to more uses; not used right now
   ([ADR 0001](docs/adr/0001-camera-health-metric-gating-aggregation-and-range.md)).
 
@@ -92,6 +126,7 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 <details>
 <summary>Done (newest first)</summary>
 
+- Vision turn-rate weighting fixed for clockwise turns (`Math.abs` in `Vision.gaugeWeight`; plain bug fix, no switch) [IMU research P3]
 - Bootstrap continues with a warning when the camera isn't activated in PhotonVision
 - Repo reorganized (root trimmed, `docs/` grouped, zero-padded note and log folders)
 - Experiment runner for robot runs

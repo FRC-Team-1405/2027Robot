@@ -287,3 +287,7 @@ for _id, _label in (
     ('best_3s_accepted_poses_per_sec', 'Best sustained 3s accepted poses/sec'),
 ):
     register(_id, _label, 'poses/s', False, _throughput_field(_id), category=cat.AVAILABILITY)
+
+
+# Odometry metrics (whole-run): registered here so every caller of METRICS sees them.
+from . import odometry_metrics  # noqa: E402,F401
