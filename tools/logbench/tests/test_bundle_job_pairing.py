@@ -82,6 +82,10 @@ def remote(tmp_path, monkeypatch):
 
 def run_job(body):
     response = client.post('/api/remote/bundle/jobs', json=body)
+    return wait_for_job(response)
+
+
+def wait_for_job(response):
     assert response.status_code == 202
     job_id = response.json()['job_id']
     deadline = time.monotonic() + 10
@@ -150,3 +154,16 @@ def test_a_log_the_robot_is_still_writing_says_so_in_the_result(remote, monkeypa
     job = run_job({'rio_log': LOG, 'manual': True, 'pi_sessions': [], 'prepare_download': True})
     assert job['status'] == 'complete', job
     assert any('still writing' in w for w in job['result']['warnings'])
+
+
+def test_runner_log_only_skips_discovery_and_matching_even_with_overlapping_sessions(remote, monkeypatch):
+    calls = []
+    monkeypatch.setattr(main, '_discover_and_list_pi_sessions', lambda cfg: calls.append('discover') or ([], []))
+    monkeypatch.setattr(main, '_refine_sessions', lambda *args: calls.append('refine') or ([], ''))
+    listing = wait_for_job(client.post('/api/remote/sessions/jobs?rio_only=true'))
+    assert listing['status'] == 'complete', listing
+    assert listing['result']['rio_logs'] and not listing['result']['pi_sessions']
+    job = run_job({'rio_log': LOG, 'manual': True, 'pi_sessions': []})
+    assert job['status'] == 'complete', job
+    assert job['files_total'] == 1 and job['result']['pi_sessions'] == []
+    assert not calls and not remote['fetched']

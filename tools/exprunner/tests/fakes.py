@@ -157,7 +157,7 @@ class FakeLogBench:
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"null")
                 outer.requests.append(("POST", self.path))
-                if self.path == "/api/remote/sessions/jobs":
+                if self.path in ("/api/remote/sessions/jobs", "/api/remote/sessions/jobs?rio_only=true"):
                     outer.jobs["j1"] = {"status": "complete", "phase": "done", "error": None, "result": {
                         "configured": True, "rio_logs": outer.logs,
                         "pairings": [{"rio_log": outer.logs[-1]["name"], "pi_sessions": [
@@ -169,7 +169,7 @@ class FakeLogBench:
                         outer.jobs["j2"] = {"status": "error", "phase": "x", "error": outer.fail_bundle, "result": None}
                     else:
                         outer.jobs["j2"] = {"status": "complete", "phase": "Ready", "error": None, "result": {
-                            "log": body["rio_log"], "pi_sessions": body["pi_sessions"], "manual": False}}
+                            "log": body["rio_log"], "pi_sessions": body["pi_sessions"], "manual": body["manual"]}}
                     return self._send(202, {"job_id": "j2"})
                 self._send(404, {"detail": "no"})
 

@@ -639,9 +639,8 @@ class PiSessionRef(BaseModel):
 class BundleRequest(BaseModel):
     rio_log: str
     pi_sessions: List[PiSessionRef] = []
-    # Echoed back, not otherwise interpreted here -- the manual/auto distinction only
-    # matters to the client (whether to keep showing an auto-suggested pairing or one
-    # the user picked by hand); fetching happens identically either way.
+    # Manual pins the exact list, including an empty list for a log-only job.
+    # Automatic jobs can add or remove sessions after reading the boot clock.
     manual: bool = False
     prepare_download: bool = False
     include_battery: bool = False
@@ -753,7 +752,7 @@ def _refine_sessions(cfg, local_log: pathlib.Path, requested: List[PiSessionRef]
 
 
 @app.post('/api/remote/sessions/jobs', status_code=202)
-def start_remote_sessions_job() -> dict:
+def start_remote_sessions_job(rio_only: bool = False) -> dict:
     """Start remote metadata discovery; polling exposes real connection/list phases."""
     cfg = remote_config.load_remote_config()
     if cfg is None:
@@ -761,6 +760,9 @@ def start_remote_sessions_job() -> dict:
 
     def work(job_id: str) -> dict:
         from concurrent.futures import ThreadPoolExecutor
+        if rio_only:
+            remote_jobs.set_phase(job_id, 'Reading roboRIO log directory')
+            return _remote_sessions_result(cfg, remote_fetch.list_rio_logs(cfg.rio), [])
         remote_jobs.set_phase(job_id, 'Connecting to roboRIO and finding Orange Pis')
         # These independent hosts are intentionally listed in parallel.  On a weak
         # robot network this removes the avoidable serial wait from page load.

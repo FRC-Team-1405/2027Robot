@@ -323,11 +323,15 @@ def test_logbench_prefers_the_akit_log_and_skips_pi_recordings_by_default():
     try:
         res = LogBenchClient(server.url, sleep=lambda x: None).fetch_newest()
         assert res["name"] == "akit_26-11-14_20-26-00.wpilog"
+        assert ("POST", "/api/remote/sessions/jobs?rio_only=true") in server.requests
+        assert server.bundle_body["manual"] is True
         assert server.bundle_body["pi_sessions"] == []
         assert res["seconds"] >= 0
         server.logs[:] = [{"name": "FRC_only.wpilog", "size": 1, "mtime": 1.0}]
         assert LogBenchClient(server.url, sleep=lambda x: None).fetch_newest()["name"] == "FRC_only.wpilog"
         LogBenchClient(server.url, sleep=lambda x: None).fetch_newest(with_pi=True)
+        assert ("POST", "/api/remote/sessions/jobs") in server.requests
+        assert server.bundle_body["manual"] is False
         assert server.bundle_body["pi_sessions"] == [{"camera": "LeftCam", "name": "s1", "pi": "LeftPi"}]
     finally:
         server.close()

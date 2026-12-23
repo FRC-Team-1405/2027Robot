@@ -383,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
                                 "fetches what the robot wrote since the last, and a crash loses nothing), once after "
                                 "the last run, or never")
             g.add_argument("--with-pi", action="store_true",
-                           help="also download the Pis' vision recordings (large; the odometry experiments don't need them)")
+                           help="include matching Pi JPEGs and manifests (default: robot log only, sufficient for pose solver replay)")
             g.add_argument("--logbench", default=DEFAULT_URL, metavar="URL", help=f"LogBench address ({DEFAULT_URL})")
     lk = sub.add_parser("link", help="each Pi's Ethernet speed, duplex and errors, and what the other end offers")
     lk.add_argument("--board", action="append", help="only this board (repeatable)")

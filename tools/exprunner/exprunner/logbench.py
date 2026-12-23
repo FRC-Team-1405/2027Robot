@@ -85,7 +85,11 @@ class LogBenchClient:
         many MB of camera frames, and every extra session since the last log rotation comes along, so
         each fetch is bigger than the last. Experiments that score the robot log don't need them."""
         t0 = time.monotonic()
-        start = self._call("POST", "/api/remote/sessions/jobs")
+        if on_phase:
+            on_phase("Fetching robot log + Pi recordings (JPEGs and manifests)" if with_pi
+                     else "Fetching robot log only (skipping Pi recordings)")
+        listing_path = "/api/remote/sessions/jobs"
+        start = self._call("POST", listing_path if with_pi else listing_path + "?rio_only=true")
         if not start.get("configured", True):
             raise LogBenchError("LogBench has no remote_config.json, so it can't fetch from the robot "
                                 "(see tools/logbench/remote_config.json.example)")
@@ -100,8 +104,10 @@ class LogBenchClient:
             for p in listing.get("pairings") or []:
                 if p.get("rio_log") == newest["name"]:
                     pi_sessions = list(p.get("pi_sessions") or [])
+        # Automatic boot-clock refinement can add sessions even to an empty
+        # suggestion. Pin an explicitly empty selection for log-only downloads.
         job = self._call("POST", "/api/remote/bundle/jobs",
-                         {"rio_log": newest["name"], "pi_sessions": pi_sessions, "manual": False})
+                         {"rio_log": newest["name"], "pi_sessions": pi_sessions, "manual": not with_pi})
         result = self._wait(job["job_id"], f"downloading {newest['name']}", on_phase)
         result["name"] = newest["name"]
         result["rio_size_bytes"] = newest.get("size")

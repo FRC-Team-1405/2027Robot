@@ -7,6 +7,8 @@
 #      PNP_DISTANCE_TRIG_SOLVE (on), alternated off / on / off / on with logging on, to confirm on the fused pose
 #      what the replay predicts.
 #
+# Replay reads serialized PhotonVision detections from the AdvantageKit log.
+# Leave --with-pi off unless inspecting JPEGs. Use --fetch end only for one uninterrupted boot.
 # From tools/exprunner:
 #   python -m exprunner doctor ../../docs/experiments/vision/pose-solver-comparison/runs.toml
 #   python -m exprunner run    ../../docs/experiments/vision/pose-solver-comparison/runs.toml

@@ -66,6 +66,22 @@ default; once after the last run; never), `--with-pi`, `--logbench URL`.
 If the robot code **restarts** during a session, runs from before the restart are in an older log; `each` (the
 default) has already fetched them, so nothing is lost.
 
+### Choosing downloads for robot plans
+
+| Need | Option | Data transferred |
+|---|---|---|
+| Pose solver replay, timing, odometry, filter counts | Default (`--fetch each`) | Resumable AdvantageKit log after each run. Skips Pi discovery and recordings during fetch. |
+| Same analysis, fewer pauses | `--fetch end` | One fetch of the newest log. Use only if robot code stays running throughout. |
+| Collect separately over Ethernet | `--fetch none` | No automatic fetch. Use LogBench to select the log yourself. |
+| Inspect images, lighting, blur or recording gaps | Add `--with-pi` to a fetch-enabled run | Matching camera sessions with JPEGs and frame timing manifests. Prefer `--fetch end` for a single boot. |
+
+The pose-solver plan's `VISION_RAW_RESULT_LOGGING` stores serialized PhotonVision detections
+in the robot log. Keep the plan's on/off sequence. Camera pixels are separate. Pi recording
+continues locally, and settings checks still run. Pi sessions can cover several maneuvers
+in one log, so requesting images after every run may download earlier sessions repeatedly.
+LogBench's Fetch Bundle page can retrieve them later while the Pi retains them.
+See the [team 1405 radio notes](../../notes/12-22/downloads.md).
+
 ### If PhotonVision's web socket changes
 
 The web socket is what the PhotonVision UI uses, not a public API (v2026.1.1), so a PhotonVision update
