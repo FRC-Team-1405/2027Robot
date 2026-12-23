@@ -1,0 +1,465 @@
+{
+ "experiment": "VIS-pose-solver-comparison",
+ "runs": {
+  "L0a": {
+   "robot": {
+    "status": "ok",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {},
+    "asked": {},
+    "started": "2026-12-23T00:57:20Z",
+    "git": {
+     "sha": "fb9fc5af4ef9",
+     "branch": "main",
+     "dirty": true
+    },
+    "switches_asked": {
+     "VISION_RAW_RESULT_LOGGING": false,
+     "VISION_TRIG_SOLVE_FALLBACK": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 4,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 100,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": true,
+      "exposure": 20.0,
+      "brightness": 0,
+      "gain": -1,
+      "calibrated_resolutions": [
+       "1600x1304"
+      ],
+      "video_mode_index": 4,
+      "pipeline": "New Pipeline2",
+      "video_node": "video0",
+      "camera_mode": "1600x1304 MJPG @60",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 60,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 60.0,
+      "brightness": 0,
+      "gain": 73,
+      "calibrated_resolutions": [
+       "1280x800"
+      ],
+      "video_mode_index": 9,
+      "pipeline": "New Pipeline",
+      "video_node": "video2",
+      "camera_mode": "1280x800 MJPG @100",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     }
+    },
+    "switches_read_back": {
+     "VISION_RAW_RESULT_LOGGING": false,
+     "VISION_TRIG_SOLVE_FALLBACK": false
+    },
+    "enable_window": {
+     "t_enable": 180.205941,
+     "t_disable": 182.01777,
+     "autonomous": false
+    },
+    "read_back_after": {
+     "LeftCam": {
+      "decimate": 4,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 100,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": true,
+      "exposure": 20.0,
+      "brightness": 0,
+      "gain": -1,
+      "calibrated_resolutions": [
+       "1600x1304"
+      ],
+      "video_mode_index": 4,
+      "pipeline": "New Pipeline2",
+      "video_node": "video0",
+      "camera_mode": "1600x1304 MJPG @60",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 60,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 60.0,
+      "brightness": 0,
+      "gain": 73,
+      "calibrated_resolutions": [
+       "1280x800"
+      ],
+      "video_mode_index": 9,
+      "pipeline": "New Pipeline",
+      "video_node": "video2",
+      "camera_mode": "1280x800 MJPG @100",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     }
+    },
+    "log": {
+     "name": "akit_26-12-23_00-55-31.wpilog",
+     "path": "akit_26-12-23_00-55-31.wpilog",
+     "pi_sessions": [
+      {
+       "camera": "RightCam",
+       "name": "boot0083-20261222-195813",
+       "pi": "RightPi",
+       "path": "akit_26-12-23_00-55-31.vision/RightCam/boot0083-20261222-195813"
+      }
+     ],
+     "warnings": [
+      "The robot was still writing akit_26-12-23_00-55-31.wpilog, so this bundle has it up to the moment of the download (20.0 of 20.3 MB so far). Fetch it again after the robot code restarts to get the rest."
+     ],
+     "size_bytes": 15683584,
+     "fetch_seconds": 64.4
+    },
+    "finished": "2026-12-23T00:59:19Z"
+   }
+  },
+  "L1a": {
+   "robot": {
+    "status": "failed",
+    "kind": "robot",
+    "routine": "CircleFacingTag_Tag10",
+    "use": {},
+    "asked": {},
+    "started": "2026-12-23T01:00:44Z",
+    "git": {
+     "sha": "fb9fc5af4ef9",
+     "branch": "main",
+     "dirty": true
+    },
+    "switches_asked": {
+     "VISION_RAW_RESULT_LOGGING": true,
+     "VISION_TRIG_SOLVE_FALLBACK": false
+    },
+    "read_back": {
+     "LeftCam": {
+      "decimate": 4,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 100,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": true,
+      "exposure": 20.0,
+      "brightness": 0,
+      "gain": -1,
+      "calibrated_resolutions": [
+       "1600x1304"
+      ],
+      "video_mode_index": 4,
+      "pipeline": "New Pipeline2",
+      "video_node": "video0",
+      "camera_mode": "1600x1304 MJPG @60",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     },
+     "RightCam": {
+      "decimate": 2,
+      "threads": 4,
+      "low_latency": false,
+      "multitag": true,
+      "refine_edges": true,
+      "blur": 0.0,
+      "decision_margin": 60,
+      "pose_iterations": 100,
+      "hamming": 0,
+      "auto_exposure": false,
+      "exposure": 60.0,
+      "brightness": 0,
+      "gain": 73,
+      "calibrated_resolutions": [
+       "1280x800"
+      ],
+      "video_mode_index": 9,
+      "pipeline": "New Pipeline",
+      "video_node": "video2",
+      "camera_mode": "1280x800 MJPG @100",
+      "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+     }
+    },
+    "switches_read_back": {
+     "VISION_RAW_RESULT_LOGGING": true,
+     "VISION_TRIG_SOLVE_FALLBACK": false
+    },
+    "finished": "2026-12-23T01:01:05Z"
+   }
+  }
+ },
+ "history": [
+  {
+   "run": "L0a",
+   "board": "robot",
+   "status": "failed",
+   "kind": "robot",
+   "routine": "CircleFacingTag_Tag10",
+   "use": {},
+   "asked": {},
+   "started": "2026-12-22T23:33:24Z",
+   "git": {
+    "sha": "107879d96505",
+    "branch": "docs/quick-robot-experiments",
+    "dirty": false
+   },
+   "switches_asked": {
+    "VISION_RAW_RESULT_LOGGING": false,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "read_back": {
+    "LeftCam": {
+     "decimate": 4,
+     "threads": 4,
+     "low_latency": false,
+     "multitag": true,
+     "refine_edges": true,
+     "blur": 0.0,
+     "decision_margin": 100,
+     "pose_iterations": 100,
+     "hamming": 0,
+     "auto_exposure": true,
+     "exposure": 20.0,
+     "brightness": 0,
+     "gain": -1,
+     "calibrated_resolutions": [
+      "1600x1304"
+     ],
+     "video_mode_index": 4,
+     "pipeline": "New Pipeline2",
+     "video_node": "video0",
+     "camera_mode": "1600x1304 MJPG @60",
+     "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":false,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+    },
+    "RightCam": {
+     "decimate": 2,
+     "threads": 4,
+     "low_latency": false,
+     "multitag": true,
+     "refine_edges": true,
+     "blur": 0.0,
+     "decision_margin": 60,
+     "pose_iterations": 100,
+     "hamming": 0,
+     "auto_exposure": false,
+     "exposure": 60.0,
+     "brightness": 0,
+     "gain": 73,
+     "calibrated_resolutions": [
+      "1280x800"
+     ],
+     "video_mode_index": 9,
+     "pipeline": "New Pipeline",
+     "video_node": "video2",
+     "camera_mode": "1280x800 MJPG @100",
+     "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":false,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+    }
+   },
+   "switches_read_back": {
+    "VISION_RAW_RESULT_LOGGING": false,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "finished": "2026-12-22T23:33:36Z"
+  },
+  {
+   "run": "L1a",
+   "board": "robot",
+   "status": "failed",
+   "kind": "robot",
+   "routine": "CircleFacingTag_Tag10",
+   "use": {},
+   "asked": {},
+   "started": "2026-12-23T00:59:19Z",
+   "git": {
+    "sha": "fb9fc5af4ef9",
+    "branch": "main",
+    "dirty": true
+   },
+   "switches_asked": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "read_back": {
+    "LeftCam": {
+     "decimate": 4,
+     "threads": 4,
+     "low_latency": false,
+     "multitag": true,
+     "refine_edges": true,
+     "blur": 0.0,
+     "decision_margin": 100,
+     "pose_iterations": 100,
+     "hamming": 0,
+     "auto_exposure": true,
+     "exposure": 20.0,
+     "brightness": 0,
+     "gain": -1,
+     "calibrated_resolutions": [
+      "1600x1304"
+     ],
+     "video_mode_index": 4,
+     "pipeline": "New Pipeline2",
+     "video_node": "video0",
+     "camera_mode": "1600x1304 MJPG @60",
+     "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+    },
+    "RightCam": {
+     "decimate": 2,
+     "threads": 4,
+     "low_latency": false,
+     "multitag": true,
+     "refine_edges": true,
+     "blur": 0.0,
+     "decision_margin": 60,
+     "pose_iterations": 100,
+     "hamming": 0,
+     "auto_exposure": false,
+     "exposure": 60.0,
+     "brightness": 0,
+     "gain": 73,
+     "calibrated_resolutions": [
+      "1280x800"
+     ],
+     "video_mode_index": 9,
+     "pipeline": "New Pipeline",
+     "video_node": "video2",
+     "camera_mode": "1280x800 MJPG @100",
+     "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+    }
+   },
+   "switches_read_back": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "finished": "2026-12-23T00:59:22Z"
+  }
+ ],
+ "baseline_recorded": true,
+ "baseline": {
+  "LeftCam": {
+   "decimate": 4,
+   "threads": 4,
+   "low_latency": false,
+   "multitag": true,
+   "refine_edges": true,
+   "blur": 0.0,
+   "decision_margin": 100,
+   "pose_iterations": 100,
+   "hamming": 0,
+   "auto_exposure": true,
+   "exposure": 20.0,
+   "brightness": 0,
+   "gain": -1,
+   "calibrated_resolutions": [
+    "1600x1304"
+   ],
+   "video_mode_index": 4,
+   "pipeline": "New Pipeline2",
+   "video_node": "video0",
+   "camera_mode": "1600x1304 MJPG @60"
+  },
+  "RightCam": {
+   "decimate": 2,
+   "threads": 4,
+   "low_latency": false,
+   "multitag": true,
+   "refine_edges": true,
+   "blur": 0.0,
+   "decision_margin": 60,
+   "pose_iterations": 100,
+   "hamming": 0,
+   "auto_exposure": false,
+   "exposure": 60.0,
+   "brightness": 0,
+   "gain": 73,
+   "calibrated_resolutions": [
+    "1280x800"
+   ],
+   "video_mode_index": 9,
+   "pipeline": "New Pipeline",
+   "video_node": "video2",
+   "camera_mode": "1280x800 MJPG @100"
+  }
+ },
+ "baseline_switches": {
+  "VISION_RAW_RESULT_LOGGING": false,
+  "VISION_TRIG_SOLVE_FALLBACK": false
+ },
+ "restore": {},
+ "last_read_back": {
+  "LeftCam": {
+   "decimate": 4,
+   "threads": 4,
+   "low_latency": false,
+   "multitag": true,
+   "refine_edges": true,
+   "blur": 0.0,
+   "decision_margin": 100,
+   "pose_iterations": 100,
+   "hamming": 0,
+   "auto_exposure": true,
+   "exposure": 20.0,
+   "brightness": 0,
+   "gain": -1,
+   "calibrated_resolutions": [
+    "1600x1304"
+   ],
+   "video_mode_index": 4,
+   "pipeline": "New Pipeline2",
+   "video_node": "video0",
+   "camera_mode": "1600x1304 MJPG @60",
+   "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":true,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":20.0,\"cameraGain\":-1,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":4,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":4,\"decisionMargin\":100,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline2\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"QUARTER\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+  },
+  "RightCam": {
+   "decimate": 2,
+   "threads": 4,
+   "low_latency": false,
+   "multitag": true,
+   "refine_edges": true,
+   "blur": 0.0,
+   "decision_margin": 60,
+   "pose_iterations": 100,
+   "hamming": 0,
+   "auto_exposure": false,
+   "exposure": 60.0,
+   "brightness": 0,
+   "gain": 73,
+   "calibrated_resolutions": [
+    "1280x800"
+   ],
+   "video_mode_index": 9,
+   "pipeline": "New Pipeline",
+   "video_node": "video2",
+   "camera_mode": "1280x800 MJPG @100",
+   "pipeline_json": "{\"blockForFrames\":false,\"blur\":0.0,\"cameraAutoExposure\":false,\"cameraAutoWhiteBalance\":true,\"cameraBlueGain\":-1,\"cameraBrightness\":0,\"cameraExposureRaw\":60.0,\"cameraGain\":73,\"cameraMaxExposureRaw\":100.0,\"cameraMinExposureRaw\":1.0,\"cameraRedGain\":-1,\"cameraVideoModeIndex\":9,\"cameraWhiteBalanceTemp\":4000.0,\"contourArea\":{\"first\":0.0,\"second\":100.0},\"contourFullness\":{\"first\":0.0,\"second\":100.0},\"contourGroupingMode\":\"Single\",\"contourIntersection\":\"Up\",\"contourRatio\":{\"first\":0.0,\"second\":20.0},\"contourSortMode\":\"Largest\",\"contourSpecklePercentage\":5,\"contourTargetOffsetPointEdge\":\"Center\",\"contourTargetOrientation\":\"Landscape\",\"cornerDetectionAccuracyPercentage\":10.0,\"cornerDetectionExactSideCount\":false,\"cornerDetectionSideCount\":4,\"cornerDetectionStrategy\":\"APPROX_POLY_DP_AND_EXTREME_CORNERS\",\"cornerDetectionUseConvexHulls\":true,\"debug\":false,\"decimate\":2,\"decisionMargin\":60,\"doMultiTarget\":true,\"doSingleTargetAlways\":true,\"hammingDist\":0,\"hsvHue\":{\"first\":50,\"second\":180},\"hsvSaturation\":{\"first\":50,\"second\":255},\"hsvValue\":{\"first\":50,\"second\":255},\"hueInverted\":false,\"inputImageRotationMode\":\"DEG_0\",\"inputShouldShow\":true,\"ledMode\":false,\"numIterations\":100,\"offsetDualPointA\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointAArea\":0.0,\"offsetDualPointB\":{\"x\":0.0,\"y\":0.0},\"offsetDualPointBArea\":0.0,\"offsetRobotOffsetMode\":\"None\",\"offsetSinglePoint\":{\"x\":0.0,\"y\":0.0},\"outputMaximumTargets\":20,\"outputShouldDraw\":true,\"outputShouldShow\":true,\"pipelineIndex\":0,\"pipelineNickname\":\"New Pipeline\",\"pipelineType\":\"AprilTag\",\"refineEdges\":true,\"solvePNPEnabled\":true,\"streamingFrameDivisor\":\"HALF\",\"tagFamily\":\"kTag36h11\",\"targetModel\":\"kAprilTag6p5in_36h11\",\"threads\":4}"
+  }
+ }
+}

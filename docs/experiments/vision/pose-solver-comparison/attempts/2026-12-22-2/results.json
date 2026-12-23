@@ -1,0 +1,1623 @@
+{
+ "plan": "C:\\Users\\larry\\VS Code\\2027Robot\\docs\\experiments\\vision\\pose-solver-comparison\\runs.toml",
+ "manifest": "C:\\Users\\larry\\VS Code\\2027Robot\\docs\\experiments\\vision\\pose-solver-comparison\\attempts\\2026-12-22-2\\manifest.json",
+ "thresholds": {
+  "flip_dt_s": 0.05,
+  "flip_xy_m": 0.25,
+  "flip_deg": 10.0,
+  "gross_xy_m": 0.5,
+  "no_vision_gap_s": 0.1,
+  "slow_cycle_ms": 20.0,
+  "cost_ms_per_cam": 0.3,
+  "raw_mb_per_min": 6.0
+ },
+ "runs": [
+  {
+   "id": "L0a",
+   "what": "Raw-result logging off (cost reference), 2026 fallback",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": false,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     false
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    170.376058,
+    190.684552
+   ],
+   "window_s": 20.308493999999996,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 429,
+      "results_per_s": 21.124166075534703,
+      "median_interval_ms": 19.995500000007382,
+      "max_gap_ms": 2279.933,
+      "gap_share_pct": 28.38185342546816,
+      "dropouts": 3,
+      "tags_mean": 1.0,
+      "distance_m_mean": 2.031796711725845,
+      "jitter_xy_mm": 47.98319048741028,
+      "jitter_yaw_deg": 0.9883140577150163,
+      "jitter_scored": 403,
+      "noise_per_sqrt_s_mm": 10.439972026745316,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 47.98319048741028,
+        "jitter_yaw_deg": 0.9883140577150163,
+        "scored": 403
+       },
+       "1": {
+        "jitter_xy_mm": 47.98319048741028,
+        "jitter_yaw_deg": 0.9883140577150163,
+        "scored": 403
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 17.67733245015608,
+      "no_vision_pct": 53.980600432508716,
+      "longest_s": 4.246210999999988,
+      "stretches": 10
+     },
+     "right": {
+      "n": 1055,
+      "results_per_s": 51.9487067824921,
+      "median_interval_ms": 19.997000000017806,
+      "max_gap_ms": 32.04499999998234,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6456683228191926,
+      "jitter_xy_mm": 61.80494708693445,
+      "jitter_yaw_deg": 1.290338020259611,
+      "jitter_scored": 1050,
+      "noise_per_sqrt_s_mm": 8.575034354025092,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 61.80494708693445,
+        "jitter_yaw_deg": 1.290338020259611,
+        "scored": 1050
+       },
+       "1": {
+        "jitter_xy_mm": 61.80494708693445,
+        "jitter_yaw_deg": 1.290338020259611,
+        "scored": 1050
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 44.61187520847189,
+      "no_vision_pct": 7.633195253178412,
+      "longest_s": 0.2247329999999863,
+      "stretches": 10
+     }
+    },
+    "accepted_per_s_total": 62.28920765862797,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.0,
+     "longest_s": 0.0952920000000006,
+     "stretches": 0
+    },
+    "left_minus_right": {
+     "pairs": 249,
+     "bias_xy_mm": 113.44717264672074,
+     "scatter_xy_mm": 150.9299505806033,
+     "bias_yaw_deg": -1.4337051849786122,
+     "scatter_yaw_deg": 3.151395515727013
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 17.518784540370426,
+     "jitter_yaw_deg": 0.15799488359474145,
+     "scored": 993
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.686281124497992,
+     "p95": 16.71825,
+     "n": 996
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.096701103309929,
+     "p95": 12.728799999999998,
+     "n": 997
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.591387161484453,
+     "p95": 4.065799999999999,
+     "n": 997
+    },
+    "Timing/VisionMs": {
+     "mean": 4.171479788211788,
+     "p95": 5.356554,
+     "n": 1001
+    },
+    "slow_cycles_pct": 2.5100401606425704,
+    "log_MB_per_min": 5.1600281143446685,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.2853053296703296,
+       "p95": 0.550435,
+       "n": 1001
+      },
+      "ProcessInputsMs": {
+       "mean": 0.18241076423576422,
+       "p95": 0.319504,
+       "n": 1001
+      },
+      "read_plus_process_ms": 0.4677160939060938,
+      "raw_result_kB_per_s": 0.0,
+      "raw_result_MB_per_min": 0.0,
+      "raw_result_records_per_s": 0.0
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.37354647452547457,
+       "p95": 0.695981,
+       "n": 1001
+      },
+      "ProcessInputsMs": {
+       "mean": 0.174655911,
+       "p95": 0.30179459999999997,
+       "n": 1000
+      },
+      "read_plus_process_ms": 0.5482023855254745,
+      "raw_result_kB_per_s": 0.0,
+      "raw_result_MB_per_min": 0.0,
+      "raw_result_records_per_s": 0.0
+     }
+    },
+    "raw_result_MB_per_min_total": 0.0
+   }
+  },
+  {
+   "id": "L1a",
+   "what": "Raw-result logging on, 2026 fallback",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    295.550951,
+    316.749703
+   ],
+   "window_s": 21.198752000000013,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 420,
+      "results_per_s": 19.812487074710802,
+      "median_interval_ms": 31.932999999980893,
+      "max_gap_ms": 2427.9800000000478,
+      "gap_share_pct": 28.812549908598236,
+      "dropouts": 4,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.974460291273571,
+      "jitter_xy_mm": 52.20880616526164,
+      "jitter_yaw_deg": 1.0786370908444503,
+      "jitter_scored": 392,
+      "noise_per_sqrt_s_mm": 11.729358607651884,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 52.20880616526164,
+        "jitter_yaw_deg": 1.0786370908444503,
+        "scored": 392
+       },
+       "1": {
+        "jitter_xy_mm": 52.20880616526164,
+        "jitter_yaw_deg": 1.0786370908444503,
+        "scored": 392
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 16.510405895592335,
+      "no_vision_pct": 54.256415660696064,
+      "longest_s": 4.099926000000039,
+      "stretches": 10
+     },
+     "right": {
+      "n": 1101,
+      "results_per_s": 51.93701968870617,
+      "median_interval_ms": 19.995000000051277,
+      "max_gap_ms": 32.038999999997486,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.630558517174587,
+      "jitter_xy_mm": 53.08515721102705,
+      "jitter_yaw_deg": 1.091606384500387,
+      "jitter_scored": 1097,
+      "noise_per_sqrt_s_mm": 7.366048863138049,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 53.08515721102705,
+        "jitter_yaw_deg": 1.091606384500387,
+        "scored": 1097
+       },
+       "1": {
+        "jitter_xy_mm": 53.08515721102705,
+        "jitter_yaw_deg": 1.091606384500387,
+        "scored": 1097
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 44.71961368291866,
+      "no_vision_pct": 7.006888896101497,
+      "longest_s": 0.26483799999999746,
+      "stretches": 10
+     }
+    },
+    "accepted_per_s_total": 61.230019578511,
+    "no_vision_any_camera": {
+     "no_vision_pct": 1.2493093933076687,
+     "longest_s": 0.26483799999999746,
+     "stretches": 1
+    },
+    "left_minus_right": {
+     "pairs": 261,
+     "bias_xy_mm": 83.39719284665452,
+     "scatter_xy_mm": 137.6981803083662,
+     "bias_yaw_deg": -0.7617081340667867,
+     "scatter_yaw_deg": 3.048176022597326
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 14.923498392096484,
+     "jitter_yaw_deg": 0.14228470651327005,
+     "scored": 1025
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 13.109810628019325,
+     "p95": 18.0798,
+     "n": 1035
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.420133591481122,
+     "p95": 14.101399999999998,
+     "n": 1033
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.6899728682170543,
+     "p95": 4.293099999999999,
+     "n": 1032
+    },
+    "Timing/VisionMs": {
+     "mean": 4.4347602225433524,
+     "p95": 5.9839490500000005,
+     "n": 1038
+    },
+    "slow_cycles_pct": 2.995169082125604,
+    "log_MB_per_min": 6.579953385935168,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.3178378583815029,
+       "p95": 0.59561345,
+       "n": 1038
+      },
+      "ProcessInputsMs": {
+       "mean": 0.18615945857418112,
+       "p95": 0.32080390000000003,
+       "n": 1038
+      },
+      "read_plus_process_ms": 0.5039973169556841,
+      "raw_result_kB_per_s": 6.7144990422077635,
+      "raw_result_MB_per_min": 0.4028699425324658,
+      "raw_result_records_per_s": 24.624091078569137
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.38932791714836223,
+       "p95": 0.7004755999999998,
+       "n": 1038
+      },
+      "ProcessInputsMs": {
+       "mean": 0.19305879768786127,
+       "p95": 0.3132414999999999,
+       "n": 1038
+      },
+      "read_plus_process_ms": 0.5823867148362235,
+      "raw_result_kB_per_s": 17.42328982385377,
+      "raw_result_MB_per_min": 1.0453973894312263,
+      "raw_result_records_per_s": 48.96514662749955
+     }
+    },
+    "raw_result_MB_per_min_total": 1.448267331963692
+   }
+  },
+  {
+   "id": "L0b",
+   "what": "Raw-result logging off",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": false,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     false
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    379.146856,
+    399.939599
+   ],
+   "window_s": 20.792742999999973,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 433,
+      "results_per_s": 20.82457326577838,
+      "median_interval_ms": 31.930499999987205,
+      "max_gap_ms": 2363.952999999981,
+      "gap_share_pct": 28.432419907272475,
+      "dropouts": 3,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9861140364254604,
+      "jitter_xy_mm": 46.754156481219326,
+      "jitter_yaw_deg": 0.9376384389338313,
+      "jitter_scored": 406,
+      "noise_per_sqrt_s_mm": 10.245476716872755,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 46.754156481219326,
+        "jitter_yaw_deg": 0.9376384389338313,
+        "scored": 406
+       },
+       "1": {
+        "jitter_xy_mm": 46.754156481219326,
+        "jitter_yaw_deg": 0.9376384389338313,
+        "scored": 406
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 17.60229518539235,
+      "no_vision_pct": 52.98120118158525,
+      "longest_s": 3.594893000000013,
+      "stretches": 12
+     },
+     "right": {
+      "n": 1083,
+      "results_per_s": 52.085480015792115,
+      "median_interval_ms": 19.996999999989384,
+      "max_gap_ms": 32.051999999964664,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6533910374414047,
+      "jitter_xy_mm": 60.953954916616176,
+      "jitter_yaw_deg": 1.2595260125272756,
+      "jitter_scored": 1078,
+      "noise_per_sqrt_s_mm": 8.445853695387399,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 60.953954916616176,
+        "jitter_yaw_deg": 1.2595260125272756,
+        "scored": 1078
+       },
+       "1": {
+        "jitter_xy_mm": 60.953954916616176,
+        "jitter_yaw_deg": 1.2595260125272756,
+        "scored": 1078
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 44.58286239578882,
+      "no_vision_pct": 4.902114165504901,
+      "longest_s": 0.2788620000000037,
+      "stretches": 6
+     }
+    },
+    "accepted_per_s_total": 62.18515758118117,
+    "no_vision_any_camera": {
+     "no_vision_pct": 1.0583452120770804,
+     "longest_s": 0.12003700000002482,
+     "stretches": 2
+    },
+    "left_minus_right": {
+     "pairs": 270,
+     "bias_xy_mm": 90.44219572275448,
+     "scatter_xy_mm": 136.1757713407264,
+     "bias_yaw_deg": -0.9349322082007994,
+     "scatter_yaw_deg": 2.9016357024393438
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 17.255403901796768,
+     "jitter_yaw_deg": 0.17851900945728477,
+     "scored": 1029
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.564676669893515,
+     "p95": 15.296599999999998,
+     "n": 1033
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.025558909444985,
+     "p95": 12.324899999999998,
+     "n": 1027
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.541880466472303,
+     "p95": 3.636,
+     "n": 1029
+    },
+    "Timing/VisionMs": {
+     "mean": 4.110054987415295,
+     "p95": 5.231053,
+     "n": 1033
+    },
+    "slow_cycles_pct": 1.3552758954501452,
+    "log_MB_per_min": 5.217519400879439,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.29249522749273954,
+       "p95": 0.5549554,
+       "n": 1033
+      },
+      "ProcessInputsMs": {
+       "mean": 0.17774355082284607,
+       "p95": 0.3238676,
+       "n": 1033
+      },
+      "read_plus_process_ms": 0.4702387783155856,
+      "raw_result_kB_per_s": 0.0,
+      "raw_result_MB_per_min": 0.0,
+      "raw_result_records_per_s": 0.0
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.35752898741529526,
+       "p95": 0.6347726,
+       "n": 1033
+      },
+      "ProcessInputsMs": {
+       "mean": 0.1857768596321394,
+       "p95": 0.3059257999999999,
+       "n": 1033
+      },
+      "read_plus_process_ms": 0.5433058470474347,
+      "raw_result_kB_per_s": 0.0,
+      "raw_result_MB_per_min": 0.0,
+      "raw_result_records_per_s": 0.0
+     }
+    },
+    "raw_result_MB_per_min_total": 0.0
+   }
+  },
+  {
+   "id": "L1b",
+   "what": "Raw-result logging on, 2026 fallback",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    463.031041,
+    483.426428
+   ],
+   "window_s": 20.39538699999997,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 434,
+      "results_per_s": 21.27932164268325,
+      "median_interval_ms": 20.034000000009655,
+      "max_gap_ms": 2396.0179999999696,
+      "gap_share_pct": 29.319924157359807,
+      "dropouts": 3,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9787273239205314,
+      "jitter_xy_mm": 46.407318684725126,
+      "jitter_yaw_deg": 0.9391415740403292,
+      "jitter_scored": 408,
+      "noise_per_sqrt_s_mm": 10.06022252222477,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 46.407318684725126,
+        "jitter_yaw_deg": 0.9391415740403292,
+        "scored": 408
+       },
+       "1": {
+        "jitter_xy_mm": 46.407318684725126,
+        "jitter_yaw_deg": 0.9391415740403292,
+        "scored": 408
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 17.258804650286876,
+      "no_vision_pct": 51.689688457492565,
+      "longest_s": 3.1906270000000063,
+      "stretches": 10
+     },
+     "right": {
+      "n": 1060,
+      "results_per_s": 51.972536730977524,
+      "median_interval_ms": 19.996999999989384,
+      "max_gap_ms": 32.05100000002403,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6563603388828945,
+      "jitter_xy_mm": 63.678134774679776,
+      "jitter_yaw_deg": 1.332157122417497,
+      "jitter_scored": 1056,
+      "noise_per_sqrt_s_mm": 8.832901275053532,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 63.678134774679776,
+        "jitter_yaw_deg": 1.332157122417497,
+        "scored": 1056
+       },
+       "1": {
+        "jitter_xy_mm": 63.678134774679776,
+        "jitter_yaw_deg": 1.332157122417497,
+        "scored": 1056
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 45.05920873185693,
+      "no_vision_pct": 4.031254714607944,
+      "longest_s": 0.20019200000001547,
+      "stretches": 6
+     }
+    },
+    "accepted_per_s_total": 62.3180133821438,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.0,
+     "longest_s": 0.07998800000001438,
+     "stretches": 0
+    },
+    "left_minus_right": {
+     "pairs": 256,
+     "bias_xy_mm": 79.39721073892396,
+     "scatter_xy_mm": 119.27030082057034,
+     "bias_yaw_deg": -0.7334664051103629,
+     "scatter_yaw_deg": 2.4820372991853468
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 15.28304029632169,
+     "jitter_yaw_deg": 0.1532362640837689,
+     "scored": 1005
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.749155908639525,
+     "p95": 15.99489999999999,
+     "n": 1007
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.224991080277501,
+     "p95": 13.011199999999985,
+     "n": 1009
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.5285944055944056,
+     "p95": 3.802,
+     "n": 1001
+    },
+    "Timing/VisionMs": {
+     "mean": 4.307878243323442,
+     "p95": 5.6221665000000005,
+     "n": 1011
+    },
+    "slow_cycles_pct": 1.6881827209533267,
+    "log_MB_per_min": 6.719340015465272,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.3146109742828882,
+       "p95": 0.6749985000000001,
+       "n": 1011
+      },
+      "ProcessInputsMs": {
+       "mean": 0.19273150544015827,
+       "p95": 0.4008795,
+       "n": 1011
+      },
+      "read_plus_process_ms": 0.5073424797230465,
+      "raw_result_kB_per_s": 7.208296660416408,
+      "raw_result_MB_per_min": 0.43249779962498447,
+      "raw_result_records_per_s": 26.035299060517985
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.39115827101879325,
+       "p95": 0.6999934999999999,
+       "n": 1011
+      },
+      "ProcessInputsMs": {
+       "mean": 0.1998423768545994,
+       "p95": 0.322611,
+       "n": 1011
+      },
+      "read_plus_process_ms": 0.5910006478733927,
+      "raw_result_kB_per_s": 17.439629853554656,
+      "raw_result_MB_per_min": 1.0463777912132795,
+      "raw_result_records_per_s": 49.570032674545544
+     }
+    },
+    "raw_result_MB_per_min_total": 1.478875590838264
+   }
+  },
+  {
+   "id": "C0a",
+   "what": "Fallback LOWEST_AMBIGUITY (2026)",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    554.053795,
+    575.050374
+   ],
+   "window_s": 20.996578999999997,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 440,
+      "results_per_s": 20.955794751135414,
+      "median_interval_ms": 20.00199999997676,
+      "max_gap_ms": 1291.9389999999566,
+      "gap_share_pct": 34.385525375347534,
+      "dropouts": 7,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9782942221966144,
+      "jitter_xy_mm": 44.790247503412544,
+      "jitter_yaw_deg": 0.8900847908864745,
+      "jitter_scored": 406,
+      "noise_per_sqrt_s_mm": 9.784336810914294,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 44.790247503412544,
+        "jitter_yaw_deg": 0.8900847908864745,
+        "scored": 406
+       },
+       "1": {
+        "jitter_xy_mm": 44.790247503412544,
+        "jitter_yaw_deg": 0.8900847908864745,
+        "scored": 406
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 18.050559569728005,
+      "no_vision_pct": 51.7203588260725,
+      "longest_s": 2.6048050000000558,
+      "stretches": 12
+     },
+     "right": {
+      "n": 1090,
+      "results_per_s": 51.91321881531273,
+      "median_interval_ms": 19.996999999989384,
+      "max_gap_ms": 35.99500000007083,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6341519967879585,
+      "jitter_xy_mm": 59.12224481703494,
+      "jitter_yaw_deg": 1.2257072398233917,
+      "jitter_scored": 1085,
+      "noise_per_sqrt_s_mm": 8.205630120024257,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 59.12224481703494,
+        "jitter_yaw_deg": 1.2257072398233917,
+        "scored": 1085
+       },
+       "1": {
+        "jitter_xy_mm": 59.12224481703494,
+        "jitter_yaw_deg": 1.2257072398233917,
+        "scored": 1085
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 44.86445148993082,
+      "no_vision_pct": 6.990162540288885,
+      "longest_s": 0.3000279999999975,
+      "stretches": 9
+     }
+    },
+    "accepted_per_s_total": 62.91501105965882,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.0,
+     "longest_s": 0.08004300000004605,
+     "stretches": 0
+    },
+    "left_minus_right": {
+     "pairs": 268,
+     "bias_xy_mm": 86.47120447170285,
+     "scatter_xy_mm": 133.92609979039293,
+     "bias_yaw_deg": -0.8799848822855101,
+     "scatter_yaw_deg": 2.78387936910598
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 15.058291577659295,
+     "jitter_yaw_deg": 0.15678184742071255,
+     "scored": 1041
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.491683556405354,
+     "p95": 15.814,
+     "n": 1046
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 9.932856459330143,
+     "p95": 12.495599999999998,
+     "n": 1045
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.5614359961501445,
+     "p95": 3.877,
+     "n": 1039
+    },
+    "Timing/VisionMs": {
+     "mean": 4.135808023900574,
+     "p95": 5.4225885,
+     "n": 1046
+    },
+    "slow_cycles_pct": 1.9120458891013385,
+    "log_MB_per_min": 6.7241725425842,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.29845594741873804,
+       "p95": 0.5855429999999999,
+       "n": 1046
+      },
+      "ProcessInputsMs": {
+       "mean": 0.18073791013384322,
+       "p95": 0.33536550000000004,
+       "n": 1046
+      },
+      "read_plus_process_ms": 0.47919385755258126,
+      "raw_result_kB_per_s": 7.100490036972214,
+      "raw_result_MB_per_min": 0.42602940221833285,
+      "raw_result_records_per_s": 25.813728988898625
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.37420955258126193,
+       "p95": 0.67452875,
+       "n": 1046
+      },
+      "ProcessInputsMs": {
+       "mean": 0.19946612332695984,
+       "p95": 0.3452405,
+       "n": 1046
+      },
+      "read_plus_process_ms": 0.5736756759082218,
+      "raw_result_kB_per_s": 17.421361832325164,
+      "raw_result_MB_per_min": 1.04528170993951,
+      "raw_result_records_per_s": 49.817639340199186
+     }
+    },
+    "raw_result_MB_per_min_total": 1.4713111121578428
+   }
+  },
+  {
+   "id": "C1a",
+   "what": "Fallback PNP_DISTANCE_TRIG_SOLVE",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": true
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     true
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    635.336615,
+    656.030152
+   ],
+   "window_s": 20.693536999999992,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 446,
+      "results_per_s": 21.552622927631955,
+      "median_interval_ms": 20.002000000090447,
+      "max_gap_ms": 2375.945999999999,
+      "gap_share_pct": 27.544174782686675,
+      "dropouts": 4,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9766415958037156,
+      "jitter_xy_mm": 5.265835656007428,
+      "jitter_yaw_deg": 0.0646326811380533,
+      "jitter_scored": 417,
+      "noise_per_sqrt_s_mm": 1.1342720626904832,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 5.265835656007428,
+        "jitter_yaw_deg": 0.0646326811380533,
+        "scored": 417
+       },
+       "1": {
+        "jitter_xy_mm": 5.265835656007428,
+        "jitter_yaw_deg": 0.0646326811380533,
+        "scored": 417
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 19.378030928207206,
+      "no_vision_pct": 49.546894762360026,
+      "longest_s": 3.5138050000000476,
+      "stretches": 8
+     },
+     "right": {
+      "n": 1063,
+      "results_per_s": 51.368695453077954,
+      "median_interval_ms": 19.996999999989384,
+      "max_gap_ms": 32.05599999989772,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6884421950881527,
+      "jitter_xy_mm": 5.593119715213649,
+      "jitter_yaw_deg": 0.11212487859850506,
+      "jitter_scored": 1060,
+      "noise_per_sqrt_s_mm": 0.7803776932042131,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 5.593119715213649,
+        "jitter_yaw_deg": 0.11212487859850506,
+        "scored": 1060
+       },
+       "1": {
+        "jitter_xy_mm": 5.593119715213649,
+        "jitter_yaw_deg": 0.11212487859850506,
+        "scored": 1060
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 47.74437545403671,
+      "no_vision_pct": 3.1893581073162656,
+      "longest_s": 0.15999399999998332,
+      "stretches": 5
+     }
+    },
+    "accepted_per_s_total": 67.12240638224391,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.0,
+     "longest_s": 0.08061799999995856,
+     "stretches": 0
+    },
+    "left_minus_right": {
+     "pairs": 254,
+     "bias_xy_mm": 24.174941092220905,
+     "scatter_xy_mm": 16.461799973430363,
+     "bias_yaw_deg": -0.016908018324102166,
+     "scatter_yaw_deg": 0.06467277944946255
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 5.461045888815684,
+     "jitter_yaw_deg": 0.12758060524072934,
+     "scored": 1019
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.98871037181996,
+     "p95": 17.7141,
+     "n": 1022
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.389748532289628,
+     "p95": 14.410649999999972,
+     "n": 1022
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.592136094674556,
+     "p95": 4.243599999999997,
+     "n": 1014
+    },
+    "Timing/VisionMs": {
+     "mean": 4.36624854056696,
+     "p95": 6.0614981,
+     "n": 1023
+    },
+    "slow_cycles_pct": 3.131115459882583,
+    "log_MB_per_min": 6.697134472468387,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.35321016911045944,
+       "p95": 0.7927081999999999,
+       "n": 1023
+      },
+      "ProcessInputsMs": {
+       "mean": 0.17701516324535682,
+       "p95": 0.30025159999999995,
+       "n": 1023
+      },
+      "read_plus_process_ms": 0.5302253323558163,
+      "raw_result_kB_per_s": 7.300250314868843,
+      "raw_result_MB_per_min": 0.43801501889213057,
+      "raw_result_records_per_s": 26.28840105971252
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.49965213685239485,
+       "p95": 0.9294661,
+       "n": 1023
+      },
+      "ProcessInputsMs": {
+       "mean": 0.18237814662756596,
+       "p95": 0.3151752999999999,
+       "n": 1023
+      },
+      "read_plus_process_ms": 0.6820302834799608,
+      "raw_result_kB_per_s": 17.239778777306174,
+      "raw_result_MB_per_min": 1.0343867266383706,
+      "raw_result_records_per_s": 49.43572478692262
+     }
+    },
+    "raw_result_MB_per_min_total": 1.4724017455305012
+   }
+  },
+  {
+   "id": "C0b",
+   "what": "Fallback LOWEST_AMBIGUITY (2026)",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": false
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     false
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    724.643573,
+    744.835816
+   ],
+   "window_s": 20.192243000000076,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 433,
+      "results_per_s": 21.44387822591073,
+      "median_interval_ms": 20.03899999999703,
+      "max_gap_ms": 2443.9049999999725,
+      "gap_share_pct": 30.326695256193183,
+      "dropouts": 5,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9832510135994796,
+      "jitter_xy_mm": 48.45306109262645,
+      "jitter_yaw_deg": 0.9924721341879098,
+      "jitter_scored": 407,
+      "noise_per_sqrt_s_mm": 10.463321101474548,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 48.45306109262645,
+        "jitter_yaw_deg": 0.9924721341879098,
+        "scored": 407
+       },
+       "1": {
+        "jitter_xy_mm": 48.45306109262645,
+        "jitter_yaw_deg": 0.9924721341879098,
+        "scored": 407
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 17.8286285481013,
+      "no_vision_pct": 51.02314289700309,
+      "longest_s": 2.954305999999974,
+      "stretches": 10
+     },
+     "right": {
+      "n": 1044,
+      "results_per_s": 51.70302278949377,
+      "median_interval_ms": 19.99599999999191,
+      "max_gap_ms": 32.04900000002908,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.662775041670234,
+      "jitter_xy_mm": 57.88221076428963,
+      "jitter_yaw_deg": 1.2101220362638532,
+      "jitter_scored": 1039,
+      "noise_per_sqrt_s_mm": 8.049838046987665,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 57.88221076428963,
+        "jitter_yaw_deg": 1.2101220362638532,
+        "scored": 1039
+       },
+       "1": {
+        "jitter_xy_mm": 57.88221076428963,
+        "jitter_yaw_deg": 1.2101220362638532,
+        "scored": 1039
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 44.67061930663159,
+      "no_vision_pct": 4.957037214736461,
+      "longest_s": 0.20128599999998187,
+      "stretches": 7
+     }
+    },
+    "accepted_per_s_total": 62.49924785473289,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.5945600000949817,
+     "longest_s": 0.12005499999997937,
+     "stretches": 1
+    },
+    "left_minus_right": {
+     "pairs": 260,
+     "bias_xy_mm": 82.15652370976409,
+     "scatter_xy_mm": 125.63864320819035,
+     "bias_yaw_deg": -0.7252657353910562,
+     "scatter_yaw_deg": 2.77167697316177
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 15.41754496621498,
+     "jitter_yaw_deg": 0.13362567159774374,
+     "scored": 1000
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.604459621136591,
+     "p95": 15.868899999999998,
+     "n": 1003
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.053878364905284,
+     "p95": 12.7014,
+     "n": 1003
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.5541226130653265,
+     "p95": 4.026,
+     "n": 995
+    },
+    "Timing/VisionMs": {
+     "mean": 4.121373758964142,
+     "p95": 5.3811577999999995,
+     "n": 1004
+    },
+    "slow_cycles_pct": 0.9970089730807578,
+    "log_MB_per_min": 6.758116966005187,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.32192791235059764,
+       "p95": 0.6641824999999995,
+       "n": 1004
+      },
+      "ProcessInputsMs": {
+       "mean": 0.17651136952191238,
+       "p95": 0.3123617999999999,
+       "n": 1004
+      },
+      "read_plus_process_ms": 0.49843928187251,
+      "raw_result_kB_per_s": 7.265809944937739,
+      "raw_result_MB_per_min": 0.43594859669626435,
+      "raw_result_records_per_s": 26.39627504482776
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.386461156374502,
+       "p95": 0.7076603499999995,
+       "n": 1004
+      },
+      "ProcessInputsMs": {
+       "mean": 0.18123575199203185,
+       "p95": 0.313183549999999,
+       "n": 1004
+      },
+      "read_plus_process_ms": 0.5676969083665339,
+      "raw_result_kB_per_s": 17.351910830312345,
+      "raw_result_MB_per_min": 1.0411146498187407,
+      "raw_result_records_per_s": 49.72206406192696
+     }
+    },
+    "raw_result_MB_per_min_total": 1.477063246515005
+   }
+  },
+  {
+   "id": "C1b",
+   "what": "Fallback PNP_DISTANCE_TRIG_SOLVE",
+   "switches": {
+    "VISION_RAW_RESULT_LOGGING": true,
+    "VISION_TRIG_SOLVE_FALLBACK": true
+   },
+   "switches_in_log": {
+    "VISION_RAW_RESULT_LOGGING": [
+     true
+    ],
+    "VISION_TRIG_SOLVE_FALLBACK": [
+     true
+    ]
+   },
+   "log": "akit_26-12-23_01-00-12.wpilog",
+   "window": [
+    812.887561,
+    834.58065
+   ],
+   "window_s": 21.693088999999986,
+   "window_source": "enable window from the runner",
+   "git_sha": "fb9fc5af4ef9a932569e97f7f0c6702591b952b7",
+   "git_dirty": "All changes committed",
+   "problems": [],
+   "notes": [
+    "no replay yet (akit_26-12-23_01-00-12_sim.wpilog missing): run analyze.py replay, then the script it writes"
+   ],
+   "robot": {
+    "cameras": {
+     "left": {
+      "n": 443,
+      "results_per_s": 20.42125028851356,
+      "median_interval_ms": 20.008000000018455,
+      "max_gap_ms": 2355.8649999999943,
+      "gap_share_pct": 26.754400906205134,
+      "dropouts": 3,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.9879180843416444,
+      "jitter_xy_mm": 5.080035405686243,
+      "jitter_yaw_deg": 0.07170910277697852,
+      "jitter_scored": 416,
+      "noise_per_sqrt_s_mm": 1.1241533914770396,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 5.080035405686243,
+        "jitter_yaw_deg": 0.07170910277697852,
+        "scored": 416
+       },
+       "1": {
+        "jitter_xy_mm": 5.080035405686243,
+        "jitter_yaw_deg": 0.07170910277697852,
+        "scored": 416
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 18.07027113565985,
+      "no_vision_pct": 52.2077561199329,
+      "longest_s": 4.506077000000005,
+      "stretches": 9
+     },
+     "right": {
+      "n": 1124,
+      "results_per_s": 51.81373662367774,
+      "median_interval_ms": 19.996999999989384,
+      "max_gap_ms": 32.08600000004935,
+      "gap_share_pct": 0.0,
+      "dropouts": 0,
+      "tags_mean": 1.0,
+      "distance_m_mean": 1.6527967739159146,
+      "jitter_xy_mm": 5.189894799699198,
+      "jitter_yaw_deg": 0.09489455710618884,
+      "jitter_scored": 1120,
+      "noise_per_sqrt_s_mm": 0.7210013835386677,
+      "jitter_by_tags": {
+       "all": {
+        "jitter_xy_mm": 5.189894799699198,
+        "jitter_yaw_deg": 0.09489455710618884,
+        "scored": 1120
+       },
+       "1": {
+        "jitter_xy_mm": 5.189894799699198,
+        "jitter_yaw_deg": 0.09489455710618884,
+        "scored": 1120
+       },
+       "2+": {
+        "scored": 0
+       }
+      },
+      "accepted_per_s": 48.03373092693256,
+      "no_vision_pct": 4.351584045959819,
+      "longest_s": 0.1400340000000142,
+      "stretches": 8
+     }
+    },
+    "accepted_per_s_total": 66.10400206259241,
+    "no_vision_any_camera": {
+     "no_vision_pct": 0.463898894251592,
+     "longest_s": 0.10063400000001366,
+     "stretches": 1
+    },
+    "left_minus_right": {
+     "pairs": 273,
+     "bias_xy_mm": 24.172613343089417,
+     "scatter_xy_mm": 15.377004272298212,
+     "bias_yaw_deg": -0.011564984845753027,
+     "scatter_yaw_deg": 0.06725215850030757
+    },
+    "fused_pose": {
+     "jitter_xy_mm": 5.204505305718199,
+     "jitter_yaw_deg": 0.12998389678809188,
+     "scored": 1073
+    }
+   },
+   "cost": {
+    "LoggedRobot/FullCycleMS": {
+     "mean": 12.634814126394051,
+     "p95": 16.37575,
+     "n": 1076
+    },
+    "LoggedRobot/UserCodeMS": {
+     "mean": 10.119374535315986,
+     "p95": 12.9345,
+     "n": 1076
+    },
+    "LoggedRobot/LogPeriodicMS": {
+     "mean": 2.518356741573034,
+     "p95": 3.7783499999999997,
+     "n": 1068
+    },
+    "Timing/VisionMs": {
+     "mean": 4.245290127087198,
+     "p95": 5.6104343,
+     "n": 1078
+    },
+    "slow_cycles_pct": 1.3940520446096654,
+    "log_MB_per_min": 6.655295610505267,
+    "cameras": {
+     "left": {
+      "ReadInputsMs": {
+       "mean": 0.31259179035250456,
+       "p95": 0.6290773,
+       "n": 1078
+      },
+      "ProcessInputsMs": {
+       "mean": 0.189089254174397,
+       "p95": 0.3576496,
+       "n": 1078
+      },
+      "read_plus_process_ms": 0.5016810445269015,
+      "raw_result_kB_per_s": 6.919116037370247,
+      "raw_result_MB_per_min": 0.4151469622422148,
+      "raw_result_records_per_s": 25.16930622466908
+     },
+     "right": {
+      "ReadInputsMs": {
+       "mean": 0.4306939554730983,
+       "p95": 0.7878155499999995,
+       "n": 1078
+      },
+      "ProcessInputsMs": {
+       "mean": 0.19570683116883117,
+       "p95": 0.3376096,
+       "n": 1078
+      },
+      "read_plus_process_ms": 0.6264007866419294,
+      "raw_result_kB_per_s": 17.38724254531018,
+      "raw_result_MB_per_min": 1.0432345527186107,
+      "raw_result_records_per_s": 49.69324562306459
+     }
+    },
+    "raw_result_MB_per_min_total": 1.4583815149608255
+   }
+  }
+ ],
+ "summary": {
+  "loo_pooled": {},
+  "replay_pooled": {},
+  "robot_ab": {
+   "left": {
+    "noise_per_sqrt_s_mm": {
+     "C0": 10.123828956194421,
+     "C1": 1.1292127270837615,
+     "C0_gap": 0.6789842905602548,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "jitter_xy_mm": {
+     "C0": 46.62165429801949,
+     "C1": 5.172935530846836,
+     "C0_gap": 3.662813589213904,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "jitter_yaw_deg": {
+     "C0": 0.9412784625371922,
+     "C1": 0.06817089195751591,
+     "C0_gap": 0.10238734330143529,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "results_per_s": {
+     "C0": 21.199836488523072,
+     "C1": 20.986936608072757,
+     "C0_gap": 0.48808347477531555,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "accepted_per_s": {
+     "C0": 17.93959405891465,
+     "C1": 18.72415103193353,
+     "C0_gap": 0.22193102162670542,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "no_vision_pct": {
+     "C0": 51.37175086153779,
+     "C1": 50.87732544114647,
+     "C0_gap": 0.697215929069408,
+     "n_C0": 2,
+     "n_C1": 2
+    }
+   },
+   "right": {
+    "noise_per_sqrt_s_mm": {
+     "C0": 8.12773408350596,
+     "C1": 0.7506895383714405,
+     "C0_gap": 0.15579207303659182,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "jitter_xy_mm": {
+     "C0": 58.50222779066229,
+     "C1": 5.391507257456423,
+     "C0_gap": 1.2400340527453082,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "jitter_yaw_deg": {
+     "C0": 1.2179146380436223,
+     "C1": 0.10350971785234694,
+     "C0_gap": 0.015585203559538519,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "results_per_s": {
+     "C0": 51.80812080240325,
+     "C1": 51.59121603837785,
+     "C0_gap": 0.21019602581895924,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "accepted_per_s": {
+     "C0": 44.76753539828121,
+     "C1": 47.88905319048463,
+     "C0_gap": 0.1938321832992287,
+     "n_C0": 2,
+     "n_C1": 2
+    },
+    "no_vision_pct": {
+     "C0": 5.973599877512673,
+     "C1": 3.7704710766380423,
+     "C0_gap": 2.033125325552424,
+     "n_C0": 2,
+     "n_C1": 2
+    }
+   },
+   "fused_pose": {
+    "jitter_xy_mm": {
+     "C0": 15.237918271937136,
+     "C1": 5.3327755972669415,
+     "C0_gap": 0.35925338855568434
+    },
+    "jitter_yaw_deg": {
+     "C0": 0.14520375950922815,
+     "C1": 0.1287822510144106,
+     "C0_gap": 0.023156175822968805
+    }
+   }
+  },
+  "logging_cost": {
+   "left": {
+    "read_plus_process_ms": {
+     "L0": 0.4689774361108397,
+     "L1": 0.5056698983393653,
+     "delta": 0.03669246222852557,
+     "L0_gap": 0.002522684409491771
+    },
+    "ReadInputsMs": {
+     "L0": 0.28890027858153455,
+     "L1": 0.31622441633219556,
+     "delta": 0.027324137750661004,
+     "L0_gap": 0.007189897822409919
+    },
+    "ProcessInputsMs": {
+     "L0": 0.18007715752930514,
+     "L1": 0.1894454820071697,
+     "delta": 0.009368324477864565,
+     "L0_gap": 0.0046672134129181475
+    }
+   },
+   "right": {
+    "read_plus_process_ms": {
+     "L0": 0.5457541162864545,
+     "L1": 0.586693681354808,
+     "delta": 0.0409395650683535,
+     "L0_gap": 0.004896538478039836
+    },
+    "ReadInputsMs": {
+     "L0": 0.3655377309703849,
+     "L1": 0.3902430940835777,
+     "delta": 0.024705363113192824,
+     "L0_gap": 0.016017487110179307
+    },
+    "ProcessInputsMs": {
+     "L0": 0.1802163853160697,
+     "L1": 0.19645058727123033,
+     "delta": 0.01623420195516062,
+     "L0_gap": 0.011120948632139416
+    }
+   },
+   "LoggedRobot/FullCycleMS": {
+    "L0": 12.625478897195753,
+    "L1": 12.929483268329424,
+    "delta": 0.3040043711336704,
+    "L0_gap": 0.12160445460447633
+   },
+   "LoggedRobot/UserCodeMS": {
+    "L0": 10.061130006377457,
+    "L1": 10.322562335879311,
+    "delta": 0.26143232950185435,
+    "L0_gap": 0.07114219386494369
+   },
+   "LoggedRobot/LogPeriodicMS": {
+    "L0": 2.566633813978378,
+    "L1": 2.60928363690573,
+    "delta": 0.04264982292735198,
+    "L0_gap": 0.049506695012150104
+   },
+   "Timing/VisionMs": {
+    "L0": 4.140767387813542,
+    "L1": 4.371319232933397,
+    "delta": 0.23055184511985516,
+    "L0_gap": 0.06142480079649282
+   },
+   "slow_cycles_pct": {
+    "L0": 1.9326580280463577,
+    "L1": 2.3416759015394653,
+    "delta": 0.4090178734931076,
+    "L0_gap": 1.1547642651924253
+   },
+   "log_MB_per_min": {
+    "L0": 5.188773757612054,
+    "L1": 6.64964670070022,
+    "delta": 1.460872943088166,
+    "L0_gap": 0.05749128653477076
+   },
+   "raw_result_MB_per_min_total": 1.463571461400978
+  },
+  "decisions": {
+   "VISION_TRIG_SOLVE_FALLBACK": {
+    "checks": {
+     "robot_noise_after_1s_not_worse_left": true,
+     "robot_noise_after_1s_not_worse_right": true
+    },
+    "verdict": null
+   },
+   "VISION_RAW_RESULT_LOGGING": {
+    "checks": {
+     "read_plus_process_extra_below_0.3ms_left": true,
+     "read_plus_process_extra_below_0.3ms_right": true,
+     "raw_bytes_below_6.0MB_per_min": true,
+     "slow_cycles_not_up_beyond_L0_gap": true
+    },
+    "verdict": "leave on (make it a FeatureSwitches default)"
+   }
+  }
+ }
+}
