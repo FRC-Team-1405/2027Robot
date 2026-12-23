@@ -316,12 +316,17 @@ robot-side `TagInViewFraction` log.
 
 **Match log → Pose filters** compares cameras over the whole log, including disabled time.
 Choose **Select interval** to use Vision Insights for a shorter window or an A/B comparison.
-Each bar uses that camera’s raw pose count as its denominator. Rejections follow robot filter
+Each camera shows its accepted share in green and rejected share in red. Gray means
+the rate is unavailable. Rejections appear largest first. Expand **Filter breakdown and
+limits** for all counts in pipeline order, including zeroes. Rejections follow robot filter
 order. The first failing filter gets the count. Accepted means the pose passed vision filtering.
 It does not measure the drivetrain correction.
 
 Robot Z and absolute roll are medians of the raw robot estimates, including rejected ones.
-Boundary combines field limits and height. A high boundary count with unusual Z or roll is a
+On a level floor, expect both near zero. The display calls roll up to 10° near level and
+165° or more upside down. These labels are diagnostic hints only. The reference limits
+come from the current robot code (|Z| ≤ 0.75 m and single-tag ambiguity < 0.20).
+Low ambiguity cannot validate the mounting transform. Boundary combines field limits and height. A high boundary count with unusual Z or roll is a
 reason to check mounting. The single-tag median excludes the multi-tag sentinel. A dash means
 unavailable, and unattributed poses have no recorded outcome in the available counts.
 Live polling cannot reliably count individual robot loops, so this breakdown uses recorded logs.
@@ -428,6 +433,12 @@ all 832. Timestamp counts were unavailable and displayed as dashes. A synthetic
 boundary case showed 1,260 of 1,300 rejected (96.9%). The checked-in UI passed
 the browser check. The test suites passed 85 web and 583 Python tests, with one
 Python test skipped because its Q24 log was unavailable.
+
+After the camera summary redesign, all 88 web tests and both builds passed.
+Chromium verified the historical log on desktop and mobile and the expanded breakdown
+with simulated RightCam data (0 of 1,300 accepted, Z 1.49 m, roll 179.5°).
+The summary flagged the height and inversion while preserving the recorded split
+of 1,290 boundary and 10 ambiguity rejections.
 
 ## Known limits
 

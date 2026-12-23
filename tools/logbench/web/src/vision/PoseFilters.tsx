@@ -2,8 +2,8 @@ import './poseFilters.css';
 
 const stages = [
   ['timestamp', 'Timestamp', 'Capture time too far in the future'],
-  ['ambiguity', 'Ambiguity', 'Single-tag solve with competing pose estimates'],
-  ['boundary', 'Boundary (XY / Z)', 'Outside the field limits or too far above or below the floor'],
+  ['ambiguity', 'Ambiguity', 'Single-tag ambiguity at or above 0.20'],
+  ['boundary', 'Boundary (XY / Z)', 'Outside field margins or robot Z beyond ±0.75 m'],
   ['velocity', 'Velocity', 'Jump from this camera’s previous accepted pose implies excessive speed'],
 ] as const;
 type Stage = typeof stages[number][0];
@@ -45,62 +45,112 @@ function amount(n: number | null) {
   return n == null ? '—' : n.toLocaleString();
 }
 
-function Meter({ count, raw }: { count: number | null; raw: number | null }) {
-  const p = rate(count, raw);
-  return <div className="pf-meter">
-    <span>{amount(count)}</span>
-    {p != null && <>
-      <span className="pf-track" aria-hidden="true"><i style={{ width: p + '%' }} /></span>
-      <strong>{percent(p)}</strong>
-    </>}
+// Reference values in Vision.java and VisionConstants.Filtering. Historical
+// decisions always come from recorded counters, never from these comparisons.
+const maxZ = 0.75;
+const ambiguityLimit = 0.2;
+
+function RawPose({ c }: { c: PoseFilterCamera }) {
+  const { median_z: z, median_abs_roll: roll, median_ambiguity: ambiguity } = c;
+  const outside = z != null && Math.abs(z) > maxZ;
+  const inverted = roll != null && roll >= 165;
+  if (z == null && roll == null && ambiguity == null) return <p>Raw medians unavailable</p>;
+  return <div className="pf-raw">
+    <h4>Raw pose medians</h4>
+    <div className={outside ? 'pf-bad' : ''}>
+      <span>Robot Z</span><b>{z == null ? '—' : z.toFixed(2) + ' m'}</b>
+      <span>{z == null ? 'Unavailable' : outside ? 'Outside ±0.75 m' : 'Within ±0.75 m'}</span>
+    </div>
+    <div className={inverted ? 'pf-bad' : roll != null && roll > 10 ? 'pf-caution' : ''}>
+      <span>Absolute roll</span><b>{roll == null ? '—' : roll.toFixed(1) + '°'}</b>
+      <span>{roll == null ? 'Unavailable' : inverted ? 'Upside down' : roll > 10 ? 'Tilted' : 'Near level'}</span>
+    </div>
+    <div className={ambiguity != null && ambiguity >= ambiguityLimit ? 'pf-caution' : ''}>
+      <span>Single-tag ambiguity</span><b>{ambiguity?.toFixed(3) ?? '—'}</b>
+      <span>{ambiguity == null ? 'Unavailable' : ambiguity >= ambiguityLimit ? 'High (≥0.20)' : 'Low (<0.20)'}</span>
+    </div>
+    {inverted && <p>Check the camera’s mounting roll and image rotation. A 180° mismatch can flip the robot{outside && ' and shift its height'}.</p>}
   </div>;
+}
+
+function CameraSummary({ c }: { c: PoseFilterCamera }) {
+  const { raw, accepted } = c;
+  const p = rate(accepted, raw);
+  const unknown = difference(c);
+  const inconsistent = unknown != null && unknown < 0;
+  const losses = stages.filter(([key]) => c[key]).sort(([a], [b]) => c[b]! - c[a]!);
+  const status = inconsistent ? 'Conflicting counts' : raw === 0 ? 'No raw poses'
+    : p == null ? 'Rate unavailable' : percent(p) + ' accepted';
+  return <article className="pf-camera">
+    <h3>{c.camera}</h3>
+    <div className="pf-totals">
+      <strong className={p === 0 && !inconsistent ? 'pf-bad' : ''}>{status}</strong>
+      {raw !== 0 && <span>{amount(accepted)} of {amount(raw)} poses</span>}
+    </div>
+    <div className="pf-track" aria-hidden="true">
+      {p != null && !inconsistent && <>
+        <i style={{width: p + '%'}} />
+        <i style={{width: (100 - p) + '%'}} />
+      </>}
+    </div>
+    <div className="pf-reasons">
+      {inconsistent ? 'Recorded outcomes exceed raw poses. Check log coverage.'
+        : raw === 0 ? 'No poses reached the filters.'
+        : p === 100 ? 'No rejections'
+        : <>
+          {losses.map(([key, name]) => {
+            const share = rate(c[key], raw);
+            return <div key={key}>
+              <b>{name}</b> rejected {amount(c[key])}
+              {share != null && ' (' + percent(share) + ')'}
+            </div>;
+          })}
+          {unknown != null && unknown > 0 && <div>Unattributed rejections · {amount(unknown)}</div>}
+          {!losses.length && unknown == null && 'Rejection total unavailable'}
+        </>}
+    </div>
+    <RawPose c={c} />
+  </article>;
 }
 
 export function PoseFilters({ rows, label, link }: { rows: PoseFilterCamera[]; label?: string; link?: boolean }) {
   if (!rows.length) return null;
-  const missing = rows.some(c => stages.some(([k]) => c[k] == null) || c.accepted == null || c.raw == null);
-  const inconsistent = rows.some(c => (difference(c) ?? 0) < 0);
+  const unattributed = rows.some(c => (difference(c) ?? 0) > 0);
   return <section className="pose-filters" aria-label="Camera pose filters">
     <header>
       <h2>Pose filters{label && ' · ' + label}</h2>
-      <span>% of raw poses</span>
       {link && <a href="?view=vision">Select interval</a>}
     </header>
-    <div className="pf-scroll">
-      <table style={{ minWidth: 108 + 114 * rows.length }}>
-        <colgroup><col className="pf-label" /><col span={rows.length} /></colgroup>
-        <thead><tr><th scope="col">Camera</th>{rows.map(c => <th key={c.camera} scope="col">{c.camera}</th>)}</tr></thead>
-        <tbody>
-          <tr><th scope="row">Raw poses</th>{rows.map(c => <td key={c.camera}>{amount(c.raw)}</td>)}</tr>
-          <tr className="pf-accepted"><th scope="row">Accepted</th>
-            {rows.map(c => <td key={c.camera}><Meter count={c.accepted} raw={c.raw} /></td>)}
-          </tr>
-        </tbody>
-        <tbody className="pf-loss">
-          <tr><th colSpan={rows.length + 1} className="pf-group">Rejected by filter</th></tr>
-          {stages.map(([key, name, hint]) => <tr key={key}>
-            <th scope="row" title={hint}>{name}</th>
-            {rows.map(c => <td key={c.camera} className={c[key] ? 'pf-active' : ''}>
-              <Meter count={c[key]} raw={c.raw} />
-            </td>)}
-          </tr>)}
-          {rows.some(c => (difference(c) ?? 0) > 0) && <tr><th scope="row">Unattributed</th>
-            {rows.map(c => <td key={c.camera}>{c.raw == null || c.accepted == null || (difference(c) ?? 0) < 0
-              ? '—' : amount(difference(c) ?? 0)}</td>)}
-          </tr>}
-        </tbody>
-        {rows.some(c => c.median_z != null || c.median_abs_roll != null || c.median_ambiguity != null) && <tbody className="pf-geometry">
-          <tr><th colSpan={rows.length + 1} className="pf-group">Raw pose medians</th></tr>
-          {rows.some(c => c.median_z != null) && <tr><th scope="row" title="Estimated height of the robot origin above the floor">Robot Z</th>
-            {rows.map(c => <td key={c.camera}>{c.median_z == null ? '—' : c.median_z.toFixed(2) + ' m'}</td>)}</tr>}
-          {rows.some(c => c.median_abs_roll != null) && <tr><th scope="row">Absolute roll</th>
-            {rows.map(c => <td key={c.camera}>{c.median_abs_roll == null ? '—' : c.median_abs_roll.toFixed(1) + '°'}</td>)}</tr>}
-          {rows.some(c => c.median_ambiguity != null) && <tr><th scope="row">Single-tag ambiguity</th>
-            {rows.map(c => <td key={c.camera}>{c.median_ambiguity?.toFixed(3) ?? '—'}</td>)}</tr>}
-        </tbody>}
-      </table>
+    <div className="pf-cameras">
+      {rows.map(c => <CameraSummary key={c.camera} c={c} />)}
     </div>
-    {inconsistent && <div className="pf-warning">Recorded outcomes exceed raw poses. Check log coverage.</div>}
-    {missing && <div className="pf-note">— Unavailable in this log or interval</div>}
+    <details>
+      <summary>Filter breakdown and limits</summary>
+      <div className="pf-scroll">
+        <table>
+          <thead><tr><th scope="col">Rejected by</th>{rows.map(c => <th key={c.camera} scope="col">{c.camera}</th>)}</tr></thead>
+          <tbody>
+            {stages.map(([key, name, hint]) => <tr key={key}>
+              <th scope="row">{name}<small>{hint}</small></th>
+              {rows.map(c => {
+                const p = rate(c[key], c.raw);
+                return <td key={c.camera}>
+                  <b>{amount(c[key])}</b>{p != null && <small>{percent(p)}</small>}
+                </td>;
+              })}
+            </tr>)}
+            {unattributed && <tr><th scope="row">Unattributed</th>
+              {rows.map(c => {
+                const other = difference(c);
+                return <td key={c.camera}>{other == null || other < 0 ? '—' : amount(other)}</td>;
+              })}
+            </tr>}
+          </tbody>
+        </table>
+      </div>
+      <p>Each pose counts at its first failed filter. Percentages use all raw poses from that camera. A dash means missing data.</p>
+      <p>Medians describe poses before filtering. Current limits may differ in older logs. Boundary combines field position and robot height, so the count alone cannot separate XY from Z.</p>
+      <p>On flat ground, expect robot Z near 0 m and roll near 0°. Roll is a clue only. Low ambiguity means the solver favors one tag solution. It cannot verify the camera mount.</p>
+    </details>
   </section>;
 }
