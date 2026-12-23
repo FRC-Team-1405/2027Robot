@@ -4,6 +4,7 @@ Run from the repo root:  python docs/experiments/vision/pv-frame-cost/analyze.py
 Reads data/<run>/<board>/result.json (written by coprocessor/bench/java/FrameCost.java on each Pi)
 and manifest.json, prints the tables the README uses, and writes results.json next to this file.
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -74,6 +75,11 @@ def inflight_table(res, run_id):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--attempt")
+    args = parser.parse_args()
+    if args.attempt:
+        use_attempt(args.attempt)
     res = load()
     if not res:
         print(f"no results yet under {DATA}; run the plan with tools/exprunner first")

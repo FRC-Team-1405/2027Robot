@@ -7,6 +7,7 @@ roboRIO and Pis, pick the newest log, download it. LogBench has to be running (t
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import time
 import urllib.error
 import urllib.request
@@ -41,6 +42,12 @@ class LogBenchClient:
             raise LogBenchError(
                 f"can't reach LogBench at {self.base} ({e}). Start it (VS Code task `LogBench`), "
                 "or run with --no-fetch and fetch the log yourself.") from None
+
+    def log_root(self) -> Path:
+        root = self._call("GET", "/api/logs").get("root")
+        if not root:
+            raise LogBenchError("LogBench did not report its log folder. Check port 8765.")
+        return Path(root)
 
     def ping(self) -> None:
         """Raise LogBenchError if LogBench isn't running (any HTTP answer counts as running)."""

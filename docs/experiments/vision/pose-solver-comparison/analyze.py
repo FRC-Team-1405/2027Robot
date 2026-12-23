@@ -1,17 +1,11 @@
 """Metrics for the pose-solver comparison (see README.md next to this file).
 
-Three steps, from the repo root, after the runs (python -m exprunner run runs.toml, from tools/exprunner):
+Run python experiment.py from the repo root to collect and analyze, or use:
 
-    python docs/experiments/vision/pose-solver-comparison/analyze.py replay
-        writes attempts/<date>/replay.ps1: one AdvantageKit replay (AKIT_LOG_PATH=<log>, gradlew simulateJava) per log
-        that has raw-result logging on. Gradle only runs in a normal terminal, so run that script there:
-            powershell -ExecutionPolicy Bypass -File docs/experiments/vision/pose-solver-comparison/attempts/<date>/replay.ps1
-        Each replay writes <log>_sim.wpilog next to the log; PoseSolverComparison (replay-only) adds
-        ReplayOutputs/PoseSolvers/<camera>/... to it.
-    python docs/experiments/vision/pose-solver-comparison/analyze.py
-        reads the logs and the _sim logs, writes data/<run>/ (a small extract) and results.json.
+    python experiment.py analyze pose-solver-comparison
+        Replays each unique raw-result log and analyzes the selected attempt.
     python docs/experiments/vision/pose-solver-comparison/analyze.py --from-extract
-        the same from the committed extract alone (no logs needed).
+        Analyze saved extracts without Gradle or raw logs.
     python docs/experiments/vision/pose-solver-comparison/analyze.py selftest
         checks the metric functions on synthetic data with known answers.
 
@@ -39,6 +33,10 @@ import gzip
 import importlib.util
 import json
 import math
+import os
+import shutil
+import subprocess
+import tempfile
 import statistics
 import sys
 import tomllib
@@ -467,22 +465,13 @@ def load_run(run, entry, sides, switch_names, from_extract):
     real = sim = None
     raw_on = run.get("switches", {}).get(RAW_SWITCH, False)
     if not from_extract:
-        try:
-            path = X.find_log(entry["log"]["name"])
-            window, src = run_window(entry, path)
-            real = read_real(path, window, src, sides, switch_names, entry)
-            write_json_gz(d / "real.json.gz", real)
-            if raw_on:
-                sp = sim_path(path)
-                if sp.exists():
-                    if sp.stat().st_mtime < path.stat().st_mtime:
-                        notes.append(f"{sp.name} is older than its log: replay again")
-                    sim = read_sim(sp, window, sides)
-                    write_json_gz(d / "sim.json.gz", sim)
-                else:
-                    notes.append(f"no replay yet ({sp.name} missing): run analyze.py replay, then the script it writes")
-        except FileNotFoundError:
-            notes.append("log not on this machine; using the committed extract")
+        path = X.find_log(entry["log"]["name"])
+        window, src = run_window(entry, path)
+        real = read_real(path, window, src, sides, switch_names, entry)
+        write_json_gz(d / "real.json.gz", real)
+        if raw_on:
+            sim = read_sim(sim_path(path), window, sides)
+            write_json_gz(d / "sim.json.gz", sim)
     if real is None and (d / "real.json.gz").exists():
         real = read_json_gz(d / "real.json.gz")
     if raw_on and sim is None and (d / "sim.json.gz").exists():
@@ -647,50 +636,33 @@ def decide(s):
     return d
 
 
-# --------------------------------------------------------------------------- replay script
-
-def write_replay_script(plan, runs):
+def replay_logs(plan, runs):
+    """One Gradle replay per distinct input. Publish only newly generated outputs."""
     logs = []
-    for r in plan["runs"]:
-        entry = (runs.get(r["id"]) or {}).get("robot")
-        if not r.get("switches", {}).get(RAW_SWITCH) or not usable(entry):
+    for run in plan["runs"]:
+        entry = (runs.get(run["id"]) or {}).get("robot")
+        if not usable(entry) or not run.get("switches", {}).get(RAW_SWITCH):
             continue
-        try:
-            p = X.find_log(entry["log"]["name"])
-        except FileNotFoundError:
-            print(f"{r['id']}: {entry['log']['name']} not under logs/; skipped")
-            continue
-        if p not in logs:
-            logs.append(p)
+        path = X.find_log(entry["log"]["name"])
+        if path not in logs:
+            logs.append(path)
     if not logs:
-        sys.exit("no run with raw-result logging has a log under logs/ yet")
-    ATT.mkdir(parents=True, exist_ok=True)
-    script = ATT / "replay.ps1"
-    lines = ["# Written by analyze.py replay. Gradle does not run from Claude's shell: run this in a normal terminal:",
-             f"#   powershell -ExecutionPolicy Bypass -File \"{script}\"",
-             "# Each replay writes <log>_sim.wpilog next to its log (with ReplayOutputs/PoseSolvers/...). Then run analyze.py.",
-             "$ErrorActionPreference = 'Stop'",
-             f"Push-Location '{REPO}'",
-             "try {",
-             "    foreach ($log in @(" + ", ".join(f"'{p}'" for p in logs) + ")) {",
-             "        $sim = $log -replace '\\.wpilog$', '_sim.wpilog'",
-             "        if (Test-Path $sim) { Remove-Item $sim }",
-             "        Write-Host \"replaying $log\"",
-             "        $env:AKIT_LOG_PATH = $log",
-             "        & .\\gradlew.bat simulateJava",
-             "        if ($LASTEXITCODE -ne 0) { throw \"replay failed for $log\" }",
-             "        if (-not (Test-Path $sim)) { throw \"no $sim written\" }",
-             "    }",
-             "} finally {",
-             "    Remove-Item Env:AKIT_LOG_PATH -ErrorAction SilentlyContinue",
-             "    Pop-Location",
-             "}", ""]
-    script.write_text("\n".join(lines), encoding="utf-8")
-    print("\n".join(lines))
-    print(f"wrote {script}\nRun it in a normal terminal (not from Claude), then: python {Path(__file__).relative_to(REPO)}")
+        sys.exit("No successful raw-result runs with logs to replay.")
+    wrapper = REPO / ("gradlew.bat" if os.name == "nt" else "gradlew")
+    for index, path in enumerate(logs, 1):
+        print(f"Replay {index}/{len(logs)} · {path.name}", flush=True)
+        # AdvantageKit writes beside the input. Isolate the output so a failed
+        # run cannot destroy a previous replay or silently reuse it.
+        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+            source = Path(tmp) / "input.wpilog"
+            shutil.copyfile(path, source)
+            proc = subprocess.run([str(wrapper), "simulateJava"], cwd=REPO,
+                                  env={**os.environ, "AKIT_LOG_PATH": str(source)})
+            output = sim_path(source)
+            if proc.returncode or not output.is_file() or output.stat().st_size == 0:
+                sys.exit(f"Replay failed for {path.name}. Check the Gradle output above.")
+            output.replace(sim_path(path))
 
-
-# --------------------------------------------------------------------------- printing
 
 def fmt(v, f=".1f"):
     return "-" if v is None else format(v, f)
@@ -742,10 +714,10 @@ def analyze(args):
     plan = tomllib.loads(Path(args.plan).read_text(encoding="utf-8"))
     manifest = Path(args.manifest) if args.manifest else ATT / "manifest.json"
     if not manifest.exists():
-        sys.exit(f"{manifest} not found: run the experiment first (python -m exprunner run runs.toml, from tools/exprunner)")
+        sys.exit(f"{manifest} not found: run python experiment.py from the repository root")
     runs = json.loads(manifest.read_text(encoding="utf-8"))["runs"]
-    if args.cmd == "replay":
-        return write_replay_script(plan, runs)
+    if not args.from_extract:
+        replay_logs(plan, runs)
     sides = X.sides_of(plan)
     switch_names = sorted({n for r in plan["runs"] for n in r.get("switches", {})})
     results, switch_problems = [], []

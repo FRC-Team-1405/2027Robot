@@ -12,16 +12,44 @@ Two kinds of experiment:
   over for an auto, notices the robot enable and disable, fetches the log through LogBench, and records
   it all** in `manifest.json`. Section below.
 
-## A robot session in four commands
+## Guided session
 
-LogBench running (VS Code task `LogBench`), the laptop on the robot network, the robot code running:
+From the repo root, install dependencies once with Python 3.11 or newer.
 
-```bash
-python -m exprunner doctor PLAN      # is everything ready? one line per check, says what to fix
-python -m exprunner run PLAN         # every run, in order; stop and resume any time
-python -m exprunner finish PLAN      # put the cameras back to what they were before
-python analyze.py                    # (each experiment's own) reads manifest.json
+```sh
+python -m pip install -r tools/exprunner/requirements.txt -r tools/logbench/requirements.txt
+python experiment.py
 ```
+
+Or choose **Terminal → Run Task → Experiment Runner** in VS Code. From `tools/exprunner`,
+`python -m exprunner` opens the same picker. Choose a numbered plan and action. Q exits.
+
+- **Run** checks readiness, offers to resume a recent unfinished attempt, and walks through the runs.
+  For robot plans, deploy the matching code first, configure LogBench remote fetching, and start disabled.
+  The guide starts LogBench if needed and closes only its own server. Keep an existing server pointed at
+  the repo’s `logs/` folder. You control every enable and disable in Driver Station.
+- **Restore** happens automatically after collection, including a failed run or Ctrl+C when the robot
+  is confirmed disabled. If interrupted while enabled or disconnected, disable the robot and run the
+  printed recovery command. A forced process kill cannot perform cleanup.
+- **Analyze** runs automatically after successful collection and restoration. Pose solver comparison
+  uses the Gradle wrapper once per distinct raw-result log. Install the robot build toolchain first.
+  The runner prints the results path. Paired-circle currently collects logs only.
+- **Analyze a saved attempt** uses local logs without connecting to the robot. Select this after a
+  failed replay. The picker lets you choose the exact attempt.
+
+Skip the picker from the repo root with a folder name or path to `runs.toml`.
+
+```sh
+python experiment.py guide pose-solver-comparison
+python experiment.py analyze pose-solver-comparison
+python experiment.py analyze pose-solver-comparison --attempt NAME
+```
+
+Use `guide --redo` to force a new session. The guide supports `--fetch each` (default),
+`--fetch end` and `--with-pi`. Use the individual commands below for partial runs or manual control.
+In those examples, replace `python -m exprunner` with `python experiment.py` when working at the root.
+
+## Individual commands
 
 `run` does this per run, printing each step:
 
@@ -260,3 +288,14 @@ The bench run loop is tested against a fake Pi. The robot run loop is tested end
 of the robot, PhotonVision and LogBench (`tests/test_robot.py`), and against a real in-process NetworkTables
 server and web socket server (`tests/test_integration.py`, including a full `run` through the CLI). `test_build.py` really compiles `FrameCost.java` when a
 JDK and WPILib's jars are present, so a broken bench program shows up before it reaches a Pi.
+
+### Guided workflow verification
+
+The runner suite passed 99 tests, including interruption, restoration, resuming an
+attempt, offline analysis, and stale replay output. LogBench passed 586 tests with
+one missing Q24 fixture skipped. The VS Code task command and the tool-folder
+entry point both displayed the picker. A local LogBench process started, was
+reused and stopped. A Gradle smoke test replayed one synthetic AdvantageKit log
+shared by two runs and produced one nonempty simulation log. These checks ran
+on Linux with simulated robot connections. Physical hardware and Windows remain
+untested.

@@ -8,6 +8,14 @@ Use `main` for the paired cameras on RightPi. Start with the
 [stationary tag 10 check](docs/experiments/vision/quick-paired-camera-checks.md#stationary-tag-10-check)
 before driving. See [branch status](docs/testing-baseline.md) for integrated and shelved work.
 
+## Run an experiment
+
+In VS Code, choose **Terminal → Run Task → Experiment Runner**. From the repo root,
+`python experiment.py` opens the same picker. Select a plan to run it or analyze a
+saved attempt. [Setup and recovery](tools/exprunner/README.md) cover both options.
+
+Run `python logbench.py` to open a standalone LogBench server on the repo’s `logs/` folder.
+
 ## Repository layout
 
 ```

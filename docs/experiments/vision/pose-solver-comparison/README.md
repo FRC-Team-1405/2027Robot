@@ -97,7 +97,7 @@ Check the [device mapping](../../../../tools/exprunner/README.md#observing-camer
 ### Before the session
 
 - [ ] Robot code with both switches deployed (`ExperimentSwitches.java`); note the SHA
-- [ ] `python -m exprunner doctor ...` passes (below)
+- [ ] The guided readiness checks pass
 - [ ] Same battery for every run; close every dashboard except the Driver Station
 
 ## Results
@@ -120,34 +120,28 @@ Not run yet.
 
 ## Reproduce
 
-From `tools/exprunner`:
+Use **Terminal → Run Task → Experiment Runner** in VS Code and pick
+**vision/pose-solver-comparison**. Or start directly from the repository root.
 
-```
-python -m exprunner doctor ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-python -m exprunner run    ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-python -m exprunner finish ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-```
-
-Then from the repo root:
-
-```
-python docs/experiments/vision/pose-solver-comparison/analyze.py replay
+```sh
+python experiment.py guide pose-solver-comparison
 ```
 
-That writes `attempts/<date>/replay.ps1`, one AdvantageKit replay per log with raw logging on. **Run it in a normal
-terminal** (Gradle does not run from Claude's shell):
+The [guide](../../../../tools/exprunner/README.md#guided-session) checks readiness, prompts for
+each enable and disable, fetches logs and restores the switches. It replays each distinct
+raw-result log once with Gradle, then writes the attempt’s extracts and `results.json`.
+The same command works on Windows and Linux. Keep the matching robot build and calibration.
 
-```
-powershell -ExecutionPolicy Bypass -File docs/experiments/vision/pose-solver-comparison/attempts/<date>/replay.ps1
+To analyze a completed attempt without another robot session, choose **Analyze a saved
+attempt** or run the first command below. Add `--attempt NAME` for a specific attempt.
+
+```sh
+python experiment.py analyze pose-solver-comparison
+python docs/experiments/vision/pose-solver-comparison/analyze.py --from-extract
+python docs/experiments/vision/pose-solver-comparison/analyze.py selftest
 ```
 
-Each replay (`AKIT_LOG_PATH=<log> gradlew simulateJava`) writes `<log>_sim.wpilog` next to the log. Then:
-
-```
-python docs/experiments/vision/pose-solver-comparison/analyze.py                  # reads the logs, writes data/ and results.json
-python docs/experiments/vision/pose-solver-comparison/analyze.py --from-extract   # the same from the committed data/ only
-python docs/experiments/vision/pose-solver-comparison/analyze.py selftest         # checks the metrics on synthetic data
-```
+The second command uses saved extracts without replay. The third checks synthetic metrics.
 
 `analyze.py` stops (exit 2, nothing written) if any run's switches in the log differ from `runs.toml`.
 

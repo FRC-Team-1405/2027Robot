@@ -55,6 +55,14 @@ def _unfinished(attempt: Path, expected: dict[str, list[str]] | None) -> bool:
     return any((runs.get(rid) or {}).get(b, {}).get("status") != "ok" for rid, boards in expected.items() for b in boards)
 
 
+def resumable(experiment_dir: Path, expected: dict[str, list[str]] | None, now: float | None = None) -> Path | None:
+    last = latest(experiment_dir)
+    if not last or not _unfinished(last, expected):
+        return None
+    age = (time.time() if now is None else now) - (last / "manifest.json").stat().st_mtime
+    return last if age < RESUME_WINDOW_S else None
+
+
 def resolve(experiment_dir: Path, requested: str | None = None, create: bool = False,
             expected: dict[str, list[str]] | None = None, today: str | None = None, now: float | None = None,
             force_new: bool = False) -> Path | None:
@@ -68,13 +76,12 @@ def resolve(experiment_dir: Path, requested: str | None = None, create: bool = F
         if create:
             path.mkdir(parents=True, exist_ok=True)
         return path if (path.exists() or create) else None
-    last = latest(experiment_dir)
     if not create:
-        return last
-    now = time.time() if now is None else now
-    if (last is not None and not force_new and _unfinished(last, expected)
-            and now - (last / "manifest.json").stat().st_mtime < RESUME_WINDOW_S):
-        return last
+        return latest(experiment_dir)
+    if not force_new:
+        last = resumable(experiment_dir, expected, now)
+        if last:
+            return last
     stem = today or date.today().isoformat()
     name, n = stem, 1
     while (base / name).exists():

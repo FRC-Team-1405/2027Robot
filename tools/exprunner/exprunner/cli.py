@@ -1,5 +1,7 @@
 """exprunner: run an experiment's plan, run by run, and record what ran.
 
+    python experiment.py                     open the guided picker from the repo root
+    python experiment.py analyze PLAN        analyze a saved attempt, including required replay
     python -m exprunner check  PLAN            validate the plan, show each run's command
     python -m exprunner sync   PLAN            build the bench bundle and copy it to the plan's Pis
     python -m exprunner run    PLAN [IDS...]   run the runs not done yet (or just IDS)
@@ -13,14 +15,14 @@ Robot experiments (kind = "robot") also have:
     python -m exprunner pv-dump HOST           print what PhotonVision's web socket sends (to debug)
     python -m exprunner link [--board B]       each Pi's Ethernet speed and what the other end of the cable offers
 
-Run from tools/exprunner. PLAN is a runs.toml next to an experiment's README.
+Run python experiment.py at the root or python -m exprunner from tools/exprunner. PLAN is a runs.toml next to an experiment's README.
 """
 from __future__ import annotations
 
 import argparse
 import sys
 
-from . import attempts, bench, boards, build, robot
+from . import attempts, bench, boards, build, guide, robot
 from .logbench import DEFAULT_URL, LogBenchClient, LogBenchError
 from .manifest import Manifest
 from .plan import Plan, PlanError, load
@@ -215,19 +217,29 @@ def _run_robot(plan: Plan, args) -> int:
         print("nothing to run: every run is done (use `run PLAN ID` or --redo to run again)")
         return 0
     s = _robot_session(plan, args, need_logbench=True)
+    return collect_robot(plan, args, m, s, todo)
+
+
+def collect_robot(plan, args, m, s, todo):
     if s.link is None:
         print("(no robot link: settings can't be checked from the Pis; you mark each run with Enter)")
     git = build.git_describe()
     failed = 0
-    for r in todo:
+    guided = getattr(args, "cmd", None) == "guide"
+    for number, r in enumerate(todo, 1):
+        if guided:
+            print(f"\nRun {number} of {len(todo)}")
         if not robot.run_one(s, r, m, git):
             failed += 1
             if not args.keep_going:
-                print("\nstopped after a failure (use --keep-going to carry on); `status` shows what's left")
+                if not guided:
+                    print("\nstopped after a failure (use --keep-going to carry on); `status` shows what's left")
                 return 1
-    if s.fetch == "end":
-        robot.fetch_pending(s, m)
+    if s.fetch == "end" and not robot.fetch_pending(s, m):
+        return 1
     print(f"\ndone: {len(todo)} run(s), {failed} failed.")
+    if guided:
+        return 1 if failed else 0
     if m.data.get("restore") or m.data.get("baseline_switches"):
         print("Run `finish` to restore the controlled settings and switches.")
     print("Check logs and run windows before leaving the robot.")
@@ -269,6 +281,10 @@ def cmd_finish(plan: Plan, args) -> int:
     if m is None:
         raise PlanError("no attempts yet: nothing to restore")
     s = _robot_session(plan, args)
+    return restore(s, m)
+
+
+def restore(s, m):
     ok = robot.finish(s, m)
     if ok and m.data.get("baseline_recorded"):
         for k in ("baseline", "baseline_switches", "baseline_recorded", "restore", "last_read_back"):
@@ -345,6 +361,18 @@ def _walk(node):
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="exprunner", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    for mode in ("guide", "analyze"):
+        p = sub.add_parser(mode, help="guided session" if mode == "guide" else "analyze a saved attempt offline")
+        p.add_argument("plan", nargs="?", help="experiment folder name or runs.toml path")
+        p.add_argument("--attempt", help="use this attempt instead of the default")
+        if mode == "guide":
+            p.add_argument("--redo", action="store_true", help="start a new attempt")
+            p.add_argument("--fetch", choices=("each", "end"), default="each")
+            p.add_argument("--with-pi", action="store_true")
+            p.add_argument("--team", type=int, default=1405)
+            p.add_argument("--nt")
+            p.set_defaults(ids=[], board=None, no_sync=False, yes=False, keep_going=False,
+                           no_robot=False, manual=False, no_fetch=False, logbench=DEFAULT_URL)
     for name, helptext in (("check", "validate the plan and show each run's command or settings"),
                            ("sync", "build the bench bundle and copy it to the Pis"),
                            ("status", "show what's done"),
@@ -391,18 +419,23 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("host", help="the Pi, e.g. LeftPi.local")
     d.add_argument("--seconds", type=float, default=2.0)
     d.add_argument("--chars", type=int, default=1500, help="how much of each message to print")
-    args = ap.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["run"]:
+        argv = ["guide"]
+    args = ap.parse_args(argv or ["guide"])
     try:
+        if args.cmd in ("guide", "analyze"):
+            return guide.dispatch(args)
         if args.cmd == "pv-dump":
             return cmd_pv_dump(args)
         if args.cmd == "link":
             return cmd_link(args)
-        plan = load(args.plan)
+        plan = guide.select_plan(args.plan)
         return {"check": cmd_check, "sync": cmd_sync, "status": cmd_status, "run": cmd_run,
                 "apply": cmd_apply, "finish": cmd_finish, "doctor": cmd_doctor, "fetch": cmd_fetch}[args.cmd](plan, args)
-    except (PlanError, RemoteError, build.BuildError, robot.RobotRunError, ValueError) as e:
+    except (LogBenchError, OSError, PlanError, RemoteError, build.BuildError, robot.RobotRunError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         print("\nstopped; `status` shows what's done", file=sys.stderr)
         return 130

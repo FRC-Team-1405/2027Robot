@@ -25,10 +25,14 @@ ffmpeg -version
 ### Install logbench
 
 ```powershell
-cd tools/logbench
-pip install -r requirements.txt
-python server/main.py --logs ../../logs
+# From the repo root
+python -m pip install -r tools/logbench/requirements.txt
+python logbench.py
 ```
+
+The launcher creates `logs/` if needed. Use `--logs PATH` to serve a different directory.
+From `tools/logbench`, the equivalent is `python server/main.py --logs ../../logs`.
+The guided Experiment Runner starts LogBench when needed.
 
 ### Fix Script Execution Error
 

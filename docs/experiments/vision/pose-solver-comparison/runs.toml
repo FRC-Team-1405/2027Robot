@@ -9,12 +9,9 @@
 #
 # Replay reads serialized PhotonVision detections from the AdvantageKit log.
 # Leave --with-pi off unless inspecting JPEGs. Use --fetch end only for one uninterrupted boot.
-# From tools/exprunner:
-#   python -m exprunner doctor ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-#   python -m exprunner run    ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-#   python -m exprunner finish ../../docs/experiments/vision/pose-solver-comparison/runs.toml
-# Then, from the repo root: python docs/experiments/vision/pose-solver-comparison/analyze.py replay, run the
-# replay.ps1 it writes in a normal terminal (Gradle), then analyze.py (see the README, Reproduce).
+# From the repository root, run python experiment.py guide pose-solver-comparison
+# or choose the Experiment Runner task in VS Code. Replay and analysis are automatic.
+# Retry analysis with python experiment.py analyze pose-solver-comparison
 #
 # Deploy a build with both switches. Keep the calibrated PhotonVision settings on each camera.
 # Verify that the replay build's VisionConstants match the active resolutions.

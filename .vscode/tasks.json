@@ -4,6 +4,16 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Experiment Runner",
+            "detail": "Pick a plan, run it, restore settings and analyze, or analyze an existing attempt.",
+            "type": "process",
+            "command": "python",
+            "args": ["experiment.py"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "presentation": { "focus": true, "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
             "label": "replayLog",
             "detail": "One-shot replay of a specific log. Runs once and exits.",
             "type": "shell",
@@ -92,11 +102,8 @@
             "detail": "Build and serve the current Logbench at http://127.0.0.1:8765 (logs/ picker).",
             "type": "process",
             "command": "python",
-            "args": [
-                ".\\tools\\logbench\\server\\main.py",
-                "--logs",
-                ".\\logs"
-            ],
+            "args": ["logbench.py"],
+            "options": { "cwd": "${workspaceFolder}" },
             "dependsOn": "LogbenchBuild",
             "dependsOrder": "sequence",
             "isBackground": true,

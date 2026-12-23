@@ -4,6 +4,7 @@ Each server run gets its own file so an on-robot investigation stays together.  
 directory is deliberately local-only; :func:`configure` retains the ten newest runs.
 """
 import logging
+import os
 import pathlib
 import sys
 from datetime import datetime
@@ -28,6 +29,8 @@ def configure() -> pathlib.Path:
     handler.setFormatter(formatter)
     console = logging.StreamHandler(sys.stderr)
     console.setFormatter(formatter)
+    if os.getenv("LOGBENCH_QUIET") == "1":
+        console.setLevel(logging.WARNING)
 
     logger.setLevel(logging.INFO)
     logger.addHandler(handler)

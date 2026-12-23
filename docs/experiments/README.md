@@ -25,6 +25,11 @@ docs/experiments/
       *.png                  ← plots/screenshots, if any
 ```
 
+Use **Terminal → Run Task → Experiment Runner** or `python experiment.py` at the repo root.
+Pick a plan, then run it or analyze a saved attempt. The [guide](../../tools/exprunner/README.md#guided-session)
+offers to resume a recent unfinished session, restores settings after robot runs and
+runs the plan’s analyzer when one exists.
+
 Running an experiment again is a new attempt, so a redo never overwrites or mixes with the earlier one. `python -m exprunner
 run` continues the latest attempt if it is unfinished (and under 18 hours old), otherwise starts one named for today;
 `--attempt NAME` picks one, `--redo` forces a new one. `analyze.py --attempt NAME` reads one (default: the latest).
