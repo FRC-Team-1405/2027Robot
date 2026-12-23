@@ -52,6 +52,7 @@ export function LogSelectionProvider({ children }: { children: ReactNode }) {
       const response = await fetch('/api/logs');
       if (!response.ok) throw new Error(`Could not list logs (${response.status}).`);
       const body = await response.json();
+      if (!Array.isArray(body?.logs)) throw new Error('Invalid log list.');
       setLogs(body.logs); setRoot(body.root); setError(null); setStatus('ready');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e)); setStatus('error');

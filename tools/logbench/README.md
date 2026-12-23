@@ -10,7 +10,7 @@ Python 3.13
 winget install -e --id Python.Python.3.13
 ```
 
-NPM
+NPM (only needed to rebuild the web UI)
 ```powershell
 winget install OpenJS.NodeJS.LTS
 ```
@@ -27,7 +27,7 @@ ffmpeg -version
 ```powershell
 cd tools/logbench
 pip install -r requirements.txt
-cd web; npm install; npm run build
+python server/main.py --logs ../../logs
 ```
 
 ### Fix Script Execution Error
@@ -70,7 +70,6 @@ python server/export.py path/to/log.wpilog
 
 ```bash
 pip install -r requirements.txt
-cd web && npm install && npm run build && cd ..
 python server/main.py --logs ../../logs
 ```
 
@@ -315,6 +314,18 @@ robot-side `TagInViewFraction` log.
 
 ## Health Check
 
+**Match log → Pose filters** compares cameras over the whole log, including disabled time.
+Choose **Select interval** to use Vision Insights for a shorter window or an A/B comparison.
+Each bar uses that camera’s raw pose count as its denominator. Rejections follow robot filter
+order. The first failing filter gets the count. Accepted means the pose passed vision filtering.
+It does not measure the drivetrain correction.
+
+Robot Z and absolute roll are medians of the raw robot estimates, including rejected ones.
+Boundary combines field limits and height. A high boundary count with unusual Z or roll is a
+reason to check mounting. The single-tag median excludes the multi-tag sentinel. A dash means
+unavailable, and unattributed poses have no recorded outcome in the available counts.
+Live polling cannot reliably count individual robot loops, so this breakdown uses recorded logs.
+
 The **Health Check** tab (it replaced Pit Check) runs one configurable list of checks over either the live
 robot in the pits (NetworkTables) or a finished match log: vision, the Orange Pis and their recorders, the
 roboRIO (CAN, battery, loop time, alerts) and every motor, each with a green/amber/red icon, the value, and
@@ -386,6 +397,10 @@ matching `vision_analyzer.metrics.nearest_value`.
 
 ## Committed build
 
+After pulling changes, restart LogBench and refresh the browser. The server uses the checked-in
+single-file app when `web/dist/index.html` is missing or older. A newer local `npm run build`
+takes precedence.
+
 `server/assets/player.singlefile.html` is a build artifact and is checked in on purpose:
 the Streamlit calibration app and the standalone export both need it, and teammates running
 the calibration tool should not need Node installed. **Rebuild and commit it whenever
@@ -398,12 +413,21 @@ cd web && npm run build:single
 ## Tests
 
 ```bash
-python -m pytest tests -q     # wire format, spec builder  (28)
-cd web && npm test            # decode, cursor, clock      (20)
+python -m pytest tests -q
+cd web && npm test
 ```
 
 The Python and TypeScript suites pin the two halves of the same wire format; if
 `server/encode.py` changes shape, `web/src/player/decode.ts` changes with it.
+
+### Pose filter verification
+
+With `notes/09-22/akit_26-09-23_00-15-02_baseline.wpilog`, the browser showed
+852 of 855 LeftCam poses accepted, with three velocity rejections. RightCam passed
+all 832. Timestamp counts were unavailable and displayed as dashes. A synthetic
+boundary case showed 1,260 of 1,300 rejected (96.9%). The checked-in UI passed
+the browser check. The test suites passed 85 web and 583 Python tests, with one
+Python test skipped because its Q24 log was unavailable.
 
 ## Known limits
 

@@ -117,3 +117,45 @@ def test_live_report_names_the_robot_mode(config_file, monkeypatch):
         assert client.get('/api/health/live').json()['meta']['robot'] == expected
     monkeypatch.setattr(live_nt, 'health_snapshot', lambda: {})
     assert client.get('/api/health/live').json()['meta']['robot'] is None
+
+
+def test_pose_filters_identical_in_health_and_vision(tmp_path, monkeypatch, config_file):
+    from core.log import Log
+
+    path = tmp_path / 'poses.wpilog'
+    path.touch()
+    log = Log(path, {
+        'Timestamp': [(0, 0), (1, 1), (2, 2)],
+        'Vision/RightCam/RawEstimatedPoses': [(0, [{'z': 1.49}])],
+        'RealOutputs/Vision/RightCam/AcceptedPoses': [(0, [])],
+        'RealOutputs/Vision/RightCam/RejectedBoundary': [(0, 1)],
+    })
+    monkeypatch.setattr(main, 'LOG_ROOT', tmp_path)
+    monkeypatch.setattr(main, '_load_log', lambda _: log)
+    health = client.get('/api/health/log', params={'path': path.name}).json()
+    vision = client.get('/api/vision-insights', params={'log': path.name}).json()
+    assert health['pose_filters'] == vision['pose_filters']
+    assert health['pose_filters'][0]['boundary'] == 2
+
+
+@pytest.mark.parametrize('local_time,bundled', [(None, True), (100, True), (300, False)])
+def test_web_entry_after_pull(tmp_path, monkeypatch, local_time, bundled):
+    import os
+    from fastapi import FastAPI
+
+    asset = tmp_path / 'player.singlefile.html'
+    asset.write_text('checked in')
+    os.utime(asset, (200, 200))
+    dist = tmp_path / 'dist'
+    if local_time:
+        dist.mkdir()
+        index = dist / 'index.html'
+        index.write_text('local')
+        os.utime(index, (local_time, local_time))
+    monkeypatch.setattr(main, 'app', FastAPI())
+    monkeypatch.setattr(main, '_BUNDLE', asset)
+    monkeypatch.setattr(main, '_DIST', dist)
+    monkeypatch.setattr(main, 'LOG_ROOT', tmp_path)
+    monkeypatch.setattr(main, '_vision_static', None)
+    main._register_static_mounts()
+    assert TestClient(main.app).get('/?view=health').text == ('checked in' if bundled else 'local')

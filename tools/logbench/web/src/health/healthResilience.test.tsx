@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { LogSelectionProvider } from '../logpicker/LogSelection';
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -124,7 +125,7 @@ it('renders the real Health Check with null camera telemetry and reports poll fa
     if (String(url) === '/api/health/live') return failing ? json({ detail: 'Live robot unavailable' }, 500) : json(report());
     return json({});
   }));
-  await render(<HealthCheckPage />);
+  await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   const input = host.querySelector<HTMLInputElement>('input[placeholder="Team number or IP address"]')!;
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1405');
@@ -170,7 +171,7 @@ it('does not reconnect or restart polling when a cancelled connect response arri
 
 it('shows auxiliary-load and unexpected async errors above usable page controls', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => json(null)));
-  await render(<HealthCheckPage />);
+  await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   expect(host.querySelector('[role=alert]')!.textContent).toContain('Invalid log list');
   expect(host.textContent).toContain('Connect');
   await act(async () => { window.dispatchEvent(new ErrorEvent('error', { message: 'unexpected callback failure' })); });
@@ -222,7 +223,7 @@ it('holds connection/camera state and open sections through alternating NT gaps'
     }
     return json({});
   }));
-  await render(<HealthCheckPage />);
+  await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   const input = host.querySelector<HTMLInputElement>('input[placeholder="Team number or IP address"]')!;
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1405');
@@ -252,4 +253,20 @@ it('holds connection/camera state and open sections through alternating NT gaps'
   expect(host.querySelector('[role=alert]')!.textContent).toContain('NetworkTables connection');
   expect(host.querySelector('.health__notification--live')).toBe(panel);
   expect(host.querySelector('.pit-dot--on')).not.toBeNull(); // explicitly showing retained readings
+});
+
+it('shows the selected log’s pose filters without relying on health check configuration', async () => {
+  window.history.replaceState({}, '', '/?view=health&log=sample.wpilog');
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
+    if (url === '/api/logs') return json({ logs: [] });
+    if (url === '/api/metric-catalog') return json({ severity: [] });
+    return json({ kind: 'log', sections: [], pose_filters: [
+      { camera: 'RightCam', raw: 10, accepted: 1, boundary: 9 },
+    ] });
+  }));
+  await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
+  expect(host.querySelector('.pose-filters')?.textContent).toContain('90%');
+  await click('Live robot');
+  expect(host.querySelector('.pose-filters')).toBeNull();
+  localStorage.removeItem('logbench.log');
 });

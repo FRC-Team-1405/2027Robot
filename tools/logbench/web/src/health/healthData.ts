@@ -1,3 +1,4 @@
+import { parsePoseFilters } from '../vision/PoseFilters';
 // Runtime validation at the API boundary. TypeScript types alone do not validate JSON.
 import type { CameraReading, LiveSnapshot } from '../pit/types';
 import { FACTOR_FIELDS } from '../pit/types';
@@ -66,7 +67,7 @@ export function parseHealthReport(body: unknown): Parsed<HealthReport> {
   const verdict = total.fail ? 'fail' : total.warn ? 'warn' : total.nodata ? 'incomplete' : total.ok || total.na ? 'ok' : 'empty';
   const meta = data.meta == null ? {} : object(data.meta);
   return { warnings, value: {
-    kind: data.kind, sections, counts: total, verdict, connected: data.connected === true,
+    kind: data.kind, pose_filters: parsePoseFilters(data.pose_filters), sections, counts: total, verdict, connected: data.connected === true,
     config_errors: Array.isArray(data.config_errors) ? data.config_errors.filter((v): v is string => typeof v === 'string') : [],
     meta: { log: text(meta.log), duration: numeric(meta.duration) ?? undefined, topics: numeric(meta.topics) ?? undefined,
       robot: meta.robot === 'auto' || meta.robot === 'teleop' || meta.robot === 'disabled' ? meta.robot : null,

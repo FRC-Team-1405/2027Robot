@@ -7,6 +7,8 @@ Intervals are half open [lo, hi); timestamps refer to robot receipt/logging time
 """
 from bisect import bisect_left, bisect_right
 import math
+import re
+from statistics import median
 
 from . import signals as sig
 
@@ -48,6 +50,7 @@ def events(run, camera):
                         'Pose-array record counts alone can undercount unchanged measurements.')
     raw_at, accepted_at = _reader(raw), _reader(accepted)
     result = {
+        'times': times,
         'generated': [(t, len(raw_at(t, []) or [])) for t in times] if raw is not None else None,
         'accepted': [(t, len(accepted_at(t, []) or [])) for t in times] if accepted is not None else None,
         'available': bool(cycles) or capture is not None,
@@ -59,6 +62,97 @@ def events(run, camera):
         warnings.append('Accepted-pose arrays are missing; accepted throughput is unavailable.')
     run.cache[key] = result
     return result
+
+
+FILTERS = ('Timestamp', 'Ambiguity', 'Boundary', 'Velocity')
+
+
+def pose_filters(run):
+    """Actual filter decisions, counted once per robot loop in the selected interval.
+
+    Never reapply today's thresholds to old logs. AKit writes changes only, including
+    the scalar rejection counters. A missing counter is unknown unless its pose
+    array is available. When counters exist, don't also count the pose arrays.
+    """
+    signals = run.log.signals
+    cameras = set(run.log.cameras())
+    # Health and accepted poses can both be absent for a failing camera.
+    for key in signals:
+        match = re.fullmatch(r'(?:RealOutputs/)?Vision/([^/]+)/(?:RawEstimatedPoses|'
+                             r'AcceptedPoses|ResultsPerLoop|Rejected(?:Timestamp|Ambiguity|Boundary|Velocity)(?:Poses)?)',
+                             key, re.I)
+        if match:
+            cameras.add(match[1])
+    rows = []
+    for name in sorted(cameras, key=str.casefold):
+        data = events(run, name)
+        times = data['times']
+        start, end = bisect_left(times, run.window.lo), bisect_left(times, run.window.hi)
+        ticks = times[start:end]
+
+        def channel(suffix):
+            return sig.find_signal(signals, f'Vision/{name}/{suffix}')
+
+        def count(key, fallback=None):
+            series = channel(key)
+            arrays = not series and fallback is not None
+            if arrays:
+                series = channel(fallback)
+            if not series or not ticks:
+                return None
+            at = _reader(series)
+            total = 0
+            for t in ticks:
+                v = at(t)
+                if arrays and isinstance(v, (list, tuple)):
+                    total += len(v)
+                elif not arrays and isinstance(v, (float, int)) and v >= 0 and math.isfinite(v) and int(v) == v:
+                    total += int(v)
+                else:
+                    return None
+            return total
+
+        def poses(kind):
+            series = data[kind]
+            if not series or not ticks:
+                return None
+            return sum(n for _, n in series[start:end])
+
+        raw = poses('generated')
+        if raw is None:
+            raw = count('ResultsPerLoop')
+        row = {'camera': name, 'raw': raw, 'accepted': poses('accepted')}
+        for reason in FILTERS:
+            key = 'Rejected' + reason
+            row[reason.lower()] = count(key, key + 'Poses')
+
+        # Raw geometry gives a clue about boundary failures, without attributing
+        # a particular rejection to height (the same check also tests X and Y).
+        raw_at = _reader(channel('RawEstimatedPoses'))
+        ambiguity_at = _reader(channel('RawAmbiguities'))
+        heights, rolls, ambiguities = [], [], []
+        for t in ticks:
+            for pose in raw_at(t) or []:
+                z = pose.get('z') if isinstance(pose, dict) else None
+                if isinstance(z, (float, int)) and math.isfinite(z):
+                    heights.append(z)
+                if isinstance(pose, dict):
+                    q = [pose.get(k) for k in ('qw', 'qx', 'qy', 'qz')]
+                    if all(isinstance(v, (int, float)) and math.isfinite(v) for v in q) and any(q):
+                        w, x, y, z = q
+                        # Magnitude keeps +179 and -179 degrees from cancelling.
+                        rolls.append(abs(math.degrees(math.atan2(2*(w*x + y*z), w*w - x*x - y*y + z*z))))
+            values = ambiguity_at(t)
+            if not isinstance(values, (list, tuple)):
+                continue
+            for value in values:
+                if isinstance(value, (float, int)) and value >= 0 and math.isfinite(value):
+                    ambiguities.append(value)
+        row['median_z'] = median(heights) if heights else None
+        row['median_abs_roll'] = median(rolls) if rolls else None
+        row['median_ambiguity'] = median(ambiguities) if ambiguities else None
+        rows.append(row)
+    return rows
 
 
 class Counts:
@@ -217,7 +311,7 @@ def analyze(run, rolling_sec=1.0, tracking_gap_sec=DEFAULT_TRACKING_GAP_SEC):
         cameras.append({'camera': camera, **summary(run, camera),
                         'fps_mean': fps_mean, 'tracking': tracking(run, camera, tracking_gap_sec),
                         'multitag_health_pct': run.metric('multitag_pct', camera), 'series': rows})
-    return {'log': run.log.path.name,
+    return {'log': run.log.path.name, 'pose_filters': pose_filters(run),
             'window': {'lo': lo - log_lo, 'hi': hi - log_lo, 'duration': hi - lo},
             'rolling_sec': rolling_sec, 'tracking_gap_sec': tracking_gap_sec, 'cameras': cameras,
             'tracking': tracking(run, None, tracking_gap_sec),

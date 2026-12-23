@@ -175,3 +175,45 @@ def test_analyze_reports_tracking_per_camera_and_rejects_bad_gap():
     assert report['tracking']['coverage_pct'] == pytest.approx(30.0)
     with pytest.raises(ValueError):
         analyze(r, 1.0, 0)
+
+
+def test_filter_counts_reconstruct_batches_and_clip_to_window():
+    s = signals()
+    s.update({
+        'Vision/Left/RawEstimatedPoses': [(0, [dict(z=1.49, qw=0, qx=1, qy=0, qz=0)] * 2)],
+        'Vision/Left/RawAmbiguities': [(0, [-1, .35])],
+        'RealOutputs/Vision/Left/RejectedTimestamp': [(0, 0)],
+        'RealOutputs/Vision/Left/RejectedAmbiguity': [(0, 0), (1.5, 1)],
+        'RealOutputs/Vision/Left/RejectedBoundary': [(0, 1), (1.5, 0)],
+        'RealOutputs/Vision/Left/RejectedBoundaryPoses': [(0, [{}])],  # never double-count
+        'RealOutputs/Vision/Left/RejectedVelocityPoses': [(0, []), (2, [{}])],
+    })
+    [c] = analyze(run(s, 1, 2))['pose_filters']
+    assert c == dict(camera='Left', raw=20, accepted=10, timestamp=0, ambiguity=5,
+                     boundary=5, velocity=0, median_z=1.49, median_abs_roll=180, median_ambiguity=.35)
+
+
+def test_filter_partial_camera_no_counter_and_no_clock():
+    from core.throughput import pose_filters
+
+    s = signals()
+    s['Vision/RightCam/RawEstimatedPoses'] = [(0, [{'z': float('nan')}])]
+    s['Vision/RightCam/RejectedVelocity'] = [(0, 1)]
+    s['Vision/RightCam/RawTimestampsSec'] = [(1, [1]), (2, []), (3, [3])]
+    del s['/Timestamp']
+    left, right = pose_filters(run(s))
+    assert left['raw'] is None and left['accepted'] is None
+    assert right['raw'] == right['velocity'] == 2
+    assert right['accepted'] is right['boundary'] is right['median_z'] is None
+
+
+def test_filter_legacy_counts_and_empty_log():
+    from core.throughput import pose_filters
+
+    assert pose_filters(run({})) == []
+    s = {'Timestamp': [(0, 0), (1, 1)], 'Vision/Front/ResultsPerLoop': [(0, 2.)],
+         'Vision/Front/RejectedVelocityPoses': [(0, [{}, {}])],
+         'Vision/Front/AcceptedPoses': [(0, [])]}
+    [c] = pose_filters(run(s, 0, 1))
+    assert c['raw'] == c['velocity'] == 2
+    assert c['accepted'] == 0 and c['timestamp'] is None

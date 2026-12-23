@@ -1,3 +1,4 @@
+import type { PoseFilterCamera } from '../vision/PoseFilters';
 // Shape of GET /api/health/log and /api/health/live (server/health/engine.py's report).
 
 export type Status = 'ok' | 'warn' | 'fail' | 'nodata' | 'na';
@@ -55,6 +56,7 @@ export interface Section {
 }
 
 export interface HealthReport {
+  pose_filters?: PoseFilterCamera[];
   kind: 'live' | 'log';
   verdict: Verdict;
   counts: Counts;

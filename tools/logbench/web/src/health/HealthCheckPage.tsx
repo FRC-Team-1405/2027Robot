@@ -29,6 +29,7 @@ import {
 } from './healthView';
 import type { CheckRow, Counts, HealthReport, Section, Status } from './types';
 import { useLiveReport, useLogReport } from './useHealthReport';
+import { PoseFilters } from '../vision/PoseFilters';
 import './health.css';
 
 const DEFAULT_ROOT_TABLE = 'AdvantageKit';
@@ -148,11 +149,7 @@ function HealthCheckContent() {
         {(listError || catalogError) && <button className="health__btn" onClick={() => { setAuxRetry((v) => v + 1); void refreshLogs(); }}>Retry page data</button>}
         {renderErrors.length > 0 && <button className="health__btn" onClick={() => setRenderErrors([])}>Dismiss page errors</button>}
       </div>}
-      <p className="health__hint">
-        {mode === 'live'
-          ? 'Connect to the robot in the pits and scan for anything that is not green. Enable and disable the robot to see how it behaves under load: a row that goes red keeps a note even after it recovers, until you press Reset.'
-          : 'Run the same checks over a finished match and see what stands out. Rows show the worst reading in the log, and when it happened.'}
-      </p>
+      {mode === 'live' && <p className="health__hint">Live checks retain the worst reading until reset.</p>}
 
       {mode === 'live' ? (
         <div className="health__connect">
@@ -224,6 +221,12 @@ function HealthCheckContent() {
       )}
       {mode === 'log' && !report && !logReport.error && logReport.loading && (
         <div className="health__empty">Reading the log and running the checks…</div>
+      )}
+
+      {mode === 'log' && report?.pose_filters && (
+        <HealthBoundary label="Pose filters" resetKey={report} onError={notify}>
+          <PoseFilters rows={report.pose_filters} link />
+        </HealthBoundary>
       )}
 
       {report && report.sections.length > 0 && (

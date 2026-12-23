@@ -3,6 +3,7 @@ import { LogSide } from '../compare/LogSide';
 import type { ManualWindow, Mode } from '../compare/types';
 import { useLogSelection } from '../logpicker/LogSelection';
 import { OrderNotice } from '../loader/OrderNotice';
+import { PoseFilters, parsePoseFilters } from './PoseFilters';
 import './vision.css';
 
 type Point = { t: number; generated: number | null; accepted: number | null; acceptance: number | null; multitag: number | null };
@@ -19,6 +20,7 @@ type Camera = {
   source: string; warnings: string[]; series: Point[]; tracking: Tracking;
 };
 type Report = {
+  pose_filters?: unknown;
   log: string; window: { lo: number; hi: number; duration: number }; rolling_sec: number; tracking_gap_sec: number;
   tracking: Tracking; cameras: Camera[]; notes: string[]; order?: { n_late: number; late_pct: number; max_late_ms: number } | null;
 };
@@ -238,7 +240,6 @@ export function VisionInsightsPage() {
   const totals = result ? result.map(r => r && r.cameras.length > 1 ? robotSummary(r) : undefined) : [];
   return <main className="vision-insights">
     <h1>Vision Insights</h1>
-    <p>Measure how many generated and accepted poses each camera delivers. Compare the same section of repeated runs alongside acceptance and multi-tag quality.</p>
     <div className="vision-controls">
       <label>Interval <select value={mode} onChange={e => setMode(e.target.value as Mode)}><option value="whole">Whole log</option><option value="auto">Autonomous (longest span)</option><option value="teleop">Teleop (longest span)</option><option value="disabled">Disabled (longest span)</option></select></label>
       <label>Rolling window <select value={rolling} onChange={e => setRolling(Number(e.target.value))}>{[1, 3, 5].map(n => <option value={n} key={n}>{n} second{n > 1 ? 's' : ''}</option>)}</select></label>
@@ -254,6 +255,8 @@ export function VisionInsightsPage() {
     {result && <>
       <div className="vision-controls">{result.map((r, i) => r && <div key={i}><strong>{i ? 'B' : 'A'}: {r.log}</strong><p>{r.window.lo.toFixed(2)}–{r.window.hi.toFixed(2)}s · {r.window.duration.toFixed(2)}s selected</p><OrderNotice order={r.order} /></div>)}</div>
       {result[1] && Math.abs(result[0].window.duration - result[1].window.duration) > 0.1 && <p className="warning">Intervals have different lengths. Compare average rates; pose totals also reflect duration. The longer trace continues after the shorter one ends.</p>}
+      {result.map((r, i) => r && <PoseFilters key={i} rows={parsePoseFilters(r.pose_filters)}
+        label={comparing ? (i ? 'B' : 'A') : undefined} />)}
       {cameras.length === 0 && <p>No camera pose signals found in this log. Open an AdvantageKit vision log with pose inputs and outputs.</p>}
       {cameras.length > 0 && <>
         <section className="vision-overview">

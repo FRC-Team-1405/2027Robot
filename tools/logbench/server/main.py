@@ -54,6 +54,7 @@ from core.log import Log
 from core.metrics import METRICS
 from core import signals as sig
 from core import throughput
+from core.runs import Run
 from core.severity import BANDS as SEVERITY_BANDS
 from health import config as health_config
 from health import engine as health_engine
@@ -69,6 +70,7 @@ from vision_analyzer.parser import parse_wpilog
 
 _HERE = pathlib.Path(__file__).resolve().parent
 _DIST = _HERE.parent / 'web' / 'dist'
+_BUNDLE = _HERE / 'assets' / 'player.singlefile.html'
 
 app = FastAPI(title='Logbench')
 # The spec payload is mostly repeated small integers (see encode.py) and compresses
@@ -516,6 +518,7 @@ def health_for_log(path: str = Query(..., description='log path relative to the 
     coverage_rows = vision_coverage.for_log(p, log_.mode_spans(), lo, log_.cameras())
     coverage_rows += nt_clients.for_log(log_.signals, log_.mode_spans(), lo)
     report = health_engine.evaluate(specs_, source, extra_rows=coverage_rows)
+    report['pose_filters'] = throughput.pose_filters(Run.whole(log_))
     report['config_errors'] = errors
     report['meta'] = {
         'log': path, 'duration': hi - lo,
@@ -1026,7 +1029,14 @@ def _register_static_mounts() -> None:
     _vision_static = StaticFiles(directory=str(LOG_ROOT))
     app.mount('/vision-video', _vision_static, name='vision-video')
 
-    if _DIST.exists():
+    # Without an embedded replay the single-file build runs the full app.
+    # A fresh pull can supersede an older, ignored web/dist on the laptop.
+    index = _DIST / 'index.html'
+    if _BUNDLE.is_file() and (not index.is_file() or _BUNDLE.stat().st_mtime_ns > index.stat().st_mtime_ns):
+        @app.get('/', include_in_schema=False)
+        def _web_app() -> FileResponse:
+            return FileResponse(_BUNDLE, media_type='text/html', headers={'Cache-Control': 'no-cache'})
+    elif index.is_file():
         app.mount('/', StaticFiles(directory=str(_DIST), html=True), name='web')
     else:
         @app.get('/')
