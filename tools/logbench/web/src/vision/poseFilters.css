@@ -53,3 +53,4 @@
   .pf-raw > div { gap: 4px; }
   .pf-totals strong { font-size: 19px; }
 }
+.pf-camera h3 small { display: inline-block; margin-left: 12px; }

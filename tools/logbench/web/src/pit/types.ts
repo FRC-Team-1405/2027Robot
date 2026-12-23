@@ -19,6 +19,7 @@ export interface CameraReading {
 }
 
 export interface LiveSnapshot {
+  pose_filters: import('../vision/PoseFilters').PoseFilterCamera[];
   nt_connected: boolean;
   lin_speed: number | null;
   ang_speed: number | null;

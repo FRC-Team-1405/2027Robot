@@ -66,8 +66,18 @@ function HealthCheckContent() {
 
   // Live robot
   const pit = usePitConnection();
-  const [server, setServer] = useState('');
+  const [server, setServer] = useState('1405');
   const [rootTable, setRootTable] = useState(DEFAULT_ROOT_TABLE);
+  // Only on entry. A deliberate Disconnect or a failed request leaves the
+  // address editable until the next entry. Cancel StrictMode's probe mount.
+  useEffect(() => {
+    if (mode !== 'live' || pit.status === 'connected' || pit.status === 'connecting') return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled && server.trim()) void pit.connect(server.trim(), rootTable);
+    });
+    return () => { cancelled = true; };
+  }, [mode]);
   const live = useLiveReport(mode === 'live' && pit.status === 'connected');
 
   // Finished log
@@ -109,6 +119,9 @@ function HealthCheckContent() {
   const hasCurrentEndpoint = Boolean((pit.snapshot && !pit.stale) || (live.report && !live.stale));
   const reconnecting = interrupted && !hasCurrentEndpoint;
 
+  const liveFilters = pit.snapshot?.pose_filters ?? [];
+  const missingFilters = Object.keys(pit.snapshot?.cameras ?? {}).filter(name =>
+    !liveFilters.some(c => c.camera === name));
   const cameras = pit.snapshot ? Object.entries(pit.snapshot.cameras) : [];
   const shownSections = useMemo(() => {
     if (!report) return [];
@@ -149,7 +162,7 @@ function HealthCheckContent() {
         {(listError || catalogError) && <button className="health__btn" onClick={() => { setAuxRetry((v) => v + 1); void refreshLogs(); }}>Retry page data</button>}
         {renderErrors.length > 0 && <button className="health__btn" onClick={() => setRenderErrors([])}>Dismiss page errors</button>}
       </div>}
-      {mode === 'live' && <p className="health__hint">Live checks retain the worst reading until reset.</p>}
+      {mode === 'live' && <p className="health__hint">Pose filters refresh every second. Other checks retain the worst reading until reset.</p>}
 
       {mode === 'live' ? (
         <div className="health__connect">
@@ -216,11 +229,20 @@ function HealthCheckContent() {
         </div>
       )}
 
-      {mode === 'live' && pit.status !== 'connected' && !report && (
+      {mode === 'live' && (pit.status === 'disconnected' || pit.status === 'error') && !report && (
         <div className="health__empty">Connect to the robot to see its health.</div>
       )}
       {mode === 'log' && !report && !logReport.error && logReport.loading && (
         <div className="health__empty">Reading the log and running the checks…</div>
+      )}
+
+      {liveSession && pit.snapshot && (
+        <HealthBoundary label="Live pose filters" resetKey={pit.snapshot} onError={notify}>
+          <PoseFilters rows={liveFilters} label={pit.stale ? 'Last reading' : 'Last 1 s'} cameras={pit.snapshot.cameras} />
+          {missingFilters.length > 0 && <p className="health__hint">
+            {missingFilters.join(', ')} · Waiting for pose filters. Check the robot is publishing Health/PoseFilters1s.
+          </p>}
+        </HealthBoundary>
       )}
 
       {mode === 'log' && report?.pose_filters && (

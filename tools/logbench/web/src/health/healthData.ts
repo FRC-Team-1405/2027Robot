@@ -101,6 +101,6 @@ export function parseLiveSnapshot(body: unknown): Parsed<LiveSnapshot> {
       } as CameraReading;
     } catch { warnings.push(`Camera ${name} returned invalid data. Other cameras are still shown.`); }
   }
-  return { warnings, value: { nt_connected: data.nt_connected === true, lin_speed: numeric(data.lin_speed),
+  return { warnings, value: { pose_filters: parsePoseFilters(data.pose_filters), nt_connected: data.nt_connected === true, lin_speed: numeric(data.lin_speed),
     ang_speed: numeric(data.ang_speed), cross_score: numeric(data.cross_score), cross_reason: text(data.cross_reason), cameras } };
 }

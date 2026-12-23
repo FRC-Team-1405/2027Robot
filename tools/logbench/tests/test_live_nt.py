@@ -78,6 +78,9 @@ class FakeInst:
     def getStringTopic(self, path):
         return self._topic(path, '')
 
+    def getDoubleArrayTopic(self, path):
+        return self._topic(path, [])
+
     def getIntegerArrayTopic(self, path):
         return self._topic(path, [])
 
@@ -329,3 +332,21 @@ def test_vision_topic_names_match_what_the_robot_logs():
     assert '/AdvantageKit/Vision/Left/Connected' in inst.topics
     assert '/AdvantageKit/Vision/Left/CurrentFps' in inst.topics
     assert '/AdvantageKit/Vision/Left/VisibleTagIds' in inst.topics
+
+
+def test_live_pose_filters_use_fresh_atomic_window_without_double_counting():
+    import json
+    inst = FakeInst()
+    nt = _fake_ntcore(inst)
+    live_nt.connect('1405', _ntcore=nt)
+    assert live_nt.read()['pose_filters'] == []
+    nt._now = lambda: 200_000
+    _set(inst, 'RightCam', 'PoseFilters1s', [1, 30, 0, 0, 1, 29, 0, 1.49, 179.5, float('nan')])
+    for _ in range(2):
+        snapshot = live_nt.read()
+        json.dumps(snapshot, allow_nan=False)
+        assert snapshot['pose_filters'] == [dict(camera='RightCam', raw=30, accepted=0,
+            timestamp=0, ambiguity=1, boundary=29, velocity=0, median_z=1.49,
+            median_abs_roll=179.5, median_ambiguity=None)]
+    nt._now = lambda: 2_000_000
+    assert live_nt.read()['pose_filters'] == []

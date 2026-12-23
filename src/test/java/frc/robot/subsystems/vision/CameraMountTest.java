@@ -19,6 +19,6 @@ class CameraMountTest {
             assertEquals(0, forward.rotateBy(camera.transform().getRotation()).getDistance(forward), 1e-9);
         }
         assertEquals(-1, left.rotateBy(inner.transform().getRotation()).getY(), 1e-9);
-        assertEquals(1, left.rotateBy(outer.transform().getRotation()).getZ(), 1e-9);
+        assertEquals(-1, left.rotateBy(outer.transform().getRotation()).getZ(), 1e-9);
     }
 }

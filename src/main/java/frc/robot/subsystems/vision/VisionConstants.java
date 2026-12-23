@@ -45,7 +45,7 @@ public class VisionConstants {
                                                         // Distortion: [k1, k2, p1, p2, k3, k4, k5, k6]
                                                         new double[] { -0.036, 0.019, 0, 0, 0.021, 0.002, 0, -0.001 })),
                         
-                        // Outer Arducam. Positive roll maps camera left (+Y) to robot up (+Z).
+                        // Outer Arducam. Negative roll maps camera left (+Y) to robot down (-Z).
                         new CameraConfig(
                                         "RightCam",
                                         1.0,
@@ -53,7 +53,7 @@ public class VisionConstants {
                                                         new Translation3d(Units.inchesToMeters(2.0),
                                                                         Units.inchesToMeters(-8.5),
                                                                         Units.inchesToMeters(29.25)),
-                                                        new Rotation3d(Units.degreesToRadians(90), 0, 0)),
+                                                        new Rotation3d(Units.degreesToRadians(-90), 0, 0)),
                                         new CameraIntrinsics(
                                                         1280.0, // width: horizontal/X pixels
                                                         800.0, // height: vertical/Y pixels

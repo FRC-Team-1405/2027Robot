@@ -102,8 +102,13 @@ def pose_filters(run):
                 return None
             at = _reader(series)
             total = 0
-            for t in ticks:
+            for index, t in enumerate(ticks, start):
                 v = at(t)
+                # AKit may emit startup timestamps before Vision's first loop.
+                # Only skip a missing filter value when no raw poses existed.
+                if (v is None and fallback and data['generated'] and
+                        data['generated'][index][1] == 0 and t < series[0][0]):
+                    continue
                 if arrays and isinstance(v, (list, tuple)):
                     total += len(v)
                 elif not arrays and isinstance(v, (float, int)) and v >= 0 and math.isfinite(v) and int(v) == v:

@@ -1,3 +1,4 @@
+import type { CameraReading } from '../pit/types';
 import './poseFilters.css';
 
 const stages = [
@@ -73,7 +74,7 @@ function RawPose({ c }: { c: PoseFilterCamera }) {
   </div>;
 }
 
-function CameraSummary({ c }: { c: PoseFilterCamera }) {
+function CameraSummary({ c, reading }: { c: PoseFilterCamera; reading?: CameraReading }) {
   const { raw, accepted } = c;
   const p = rate(accepted, raw);
   const unknown = difference(c);
@@ -82,7 +83,8 @@ function CameraSummary({ c }: { c: PoseFilterCamera }) {
   const status = inconsistent ? 'Conflicting counts' : raw === 0 ? 'No raw poses'
     : p == null ? 'Rate unavailable' : percent(p) + ' accepted';
   return <article className="pf-camera">
-    <h3>{c.camera}</h3>
+    <h3>{c.camera}{reading && <small>{!reading.connected ? 'Disconnected'
+      : reading.visible_tag_ids.length ? 'Tags ' + reading.visible_tag_ids.join(', ') : 'No tags in view'}</small>}</h3>
     <div className="pf-totals">
       <strong className={p === 0 && !inconsistent ? 'pf-bad' : ''}>{status}</strong>
       {raw !== 0 && <span>{amount(accepted)} of {amount(raw)} poses</span>}
@@ -105,7 +107,7 @@ function CameraSummary({ c }: { c: PoseFilterCamera }) {
               {share != null && ' (' + percent(share) + ')'}
             </div>;
           })}
-          {unknown != null && unknown > 0 && <div>Unattributed rejections · {amount(unknown)}</div>}
+          {unknown != null && unknown > 0 && <div>Unattributed rejections · {amount(unknown)} — {stages.some(([key]) => c[key] == null) ? 'Incomplete filter data' : 'Counts do not match'}</div>}
           {!losses.length && unknown == null && 'Rejection total unavailable'}
         </>}
     </div>
@@ -113,7 +115,7 @@ function CameraSummary({ c }: { c: PoseFilterCamera }) {
   </article>;
 }
 
-export function PoseFilters({ rows, label, link }: { rows: PoseFilterCamera[]; label?: string; link?: boolean }) {
+export function PoseFilters({ rows, label, link, cameras }: { rows: PoseFilterCamera[]; cameras?: Record<string, CameraReading>; label?: string; link?: boolean }) {
   if (!rows.length) return null;
   const unattributed = rows.some(c => (difference(c) ?? 0) > 0);
   return <section className="pose-filters" aria-label="Camera pose filters">
@@ -122,7 +124,7 @@ export function PoseFilters({ rows, label, link }: { rows: PoseFilterCamera[]; l
       {link && <a href="?view=vision">Select interval</a>}
     </header>
     <div className="pf-cameras">
-      {rows.map(c => <CameraSummary key={c.camera} c={c} />)}
+      {rows.map(c => <CameraSummary key={c.camera} c={c} reading={cameras?.[c.camera]} />)}
     </div>
     <details>
       <summary>Filter breakdown and limits</summary>

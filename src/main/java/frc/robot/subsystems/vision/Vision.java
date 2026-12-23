@@ -65,6 +65,7 @@ public class Vision extends SubsystemBase {
     private final List<Deque<TimestampedScalar>> recentHealthFps;
     private final List<Deque<TimestampedScalar>> recentHealthLatencies;
     private final List<Deque<TimestampedCounts>> recentHealthAcceptance;
+    private final PoseFilterWindow[] filterWindows;
     private final List<Deque<TimestampedFlag>> recentMultiTagFlags;
 
     private final Timer timerSinceLastSample = new Timer();
@@ -106,6 +107,8 @@ public class Vision extends SubsystemBase {
         this.recentHealthFps = new ArrayList<>(ios.length);
         this.recentHealthLatencies = new ArrayList<>(ios.length);
         this.recentHealthAcceptance = new ArrayList<>(ios.length);
+        filterWindows = new PoseFilterWindow[ios.length];
+        Arrays.setAll(filterWindows, i -> new PoseFilterWindow());
         this.recentMultiTagFlags = new ArrayList<>(ios.length);
         this.solverComparisons = new PoseSolverComparison[ios.length];
         if (Logger.hasReplaySource()) {
@@ -303,6 +306,7 @@ public class Vision extends SubsystemBase {
                 double ts = inputs[i].rawTimestampsSec[j];
                 double ambiguity = inputs[i].rawAmbiguities[j];
                 int tagCount = inputs[i].rawTagCountsPerResult[j];
+                filterWindows[i].observe(healthNow, pose3d, ambiguity, tagCount);
                 double sumArea = inputs[i].rawSumTagAreas[j];
                 double avgDist = inputs[i].rawAvgDistancesMeters[j];
                 double pixelOffset = inputs[i].rawAvgNormalizedPixelOffsets[j];
@@ -449,6 +453,9 @@ public class Vision extends SubsystemBase {
 
             // Derived metrics — viewable natively in AdvantageScope Line Graph / Statistics
             int rawCount = inputs[i].rawEstimatedPoses.length;
+            double[] summary = filterWindows[i].finish(healthNow, rawCount, acceptedPoses.size(),
+                    rejTimestamp, rejAmbiguity, rejBoundary, rejVelocity);
+            if (summary != null) Logger.recordOutput("Vision/" + name + "/Health/PoseFilters1s", summary);
             Logger.recordOutput("Vision/" + name + "/ResultsPerLoop", (double) rawCount);
             double acceptanceRatePercent = rawCount > 0 ? 100.0 * acceptedPoses.size() / rawCount : 0.0;
             Logger.recordOutput("Vision/" + name + "/AcceptanceRatePercent", acceptanceRatePercent);

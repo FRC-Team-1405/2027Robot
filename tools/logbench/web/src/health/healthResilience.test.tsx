@@ -121,17 +121,18 @@ it('renders the real Health Check with null camera telemetry and reports poll fa
   vi.stubGlobal('fetch', vi.fn(async (url) => {
     if (String(url) === '/api/logs') return json({ logs: [] });
     if (String(url) === '/api/metric-catalog') return json({ severity: [] });
-    if (String(url) === '/api/live/snapshot') return json({ nt_connected: true, cameras: { Right: { current_fps: null, health_score: null, visible_tag_ids: null } } });
+    if (String(url) === '/api/live/snapshot') return json({ nt_connected: true, pose_filters: [
+      { camera: 'Right', raw: 25, accepted: 0, boundary: 25, median_abs_roll: 179.5 },
+    ], cameras: { Right: { current_fps: null, health_score: null, visible_tag_ids: null } } });
     if (String(url) === '/api/health/live') return failing ? json({ detail: 'Live robot unavailable' }, 500) : json(report());
     return json({});
   }));
   await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   const input = host.querySelector<HTMLInputElement>('input[placeholder="Team number or IP address"]')!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1405');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await click('Connect');
+  expect(input.value).toBe('1405');
+  expect(fetch).toHaveBeenCalledWith('/api/live/connect?server=1405&root_table=AdvantageKit', expect.objectContaining({ method: 'POST' }));
+  expect(host.querySelector('.pose-filters')?.textContent).toContain('Boundary (XY / Z) rejected 25');
+  expect(host.querySelector('.pose-filters')?.textContent).toContain('Upside down');
   expect(host.textContent).toContain('n/a fps'); expect(host.textContent).toContain('CPU load');
   failing = true; await tick(1000);
   expect(host.querySelector('[role=alert]')).toBeNull();
@@ -173,7 +174,7 @@ it('shows auxiliary-load and unexpected async errors above usable page controls'
   vi.stubGlobal('fetch', vi.fn(async () => json(null)));
   await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   expect(host.querySelector('[role=alert]')!.textContent).toContain('Invalid log list');
-  expect(host.textContent).toContain('Connect');
+  expect(host.textContent).toContain('Disconnect');
   await act(async () => { window.dispatchEvent(new ErrorEvent('error', { message: 'unexpected callback failure' })); });
   expect(host.querySelector('[role=alert]')!.textContent).toContain('unexpected callback failure');
   vi.stubGlobal('fetch', vi.fn(async (url) => json(String(url) === '/api/logs' ? { logs: [] } : { severity: [] })));
@@ -225,11 +226,8 @@ it('holds connection/camera state and open sections through alternating NT gaps'
   }));
   await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   const input = host.querySelector<HTMLInputElement>('input[placeholder="Team number or IP address"]')!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1405');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await click('Connect');
+  expect(input.value).toBe('1405');
+  expect(fetch).toHaveBeenCalledWith('/api/live/connect?server=1405&root_table=AdvantageKit', expect.objectContaining({ method: 'POST' }));
   const panel = host.querySelector('.health__notification--live')!;
   const section = host.querySelector('.health__section-head')!;
   expect(section.getAttribute('aria-expanded')).toBe('true');
@@ -266,7 +264,9 @@ it('shows the selected log’s pose filters without relying on health check conf
   }));
   await render(<LogSelectionProvider><HealthCheckPage /></LogSelectionProvider>);
   expect(host.querySelector('.pose-filters')?.textContent).toContain('90%');
+  expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/live/connect'), expect.anything());
   await click('Live robot');
+  expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/live/connect?server=1405'), expect.anything());
   expect(host.querySelector('.pose-filters')).toBeNull();
   localStorage.removeItem('logbench.log');
 });

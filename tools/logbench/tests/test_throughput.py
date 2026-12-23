@@ -217,3 +217,15 @@ def test_filter_legacy_counts_and_empty_log():
     [c] = pose_filters(run(s, 0, 1))
     assert c['raw'] == c['velocity'] == 2
     assert c['accepted'] == 0 and c['timestamp'] is None
+
+
+def test_startup_ticks_before_vision_do_not_discard_rejection_counters():
+    from core.throughput import pose_filters
+    s = {'Timestamp': [(0, 0), (1, 1), (2, 2)],
+         'Vision/RightCam/RawEstimatedPoses': [(1, [dict(z=1.49)])],
+         'RealOutputs/Vision/RightCam/AcceptedPoses': [(1, [])],
+         'RealOutputs/Vision/RightCam/RejectedBoundary': [(1, 1)]}
+    [c] = pose_filters(run(s, 0, 3))
+    assert c['raw'] == c['boundary'] == 2
+    s['Vision/RightCam/RawEstimatedPoses'] = [(0, [dict(z=1.49)])]
+    assert pose_filters(run(s, 0, 3))[0]['boundary'] is None

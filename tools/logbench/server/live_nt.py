@@ -19,6 +19,7 @@ importing this file -- and therefore the rest of the server -- never fails just 
 NT4 server and no `ntcore` package available.
 """
 import collections
+import math
 import logging
 import re
 import threading
@@ -193,6 +194,7 @@ def connect(server: str, root_table: str = DEFAULT_ROOT_TABLE,
             _sub(f'{camera}/current_fps', 'getDoubleTopic', f'{base}/CurrentFps', 0.0)
             _sub(f'{camera}/visible_tag_ids', 'getIntegerArrayTopic', f'{base}/VisibleTagIds', [])
 
+            _sub(f'{camera}/pose_filters', 'getDoubleArrayTopic', f'{health_base}/PoseFilters1s', [])
             _sub(f'{camera}/health_score', 'getDoubleTopic', f'{health_base}/ScorePercent', float('nan'))
             _sub(f'{camera}/health_reason', 'getStringTopic', f'{health_base}/Reason', '')
             _sub(f'{camera}/health_stillness', 'getDoubleTopic', f'{health_base}/StillnessPercent', 0.0)
@@ -317,6 +319,21 @@ def _motion_score(camera_reading: dict) -> Optional[float]:
     return COMPOSITES['motion_score'].combine(values)
 
 
+def _pose_summary(camera, subscriber):
+    # PoseFilterWindow.finish emits one coherent rolling second, including a
+    # heartbeat, so overlapping HTTP polls never need to be added together.
+    packet = subscriber.get()
+    if len(packet) != 10 or _ntcore_mod._now() - subscriber.getLastChange() > 1_500_000:
+        return None
+    keys = ('raw', 'accepted', 'timestamp', 'ambiguity', 'boundary', 'velocity')
+    if not all(math.isfinite(v) and v >= 0 and int(v) == v for v in packet[1:7]):
+        return None
+    row = dict(zip(keys, map(int, packet[1:7])), camera=camera)
+    for key, value in zip(('median_z', 'median_abs_roll', 'median_ambiguity'), packet[7:]):
+        row[key] = value if math.isfinite(value) else None
+    return row
+
+
 def read() -> dict:
     """Snapshot the latest value of every subscribed topic, plus motion_score computed
     from them. {} if not connected."""
@@ -324,7 +341,8 @@ def read() -> dict:
         return {}
 
     def _get(key: str):
-        return _channels[key].subscriber.get()
+        value = _channels[key].subscriber.get()
+        return None if isinstance(value, float) and not math.isfinite(value) else value
 
     out: dict = {
         'nt_connected': _inst.isConnected(),
@@ -333,8 +351,12 @@ def read() -> dict:
         'cross_score': _get('cross/score'),
         'cross_reason': _get('cross/reason'),
         'cameras': {},
+        'pose_filters': [],
     }
     for camera in _cameras:
+        summary = _pose_summary(camera, _channels[f'{camera}/pose_filters'].subscriber)
+        if summary is not None:
+            out['pose_filters'].append(summary)
         reading = {
             'connected': _get(f'{camera}/connected'),
             'current_fps': _get(f'{camera}/current_fps'),

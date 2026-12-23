@@ -28,11 +28,18 @@ in PhotonVision. Verify any image rotation in the pipeline against the calibrati
 | PhotonVision name | Device on RightPi | Calibration | X, Y, Z from robot origin (inches) | Roll about forward X |
 |---|---|---|---|---|
 | LeftCam | ThriftyCam | 1600 × 1304 | 2, −6.75, 29.25 | 180° |
-| RightCam | Arducam | 1280 × 800 | 2, −8.5, 29.25 | +90° |
+| RightCam | Arducam | 1280 × 800 | 2, −8.5, 29.25 | −90° |
 
 Both mounts are on the robot's right. The table records the current software assumptions. Confirm the
-optical centers, zero pitch and yaw, and the sign of the Arducam roll on the robot. In WPILib, +90°
-roll maps camera left to robot up. A rotated dashboard preview alone does not establish the sign.
+optical centers, zero pitch and yaw, and the sign of the Arducam roll on the robot. In WPILib, −90°
+roll maps camera left to robot down. This correction assumes the inverted pose was recorded
+with +90° and unchanged PhotonVision image rotation. With a 29.25-inch mount, a 180° error
+can put the robot origin at twice that height (1.486 m).
+
+After deploying, open LogBench → Health Check → Live robot with both cameras seeing tag 10.
+Check for fresh poses, Z near 0 m, roll near 0°, and accepted poses on both cameras. Leave
+the boundary filter enabled. If RightCam still reads upside down, verify the deployed build,
+camera identity and PhotonVision image rotation before changing the transform again.
 
 1. Confirm the physical tag size, height and orientation. The deployed
    [field layout](../../../../src/main/deploy/2026-rebuilt-welded.json) puts tag 10 at

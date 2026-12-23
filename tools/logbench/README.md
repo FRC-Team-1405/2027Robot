@@ -329,7 +329,19 @@ come from the current robot code (|Z| ≤ 0.75 m and single-tag ambiguity < 0.20
 Low ambiguity cannot validate the mounting transform. Boundary combines field limits and height. A high boundary count with unusual Z or roll is a
 reason to check mounting. The single-tag median excludes the multi-tag sentinel. A dash means
 unavailable, and unattributed poses have no recorded outcome in the available counts.
-Live polling cannot reliably count individual robot loops, so this breakdown uses recorded logs.
+
+**Live robot** attempts team 1405 on entry. Disconnect to change the team or address.
+Deploy the matching robot build for live pose filters. Each camera publishes one rolling
+second of actual decisions and raw medians about five times per second under
+`/AdvantageKit/RealOutputs/Vision/<camera>/Health/PoseFilters1s`. LogBench replaces the
+previous snapshot on each poll. Reset clears latched checks independently of this window.
+The tag list is the latest reading. A missing or stale packet shows a waiting message.
+
+The double array contains FPGA time, raw, accepted, timestamp rejects, ambiguity rejects,
+boundary rejects, velocity rejects, median Z (m), median absolute roll (degrees) and median
+single-tag ambiguity. Empty medians use NaN on NT and null in JSON. Recorded logs continue
+to use per-loop channels. Startup loops without raw poses can precede the first filter
+counter. A missing counter during a raw observation still leaves attribution unknown.
 
 The **Health Check** tab (it replaced Pit Check) runs one configurable list of checks over either the live
 robot in the pits (NetworkTables) or a finished match log: vision, the Orange Pis and their recorders, the
@@ -439,6 +451,15 @@ Chromium verified the historical log on desktop and mobile and the expanded brea
 with simulated RightCam data (0 of 1,300 accepted, Z 1.49 m, roll 179.5°).
 The summary flagged the height and inversion while preserving the recorded split
 of 1,290 boundary and 10 ambiguity rejections.
+
+### Live verification
+
+The offline robot build passed, including the rolling window and synthetic inverted-mount
+tests. LogBench passed 88 web and 585 Python tests (Q24 log unavailable, one skip).
+Chromium against a local NT4 server verified a single automatic 1405 request redirected
+to loopback, both cameras seeing tag 10, 30 of 30 accepted on LeftCam, 24 boundary
+rejections on RightCam, expiry after publishing stopped, and manual disconnect.
+The physical mount still needs verification after deployment.
 
 ## Known limits
 
