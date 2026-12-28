@@ -1,0 +1,33 @@
+# Run plan: what does the CAN monitor cost the robot loop? (README.md next to this file)
+#
+# CAN_HEALTH_LOGGING is flipped by the experiment runner (no redeploy), off / on / off / on. From tools/exprunner:
+#   python -m exprunner doctor ../../docs/experiments/roborio/can-health/runs.toml
+#   python -m exprunner run    ../../docs/experiments/roborio/can-health/runs.toml
+#   python -m exprunner finish ../../docs/experiments/roborio/can-health/runs.toml
+#
+# Needs a robot code build that has the switch (ExperimentSwitches.java) deployed.
+
+experiment = "RIO-can-health-cost"
+kind = "robot"
+routine = "Teleop, sticks untouched, for 1 minute"
+
+[[runs]]
+id = "OFF1"
+what = "Switch off: the reference"
+switches = { CAN_HEALTH_LOGGING = false }
+prompt = "Close every dashboard except the Driver Station. Same battery for all four runs."
+
+[[runs]]
+id = "ON1"
+what = "Switch on"
+switches = { CAN_HEALTH_LOGGING = true }
+
+[[runs]]
+id = "OFF2"
+what = "Switch off again"
+switches = { CAN_HEALTH_LOGGING = false }
+
+[[runs]]
+id = "ON2"
+what = "Switch on again"
+switches = { CAN_HEALTH_LOGGING = true }

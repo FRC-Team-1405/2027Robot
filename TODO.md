@@ -34,6 +34,8 @@ robot experiment, run its `analyze.py` **before leaving the robot** and commit i
 - **Range experiment** (2 / 4 / 6 / 8 m): whether a finer image sees tags farther. Matters before spending
    effort on faster pipelines. Automated: `python -m exprunner run ../../docs/experiments/vision/pv-range/runs.toml`
    (from `tools/exprunner`). [detail](docs/experiments/vision/pv-range/README.md)
+- **CAN bus debugger**: trace the CAN wire into `tools/logbench/server/can_wiring.toml`, then check that the page finds a break made on
+   purpose, and what the monitor costs. [detail](docs/experiments/roborio/can-health/README.md)
 - **roboRIO loop overruns**: the four runs (switch off, on, off, on) were recorded on 11-21 but not analyzed. Find the logs (not in `logs/` on this
    machine), run `analyze.py --manifest`, write up the result. [detail](docs/experiments/roborio/loop-overruns/README.md)
 - **ThriftyCam on the robot (redo the 11-29 bench sweep)**: the bench Pi had no fan or regulated power, ran at 85-88 C and reset itself
@@ -64,7 +66,7 @@ it relies on isn't accurate enough; revisit after the camera-mount reference wor
 - **Remove feature switches once they're validated.** New robot-code changes go behind a switch in `ExperimentSwitches.java` until their
   cost is measured; the ones waiting are marked `VALIDATE-THEN-REMOVE` (search for it). Now: `RIO_PROCESS_CPU_LOGGING`,
   `VISION_RAW_RESULT_LOGGING`, `VISION_TRIG_SOLVE_FALLBACK` [pose-solver comparison], `IMU_ODOMETRY_LOGGING` [imu-vs-wheels],
-  `SLIP_AWARE_VISION_TRUST`, `DRIVE_ON_VISION_ONLY_POSE`, `DRIVE_ON_VISION_IMU_POSE`, `DRIVE_ON_HYBRID_POSE` [odometry shootout].
+  `SLIP_AWARE_VISION_TRUST`, `DRIVE_ON_VISION_ONLY_POSE`, `DRIVE_ON_VISION_IMU_POSE`, `DRIVE_ON_HYBRID_POSE` [odometry shootout], `CAN_HEALTH_LOGGING` [can-health].
 - **PhotonVision bottleneck: gated, not first** ([ADR 0003](docs/adr/0003-vision-priorities-2027.md)). At one camera per Pi, more
   results/s barely changes accuracy; it matters again with 2-3 cameras per Pi or if the range experiment favours finer images. Next:
   measure a Pi running 2 cameras (not built yet). Then grey decode, frames in flight, NPU region finding. Hub:

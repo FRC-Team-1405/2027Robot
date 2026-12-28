@@ -1,0 +1,46 @@
+/* CAN Bus page. Builds on health.css (.health sets the status colours). */
+.can__connect { margin-top: 12px; }
+.can-bus { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 14px 16px; margin-bottom: 16px; }
+.can-bus--stale .can-columns, .can-bus--stale .can-stats { opacity: 0.5; }
+.can-bus__name { margin: 0 0 10px; font-size: 16px; }
+.can-bus h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.can-verdict { display: flex; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid currentColor; }
+.can-verdict > div { color: var(--text); font-size: 14px; }
+.can-verdict strong { font-size: 17px; }
+.can-verdict p { margin: 6px 0 0; max-width: 75ch; line-height: 1.45; }
+.can-verdict__icon { font-size: 22px; font-weight: 700; line-height: 1.1; width: 22px; text-align: center; }
+.can-verdict--ok { color: var(--ok); }
+.can-verdict--warn { color: var(--warn); }
+.can-verdict--fail { color: var(--fail); }
+
+.can-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; }
+.can-stat dt { color: var(--muted); font-size: 12px; }
+.can-stat dd { margin: 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+.can-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px 28px; }
+@media (max-width: 760px) { .can-columns { grid-template-columns: minmax(0, 1fr); } }
+
+.can-wire, .can-events { list-style: none; margin: 0; padding: 0; }
+.can-device { display: grid; grid-template-columns: 18px minmax(90px, 1fr) minmax(80px, 1fr) minmax(110px, 1.3fr) 92px; gap: 8px; align-items: center; min-height: 30px; padding: 2px 8px; font-size: 13px; }
+.can-device__icon { font-weight: 700; text-align: center; }
+.can-device__id { color: var(--muted); }
+.can-device__state { font-variant-numeric: tabular-nums; }
+.can-device--ok .can-device__icon { color: var(--ok); }
+.can-device--dropped .can-device__icon, .can-device--dropped .can-device__state { color: var(--warn); }
+.can-device--missing { background: rgba(239, 83, 80, 0.12); border-radius: 5px; }
+.can-device--missing .can-device__icon, .can-device--missing .can-device__state { color: var(--fail); }
+.can-device--ignored { color: var(--muted); }
+.can-device__ignore { grid-column: 5; background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--muted); font: inherit; font-size: 12px; padding: 2px 6px; cursor: pointer; }
+.can-device__ignore:hover { color: var(--text); }
+.can-stop { padding: 5px 8px 5px 34px; font-size: 12px; color: var(--muted); }
+.can-wire__break { margin: 4px 0; padding: 5px 8px; border: 1px dashed var(--fail); border-radius: 5px; color: var(--fail); font-weight: 600; font-size: 13px; }
+@media (max-width: 480px) {
+  .can-device { grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1.2fr); padding-block: 5px; }
+  .can-device__id { display: none; }
+  .can-device__ignore { grid-column: 2 / 4; justify-self: start; min-height: 32px; }
+}
+
+.can-events li { display: flex; gap: 12px; padding: 5px 0; font-size: 13px; border-top: 1px solid var(--border); }
+.can-events time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.can-events em { color: var(--warn); font-style: normal; }

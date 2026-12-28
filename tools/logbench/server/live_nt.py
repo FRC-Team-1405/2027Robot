@@ -51,6 +51,9 @@ _cameras: Tuple[str, ...] = DEFAULT_CAMERAS
 _conn_listener_handle = None
 _conn_events: collections.deque = collections.deque(maxlen=100)
 HEALTH_EXTRA_ROOTS = ('OrangePi',)   # tables outside the AdvantageKit root that checks read
+# The robot code's runtime switches (ExperimentSwitches.java), and the ones a page can flip (see set_switch).
+SWITCH_PREFIX = '/Tuning/ExperimentSwitches/'
+SWITCHES = ('CAN_HEALTH_LOGGING',)
 # Health Check signals whose values the snapshot reads (see set_health_signals). The mode signals are
 # always read: the page shows disabled/auto/teleop.
 ALWAYS_READ = ('DriverStation/Enabled', 'DriverStation/Autonomous')
@@ -66,6 +69,7 @@ _values_sub = None                   # ONE subscription to exactly the topics th
 _values_names: Tuple[str, ...] = ()
 _values_built_at = 0.0
 _poller = None                       # values arrive here as events; nothing subscribes per topic
+_switch_pubs: Dict[str, object] = {}  # experiment-switch name -> publisher (see set_switch)
 _values: Dict[str, object] = {}      # topic name -> latest ntcore Value
 VALUES_PERIOD_SEC = 0.25             # the page polls every 0.4 s; faster updates would be wasted
 REBUILD_MIN_SEC = 1.0                # new checked topics join at most once a second (startup burst)
@@ -215,6 +219,9 @@ def connect(server: str, root_table: str = DEFAULT_ROOT_TABLE,
         _sub('cross/score', 'getDoubleTopic', f'{cross_base}/ScorePercent', float('nan'))
         _sub('cross/reason', 'getStringTopic', f'{cross_base}/Reason', '')
 
+        for name in SWITCHES:
+            _sub(f'switch/{name}', 'getBooleanTopic', SWITCH_PREFIX + name, False)
+
         log.info('Subscribed to %d topics under root %r', len(channels), root)
 
         global _ntcore_mod
@@ -283,9 +290,35 @@ def _ensure_values_sub(names: Tuple[str, ...], now: float) -> None:
         _close_values()
 
 
+def switch_state(name: str) -> Optional[bool]:
+    """Whether one of SWITCHES is on, or None if the robot code doesn't have it."""
+    channel = _channels.get(f'switch/{name}')
+    if _inst is None or channel is None or channel.subscriber.getLastChange() <= 0:
+        return None
+    return bool(channel.subscriber.get())
+
+
+def set_switch(name: str, on: bool) -> bool:
+    """Flip one of SWITCHES, as the experiment runner does. The only thing this client ever writes, and only
+    when someone clicks the button for it. False, writing nothing, if the robot isn't connected or its code
+    doesn't have that switch."""
+    if not is_connected() or switch_state(name) is None:
+        return False
+    with _lock:
+        if name not in _switch_pubs:
+            _switch_pubs[name] = _channels[f'switch/{name}'].topic.publish()
+        _switch_pubs[name].set(on)
+        _inst.flush()
+    log.info('Set %s%s = %s', SWITCH_PREFIX, name, on)
+    return True
+
+
 def _teardown() -> None:
     global _inst, _params, _channels, _conn_listener_handle, _names_sub, _names_prefixes
     _close_values()
+    for name, pub in _switch_pubs.items():
+        _close(pub, f'{name} publisher')
+    _switch_pubs.clear()
     _close(_names_sub, 'health topic-name subscriber')
     _names_sub, _names_prefixes = None, ()
     if _inst is not None:

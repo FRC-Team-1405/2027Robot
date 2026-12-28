@@ -38,6 +38,7 @@ import app_logging
 import compare_export
 import battery
 import battery_export as insight_export
+import can_bus
 import live_nt
 import pairing
 import pi_discovery
@@ -496,7 +497,8 @@ def _health_specs():
 
 def _want_health_signals(specs_) -> None:
     """Tell the live client which topics' values the checks read, so it never subscribes to all."""
-    live_nt.set_health_signals([s.signal for s in specs_] + [p for s in specs_ for _n, p in s.lookup])
+    live_nt.set_health_signals([s.signal for s in specs_] + [p for s in specs_ for _n, p in s.lookup]
+                               + list(can_bus.SIGNALS))
 
 
 @app.get('/api/health/config')
@@ -553,6 +555,51 @@ def health_live() -> dict:
 def health_live_reset() -> dict:
     _health_latch.reset()
     return {'reset': True}
+
+
+# -- CAN Bus -------------------------------------------------------------------------------------
+# Live only: which CAN devices are talking and where a wire is probably open (can_bus.py).
+
+CAN_WIRING_PATH = pathlib.Path(__file__).resolve().parent / 'can_wiring.toml'
+_can_history = can_bus.History()
+_can_ignored: dict = {}
+
+
+@app.get('/api/can/live')
+def can_live() -> dict:
+    wiring, errors = can_bus.load_wiring(CAN_WIRING_PATH)
+    if not live_nt.is_connected():
+        return {'connected': False, 'monitoring': None, 'buses': [], 'config_errors': errors}
+    _want_health_signals(_health_specs()[0])
+    buses = can_bus.view(live_nt.health_snapshot(), wiring, _can_history, _can_ignored)
+    return {'connected': True, 'monitoring': live_nt.switch_state(can_bus.SWITCH), 'buses': buses,
+            'config_errors': errors}
+
+
+@app.post('/api/can/monitoring')
+def can_monitoring(on: bool = Query(...)) -> dict:
+    """Turn the robot's CAN monitor on or off. It goes back to off when the robot code restarts."""
+    if not live_nt.set_switch(can_bus.SWITCH, on):
+        raise HTTPException(status_code=409, detail=(
+            'The robot code has no %s switch, or the robot is not connected. Deploy a build that has '
+            'CanHealth.java.' % can_bus.SWITCH))
+    if on:
+        _can_history.reset()
+    return {'on': on}
+
+
+@app.post('/api/can/reset')
+def can_reset() -> dict:
+    _can_history.reset()
+    return {'reset': True}
+
+
+@app.post('/api/can/ignore')
+def can_ignore(bus: str = Query(...), id: int = Query(...), ignored: bool = Query(...)) -> dict:
+    """Leave a device that isn't on the robot out of the verdict, until LogBench restarts."""
+    current = _can_ignored.get(bus, frozenset())
+    _can_ignored[bus] = current | {id} if ignored else current - {id}
+    return {'ignored': sorted(_can_ignored[bus])}
 
 
 @app.get('/api/spec')
