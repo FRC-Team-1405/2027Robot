@@ -13,6 +13,13 @@ export interface CanDevice {
   max_gap_ms: number;
 }
 
+export interface CanGraph {
+  now: number;
+  seconds: number;
+  /** Each sample covers the time since the previous one; `gone` devices dropped at some point in it. */
+  samples: { time: number; answering: number; gone: number[] }[];
+}
+
 export interface CanBus {
   bus: string;
   devices: CanDevice[];
@@ -32,6 +39,7 @@ export interface CanBus {
   unplaced: number[];
   ignored: number[];
   events: { time: number; names: string[]; utilization_pct: number | null; busy: boolean; bus_wide: boolean }[];
+  graph: CanGraph;
 }
 
 export interface CanReport {
@@ -88,4 +96,34 @@ export function wireOrder(bus: CanBus): { label: string; device: CanDevice | nul
   return bus.chain.map((stop, i) => ({
     label: stop.label, device: stop.id === null ? null : byId.get(stop.id) ?? null, breakBefore: i === at,
   }));
+}
+
+/** Longer than this between samples means nobody was measuring, so the graph leaves a gap. */
+const MAX_SAMPLE_SEC = 2;
+
+export interface GraphStep { from: number; to: number; answering: number; gone: number[] }
+
+/** The graph as steps in seconds before now (30 = left edge, 0 = right edge), oldest first. */
+export function graphSteps(graph: CanGraph): GraphStep[] {
+  const steps: GraphStep[] = [];
+  graph.samples.forEach((s, i) => {
+    const before = graph.samples[i - 1];
+    if (!before || s.time - before.time > MAX_SAMPLE_SEC) return;
+    const from = Math.min(graph.seconds, graph.now - before.time);
+    const to = Math.max(0, graph.now - s.time);
+    if (from > to) steps.push({ from, to, answering: s.answering, gone: s.gone });
+  });
+  return steps;
+}
+
+/** Stretches of time when something that had been answering was gone. */
+export function dropBands(steps: GraphStep[]): { from: number; to: number }[] {
+  const bands: { from: number; to: number }[] = [];
+  for (const step of steps) {
+    if (step.gone.length === 0) continue;
+    const last = bands[bands.length - 1];
+    if (last && Math.abs(last.to - step.from) < 0.001) last.to = step.to;
+    else bands.push({ from: step.from, to: step.to });
+  }
+  return bands;
 }

@@ -11,10 +11,10 @@ isn't. Use it in the pits when something drops out, or to check the wiring befor
 1. Deploy robot code that has `CanHealth.java`, and connect the laptop to the robot.
 2. Start LogBench (VS Code task **Logbench**) and open the **CAN Bus** tab. It connects to team 1405 by itself.
 3. Click **Start monitoring**. The robot can stay disabled.
-4. To find a loose wire, wiggle one connector at a time and watch **Drops**. Drops shorter than you can see are
-   still counted.
+4. To find a loose wire, wiggle one connector at a time and watch the graph. It shows how many devices answered over
+   the last 30 seconds, and turns red wherever one dropped out, even for a moment. **Drops** says which ones.
 
-Click **Ignore** for a device that isn't on the robot right now. Monitoring turns off when you stop it or when the
+The **?** button has the same steps on short cards. Click **Ignore** for a device that isn't on the robot right now. Monitoring turns off when you stop it or when the
 robot code restarts.
 
 ## What the patterns mean
@@ -45,7 +45,7 @@ the page can name the one to check. Until it's filled in, the page lists devices
   `ExperimentSwitches.CAN_HEALTH_LOGGING` is on. Add new devices in `Robot.watchCanDevices()`.
 - **Laptop:** `tools/logbench/server/can_bus.py` turns that into the verdict, and `web/src/can/` draws it.
 - **Without a robot:** run `python tools/logbench/testkit/fake_can_robot.py break` and connect the page to
-  `127.0.0.1`. The other scenarios are `ok`, `wiggle`, `power` and `busy`.
+  `127.0.0.1`. The other scenarios are `ok`, `wiggle`, `blip`, `power` and `busy`.
 
 Only CTRE devices are watched. The PDH isn't.
 

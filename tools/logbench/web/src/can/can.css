@@ -1,7 +1,7 @@
 /* CAN Bus page. Builds on health.css (.health sets the status colours). */
 .can__connect { margin-top: 12px; }
 .can-bus { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 14px 16px; margin-bottom: 16px; }
-.can-bus--stale .can-columns, .can-bus--stale .can-stats { opacity: 0.5; }
+.can-bus--stale .can-graph, .can-bus--stale .can-columns, .can-bus--stale .can-stats { opacity: 0.5; }
 .can-bus__name { margin: 0 0 10px; font-size: 16px; }
 .can-bus h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
 
@@ -44,3 +44,37 @@
 .can-events li { display: flex; gap: 12px; padding: 5px 0; font-size: 13px; border-top: 1px solid var(--border); }
 .can-events time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .can-events em { color: var(--warn); font-style: normal; }
+
+.can-graph { display: flex; gap: 18px; align-items: stretch; margin: 14px 0 0; }
+.can-graph__now { display: flex; flex-direction: column; justify-content: center; width: 120px; flex: none; color: var(--muted); font-size: 12px; }
+.can-graph__now strong { font-size: 44px; line-height: 1.05; color: var(--text); }
+.can-graph__now small { font-size: 16px; font-weight: 400; color: var(--muted); }
+.can-graph__now--short strong { color: var(--fail); }
+.can-graph__main { flex: 1; min-width: 0; }
+.can-graph__plot { position: relative; height: 150px; }
+.can-graph__plot svg { display: block; width: 100%; height: 100%; background: var(--bg); border-radius: 6px; }
+.can-graph__plot line, .can-graph__plot path { vector-effect: non-scaling-stroke; }
+.can-graph__total { stroke: var(--muted); stroke-opacity: 0.5; stroke-dasharray: 3 4; }
+.can-graph__zero { stroke: var(--border); }
+.can-graph__line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.can-graph__band { fill: var(--fail); fill-opacity: 0.45; }
+.can-graph__cursor { stroke: var(--text); stroke-opacity: 0.6; }
+.can-graph__tip { position: absolute; top: 8px; margin-left: 8px; padding: 5px 9px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); font-size: 12px; pointer-events: none; width: max-content; max-width: 240px; }
+.can-graph__tip--left { transform: translateX(-100%); margin-left: -8px; }
+.can-graph figcaption { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) {
+  .can-graph { flex-direction: column; gap: 6px; }
+  .can-graph__now { width: auto; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 8px; }
+}
+
+.can-help__open { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: #1c2534; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.can-help { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); padding: 0; width: min(760px, calc(100vw - 24px)); }
+.can-help::backdrop { background: rgba(0, 0, 0, 0.6); }
+.can-help__body { padding: 18px 20px 20px; }
+.can-help header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.can-help h2 { margin: 0; font-size: 18px; }
+.can-help__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.can-help section { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 12px 14px; }
+.can-help h3 { margin: 0 0 8px; font-size: 15px; }
+.can-help ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.can-help li + li { margin-top: 5px; }

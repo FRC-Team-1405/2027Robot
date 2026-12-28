@@ -154,3 +154,31 @@ def test_endpoints_without_a_robot():
     assert client.get('/api/can/live').json()['connected'] is False
     r = client.post('/api/can/monitoring', params={'on': True})
     assert r.status_code == 409 and 'Deploy' in r.json()['detail']
+
+
+def test_the_graph_shows_a_drop_that_was_over_before_the_page_looked():
+    now = [0.0]
+    h = can_bus.History(clock=lambda: now[0])
+    for t, r in ((0.0, report()), (0.4, report(dropouts={2: 1})), (0.8, report(dropouts={2: 1}))):
+        now[0] = t
+        h.apply('rio', r)
+    g = h.graph('rio')
+    assert [(s['answering'], s['gone']) for s in g['samples']] == [(5, []), (4, [2]), (5, [])]
+    assert [s['answering'] for s in h.graph('rio', frozenset({2}))['samples']] == [4, 4, 4]
+    assert h.graph('rio', frozenset({2}))['samples'][1]['gone'] == []
+
+
+def test_the_graph_forgets_old_samples_and_skips_stale_reports():
+    now = [0.0]
+    h = can_bus.History(clock=lambda: now[0])
+    h.apply('rio', report())
+    now[0] = 100.0
+    h.apply('rio', report())
+    h.apply('rio', {**report(), 'stale': True})
+    assert [s['time'] for s in h.graph('rio')['samples']] == [100.0]
+
+
+def test_a_device_that_never_answered_is_not_a_drop_on_the_graph():
+    h = can_bus.History(clock=lambda: 0.0)
+    h.apply('rio', report(down=(22,), never=(22,)))
+    assert h.graph('rio')['samples'][0] == {'time': 0.0, 'answering': 4, 'gone': []}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deviceState, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
+import { deviceState, dropBands, graphSteps, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
 
 const device = (over: Partial<CanDevice> = {}): CanDevice => ({
   id: 1, name: 'FL drive', kind: 'TalonFX', connected: true, ever_seen: true, dropouts: 0, reboots: 0,
@@ -8,7 +8,7 @@ const device = (over: Partial<CanDevice> = {}): CanDevice => ({
 const bus = (over: Partial<CanBus> = {}): CanBus => ({
   bus: 'rio', devices: [device({ id: 2, name: 'B' }), device({ id: 1, name: 'A' })], utilization_pct: 50, rec: 0, tec: 0,
   tx_full: 0, bus_off: 0, stale: false, diagnosis: { status: 'ok', headline: '', advice: [], break: null },
-  chain: null, unplaced: [], ignored: [], events: [], ...over,
+  chain: null, unplaced: [], ignored: [], events: [], graph: { now: 0, seconds: 30, samples: [] }, ...over,
 });
 
 describe('device states', () => {
@@ -43,5 +43,18 @@ describe('parseCanReport', () => {
   it('treats a lost robot as an error so the last readings stay up', () => {
     expect(() => parseCanReport({ connected: false, monitoring: null, buses: [] })).toThrow(/Waiting/);
     expect(() => parseCanReport({})).toThrow(/invalid/);
+  });
+});
+
+describe('the graph', () => {
+  const at = (time: number, answering: number, gone: number[] = []) => ({ time, answering, gone });
+
+  it('joins neighbouring drops into one band and keeps separate ones apart', () => {
+    const steps = graphSteps({ now: 102, seconds: 30, samples: [at(100, 5), at(100.5, 4, [2]), at(101, 3, [2, 3]), at(101.5, 5), at(102, 4, [2])] });
+    expect(dropBands(steps)).toEqual([{ from: 2, to: 1 }, { from: 0.5, to: 0 }]);
+  });
+  it('leaves a gap where nothing was measured, and clips to the window', () => {
+    const steps = graphSteps({ now: 100, seconds: 30, samples: [at(69.5, 5), at(70.5, 5), at(90, 5), at(90.4, 5)] });
+    expect(steps.map((s) => s.from)).toEqual([30, 10]);
   });
 });

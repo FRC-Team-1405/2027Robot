@@ -3,6 +3,7 @@
     python testkit/fake_can_robot.py            # everything fine
     python testkit/fake_can_robot.py break      # the wire is open after FR encoder
     python testkit/fake_can_robot.py wiggle     # same spot, loose: drops for half a second every 5 s
+    python testkit/fake_can_robot.py blip       # FL encoder alone, gone for 0.3 s every 7 s
     python testkit/fake_can_robot.py power      # BL steer keeps losing power
     python testkit/fake_can_robot.py busy       # bus 95 % full, encoders dropping (October 2026)
 
@@ -24,13 +25,15 @@ AFTER_BREAK = {i for i, _n, _k in DEVICES[6:]}
 def down_now(scenario: str, t: float) -> set:
     if scenario == 'break':
         return AFTER_BREAK if t > 2 else set()
+    if scenario == 'blip':
+        return {31} if t > 2 and t % 7 < 0.3 else set()
     pulse = t > 2 and t % 5 < 0.5
     return {'wiggle': AFTER_BREAK, 'power': {24}, 'busy': {33, 34}}.get(scenario, set()) if pulse else set()
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('scenario', nargs='?', default='ok', choices=['ok', 'break', 'wiggle', 'power', 'busy'])
+    p.add_argument('scenario', nargs='?', default='ok', choices=['ok', 'break', 'wiggle', 'blip', 'power', 'busy'])
     p.add_argument('--no-switch', action='store_true', help='act like robot code without CanHealth')
     args = p.parse_args()
 

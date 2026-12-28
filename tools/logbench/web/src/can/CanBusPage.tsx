@@ -8,6 +8,8 @@ import { errorMessage, requestJson } from '../lib/request';
 import { usePolling } from '../lib/usePolling';
 import { usePitConnection } from '../pit/usePitConnection';
 import { STATE_ICON, deviceState, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
+import { AnsweringGraph } from './AnsweringGraph';
+import { CanHelp } from './CanHelp';
 import '../health/health.css';
 import './can.css';
 
@@ -44,7 +46,7 @@ function CanBusContent() {
 
   return (
     <div className="health can">
-      <div className="health__head"><h1 className="health__title">CAN Bus</h1></div>
+      <div className="health__head"><h1 className="health__title">CAN Bus</h1><CanHelp /></div>
       <div className="health__connect can__connect">
         <input className="health__input" aria-label="Team number or IP address" value={server}
           onChange={(e) => setServer(e.target.value)} disabled={started || robot.status === 'connecting'} />
@@ -99,6 +101,8 @@ function BusCard({ bus, stale, onIgnore }: { bus: CanBus; stale: boolean; onIgno
           {diagnosis.advice.map((line) => <p key={line}>{line}</p>)}
         </div>
       </div>
+
+      <AnsweringGraph bus={bus} />
 
       <dl className="can-stats">
         <Stat label="Bus use" value={bus.utilization_pct === null ? '—' : `${bus.utilization_pct.toFixed(0)}%`} />

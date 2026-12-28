@@ -28,6 +28,7 @@ ERROR_COUNT = 96         # the CAN spec's warning level for the REC/TEC error co
 TOGETHER_SEC = 1.0       # drops this close together are one event
 STALE_SEC = 2.0          # the robot logs 5 times a second
 EVENTS_KEPT = 50
+GRAPH_SEC = 30         # the page's live graph
 
 
 # -- Wiring order -----------------------------------------------------------------------------------
@@ -212,7 +213,7 @@ def diagnose(report: dict, wiring: Optional[dict] = None, ignored: frozenset = f
             spot = past
             advice.append(f'The last drop took out {_names(dropped)} together. That points at the wire {_where(past)}.')
         elif dropped:
-            advice.append(f'The last drop was {_names(dropped)}. Wiggle the connectors there and watch the list below.')
+            advice.append(f'The last drop was {_names(dropped)}. Wiggle the connectors there and watch the graph.')
     if busy or any(e['busy'] for e in events):
         worst = max([report['utilization_pct'] or 0] + [e['utilization_pct'] or 0 for e in events])
         advice.append(f'The bus has been {worst:.0f}% full. Above {BUSY_PCT}%, devices can drop out with perfect wiring. '
@@ -236,6 +237,7 @@ class History:
             self._counts: Dict[str, Dict[int, Tuple[int, int]]] = {}
             self._base: Dict[str, Dict[int, Tuple[int, int]]] = {}
             self._events: Dict[str, collections.deque] = {}
+            self._samples: Dict[str, collections.deque] = {}
 
     def apply(self, bus: str, report: dict) -> Tuple[dict, ...]:
         """Record this report, rewrite its dropout/reboot counts to "since the last reset", and return the
@@ -252,11 +254,31 @@ class History:
             dropped = [i for i in now if now[i][0] > before[i][0]]
             if dropped:
                 self._add(events, dropped, report)
+            if not report['stale']:
+                self._sample(bus, report, dropped)
             base = self._base[bus]
             for d in report['devices']:
                 d['dropouts'] = max(0, d['dropouts'] - base[d['id']][0])
                 d['reboots'] = max(0, d['reboots'] - base[d['id']][1])
             return tuple(dict(e) for e in events)
+
+    def _sample(self, bus: str, report: dict, dropped: List[int]) -> None:
+        t = self._clock()
+        samples = self._samples.setdefault(bus, collections.deque())
+        up = {d['id'] for d in report['devices'] if d['connected']}
+        gone = {d['id'] for d in report['devices'] if d['ever_seen'] and not d['connected']}
+        samples.append((t, frozenset(up - set(dropped)), frozenset(gone | set(dropped))))
+        while t - samples[0][0] > GRAPH_SEC + 2:      # a little extra, so the line reaches the left edge
+            samples.popleft()
+
+    def graph(self, bus: str, ignored: frozenset = frozenset()) -> dict:
+        """The last GRAPH_SEC seconds of how many devices answered. Each sample covers the time since the one
+        before it, and counts a device as gone if it dropped at any point in that time, even if it was back
+        by the end. That keeps a drop too short to see live visible on the graph."""
+        with self._lock:
+            return {'now': self._clock(), 'seconds': GRAPH_SEC, 'samples': [
+                {'time': t, 'answering': len(up - ignored), 'gone': sorted(gone - ignored)}
+                for t, up, gone in self._samples.get(bus, ())]}
 
     def _add(self, events, dropped: List[int], report: dict) -> None:
         t = self._clock()
@@ -289,5 +311,6 @@ def view(snapshot, wiring: Dict[str, dict], history: History, ignored: Dict[str,
             'unplaced': [d['id'] for d in report['devices'] if d['id'] not in listed | skip] if chain else [],
             'ignored': sorted(skip),
             'events': list(reversed(events)),
+            'graph': history.graph(bus, skip),
         })
     return out
