@@ -90,4 +90,11 @@ public final class ExperimentSwitches {
     /** VALIDATE-THEN-REMOVE. Like DRIVE_ON_VISION_ONLY_POSE, on wheels with the IMU taking over during a slip
      *  (ShadowEstimator HYBRID). */
     public static final Switch DRIVE_ON_HYBRID_POSE = new Switch("DRIVE_ON_HYBRID_POSE", false);
+
+    /** VALIDATE-THEN-REMOVE. Watch every CAN device's frames and log who is talking (CanHealth: RealOutputs/CanHealth/...),
+     *  for LogBench's CAN Bus page, which can turn this on from the laptop.
+     *  true  = sampled on its own thread at 50 Hz, logged 5 times a second. Adds no CAN traffic. false = nothing runs.
+     *  Default false until its cost is measured: loop time (Timing/CanHealth) and RIO/CpuPct, on vs off.
+     *  Experiment: docs/experiments/roborio/can-health/runs.toml. */
+    public static final Switch CAN_HEALTH_LOGGING = new Switch("CAN_HEALTH_LOGGING", false);
 }

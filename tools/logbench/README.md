@@ -353,6 +353,12 @@ roboRIO (CAN, battery, loop time, alerts) and every motor, each with a green/amb
 the rule in words. The checks live in `server/health_checks.toml`; adding a metric is a few lines of TOML and
 no code. See `docs/logging/health-check.md`.
 
+## CAN Bus
+
+Live only: which CAN devices are answering, and where the wire is probably open. The verdict logic is
+`server/can_bus.py`, the wiring order is `server/can_wiring.toml`, and `testkit/fake_can_robot.py` stands in for a robot.
+How to use it: [docs/tools/can-bus-debugger.md](../../docs/tools/can-bus-debugger.md).
+
 ## Layout
 
 ```

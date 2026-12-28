@@ -84,6 +84,7 @@ brownout), `drivetrain`, `mechanisms`, `tools`. Add an area when the first exper
 | 2026-11-29 | drivetrain | [IMU vs wheels: what the Pigeon adds to odometry](drivetrain/imu-vs-wheels/README.md) | planned | Logging built (`IMU_ODOMETRY_LOGGING`). Part A on 11-17: camera scatter 1–4 cm at every speed up to 2 m/s, so motion isn't limiting vision there. Runs: cost, dashes, spins, push, tilt |
 | 2026-11-29 | drivetrain | [Odometry shootout: wheels, vision only, vision + IMU, hybrid](drivetrain/odometry-shootout/README.md) | planned | `OdometryShootout` auto driven on each pose source (closed loop), five shadow estimators with blackouts logged in every run (open loop), slip-aware vision trust A/B. Simulation: over a 1 s blackout wheels drift 9 cm, IMU 12 cm, nothing 2 m |
 | 2026-11-10 | vision | [PhotonVision frame budget: detector threads and output drawing](vision/pv-frame-budget/README.md) | analyzed | Threads 3–8 all ~69/s at dec 1 (keep 8); drawing runs off the main thread and has no UI switch; decimate is the lever. B6 still open. |
+| 2026-12-28 | roborio | [CAN monitor: does it find a break, and what does it cost?](roborio/can-health/README.md) | planned | not run yet |
 
 ### Earlier experiment docs (not yet moved into this layout)
 

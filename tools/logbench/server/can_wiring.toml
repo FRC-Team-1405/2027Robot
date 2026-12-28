@@ -1,0 +1,20 @@
+# The order the CAN wire visits each device, for LogBench's CAN Bus page.
+#
+# With this filled in, the page can say WHERE the wire is probably broken ("check between FR encoder and
+# BR drive"). Without it, the page still shows which devices are missing, listed by CAN ID.
+# The file is re-read when it changes; no restart needed.
+#
+# One [[bus]] per CAN bus. `name` is "rio" for the roboRIO's own bus, or the CANivore's name.
+# `order` starts at the end the robot controller is on and follows the wire:
+#   a number  = the device with that CAN ID
+#   a string  = something on the wire that has no CAN ID: a connector, or the terminator at the end
+#
+# Example:
+#   order = ["Front connector", 1, 21, 31, 2, 22, 32, "Right connector", 3, 23, 33, "PDH (terminator)"]
+#
+# Only write down what someone has traced on the robot. A wrong order gives wrong advice.
+
+[[bus]]
+name = "rio"
+start = "roboRIO"
+order = []

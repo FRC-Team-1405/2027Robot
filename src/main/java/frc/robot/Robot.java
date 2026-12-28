@@ -38,6 +38,7 @@ public class Robot extends LoggedRobot {
 
     private final frc.robot.util.RuntimeDiagnostics diagnostics = new frc.robot.util.RuntimeDiagnostics();
     private HootAutoReplay m_timeAndJoystickReplay;
+    private final frc.robot.diagnostics.CanHealth canHealth = new frc.robot.diagnostics.CanHealth();
 
     // TODO(2027): Verify autonomous duration for 2027 game rules (was 20.0s in 2026).
     private static final double AUTO_DURATION = 20.0;
@@ -129,7 +130,31 @@ public class Robot extends LoggedRobot {
         frc.robot.power.PowerTelemetry.declare("rio", Constants.CANBus.SHOOTER_MOTOR_3, "Shooter Motor3", "Shooter");
         frc.robot.power.PowerTelemetry.initialize();
 
+        if (RobotBase.isReal()) watchCanDevices();
+
         GamePeriod.elasticInit();
+    }
+
+    /** Every device on the CAN bus, for LogBench's CAN Bus page. Add new devices here. */
+    private void watchCanDevices() {
+        var drive = frc.robot.generated.TunerConstants.kCANBus;
+        String[] corners = {"FL", "FR", "BL", "BR"}; // same order as TunerConstants.createDrivetrain
+        var modules = m_robotContainer.drivetrain.getModules();
+        for (int i = 0; i < modules.length; i++) {
+            canHealth.talon(drive, modules[i].getDriveMotor().getDeviceID(), corners[i] + " drive")
+                    .talon(drive, modules[i].getSteerMotor().getDeviceID(), corners[i] + " steer")
+                    .cancoder(drive, modules[i].getEncoder().getDeviceID(), corners[i] + " encoder");
+        }
+        canHealth.pigeon(drive, frc.robot.generated.TunerConstants.DrivetrainConstants.Pigeon2Id, "Gyro");
+
+        var rio = new com.ctre.phoenix6.CANBus("rio");
+        canHealth.talon(rio, Constants.CANBus.INTAKE_MOTOR, "Intake deploy")
+                .talon(rio, Constants.CANBus.PICKUP_MOTOR, "Pickup")
+                .talon(rio, Constants.CANBus.HOPPER_MOTOR, "Hopper")
+                .talon(rio, Constants.CANBus.INDEXER_MOTOR, "Indexer")
+                .talon(rio, Constants.CANBus.SHOOTER_MOTOR_1, "Shooter 1")
+                .talon(rio, Constants.CANBus.SHOOTER_MOTOR_2, "Shooter 2")
+                .talon(rio, Constants.CANBus.SHOOTER_MOTOR_3, "Shooter 3");
     }
 
     @Override
@@ -180,6 +205,9 @@ public class Robot extends LoggedRobot {
         frc.robot.util.CoprocessorHealthLogger.periodic(); // Orange Pi + recorder health into the log
         LoopTimings.end("Timing/CoprocessorHealthLogger", t);
         frc.robot.util.RioSystemStats.periodic(); // roboRIO CPU/memory/ethernet into the log
+        t = LoopTimings.begin();
+        canHealth.periodic(); // which CAN devices are talking, for LogBench's CAN Bus page
+        LoopTimings.end("Timing/CanHealth", t);
         diagnostics.updateControllers();
         frc.robot.util.WallClockEpoch.periodic(); // which roboRIO boot this log is (LogBench ties Pi frames to it)
         t = LoopTimings.begin();

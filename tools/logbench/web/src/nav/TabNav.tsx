@@ -12,6 +12,7 @@ interface Tab {
 
 const TABS: Tab[] = [
   { label: 'Health Check', view: 'health' },
+  { label: 'CAN Bus', view: 'can' },
   { label: 'Vision Logs', view: 'replay' },
   { label: 'Vision Insights', view: 'vision' },
   { label: 'Compare', view: 'compare' },

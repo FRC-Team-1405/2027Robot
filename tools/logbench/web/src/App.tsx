@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ComparePage } from './compare/ComparePage';
 import { FetchBundlePage } from './fetch/FetchBundlePage';
 import { PanelHost } from './panels/PanelHost';
+import { CanBusPage } from './can/CanBusPage';
 import { HealthCheckPage } from './health/HealthCheckPage';
 import { TransportBar } from './controls/TransportBar';
 import { TabNav } from './nav/TabNav';
@@ -52,6 +53,8 @@ function Shell() {
     content = <ComparePage />;
   } else if (view === 'health') {
     content = <HealthCheckPage />;
+  } else if (view === 'can') {
+    content = <CanBusPage />;
   } else if (view === 'fetch') {
     content = <FetchBundlePage />;
   } else if (view === 'logs') {
