@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { deviceState, dropBands, graphSteps, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
+import { deviceState, dropBands, earlierOnly, graphSteps, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
+import { LIGHT_GUIDES, lightFor } from './lights';
 
 const device = (over: Partial<CanDevice> = {}): CanDevice => ({
   id: 1, name: 'FL drive', kind: 'TalonFX', connected: true, ever_seen: true, dropouts: 0, reboots: 0,
-  age_sec: 0.01, max_gap_ms: 20, ...over,
+  age_sec: 0.01, max_gap_ms: 20, codes_known: true, faults: [], earlier: [], light: null, ...over,
 });
 const bus = (over: Partial<CanBus> = {}): CanBus => ({
   bus: 'rio', devices: [device({ id: 2, name: 'B' }), device({ id: 1, name: 'A' })], utilization_pct: 50, rec: 0, tec: 0,
@@ -22,6 +23,28 @@ describe('device states', () => {
   it('keeps a recovered drop visible', () => {
     const back = device({ dropouts: 2, reboots: 1 });
     expect(stateText(back, deviceState(back, []))).toBe('dropped 2×, rebooted 1×');
+  });
+});
+
+describe('fault codes', () => {
+  const fault = (code: string, problem = true) => ({ code, meaning: code, fix: '', problem });
+  it('marks a device with a problem, but not one at a limit', () => {
+    const hot = device({ faults: [fault('DeviceTemp')] });
+    expect(stateText(hot, deviceState(hot, []))).toBe('answering, with a fault');
+    expect(deviceState(device({ faults: [fault('ForwardSoftLimit', false)] }), [])).toBe('ok');
+  });
+  it('lists an earlier code only once it has cleared', () => {
+    expect(earlierOnly({ faults: [fault('A')], earlier: [fault('A'), fault('B')] }).map((f) => f.code)).toEqual(['B']);
+  });
+});
+
+describe('light guide', () => {
+  it('has one entry per key, and every step lights the same number of lamps', () => {
+    const lights = LIGHT_GUIDES.flatMap((g) => g.lights);
+    expect(new Set(lights.map((l) => l.key)).size).toBe(lights.length);
+    for (const l of lights) expect(new Set(l.phases.map((p) => p.leds.length)).size).toBe(1);
+    expect(lightFor('talonfx.off')?.means).toBe('No power');
+    expect(lightFor(null)).toBeNull();
   });
 });
 

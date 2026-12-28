@@ -7,9 +7,12 @@ import { HealthBoundary } from '../health/HealthBoundary';
 import { errorMessage, requestJson } from '../lib/request';
 import { usePolling } from '../lib/usePolling';
 import { usePitConnection } from '../pit/usePitConnection';
-import { STATE_ICON, deviceState, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice } from './canData';
+import { STATE_ICON, deviceState, earlierOnly, parseCanReport, stateText, wireOrder, type CanBus, type CanDevice, type CanFault, type CanReport } from './canData';
 import { AnsweringGraph } from './AnsweringGraph';
 import { CanHelp } from './CanHelp';
+import { CanLights } from './CanLights';
+import { Led } from './Led';
+import { lightFor } from './lights';
 import '../health/health.css';
 import './can.css';
 
@@ -46,7 +49,7 @@ function CanBusContent() {
 
   return (
     <div className="health can">
-      <div className="health__head"><h1 className="health__title">CAN Bus</h1><CanHelp /></div>
+      <div className="health__head"><h1 className="health__title">CAN Bus</h1><CanHelp /><CanLights /></div>
       <div className="health__connect can__connect">
         <input className="health__input" aria-label="Team number or IP address" value={server}
           onChange={(e) => setServer(e.target.value)} disabled={started || robot.status === 'connecting'} />
@@ -82,6 +85,7 @@ function CanBusContent() {
             void post(`/api/can/ignore?${new URLSearchParams({ bus: bus.bus, id: String(id), ignored: String(ignored) })}`)} />
         </HealthBoundary>
       ))}
+      {report?.monitoring && report.pdh && !poll.stale && <PdhCard pdh={report.pdh} />}
     </div>
   );
 }
@@ -89,6 +93,7 @@ function CanBusContent() {
 function BusCard({ bus, stale, onIgnore }: { bus: CanBus; stale: boolean; onIgnore: (id: number, ignored: boolean) => void }) {
   const { diagnosis } = bus;
   const stops = wireOrder(bus);
+  const silentCodes = bus.devices.filter((d) => d.connected && !d.codes_known && !bus.ignored.includes(d.id));
   const unplaced = bus.devices.filter((d) => bus.unplaced.includes(d.id) || (bus.chain && bus.ignored.includes(d.id)));
   return (
     <section className={`can-bus${stale ? ' can-bus--stale' : ''}`} aria-label={`CAN bus ${bus.bus}`}>
@@ -124,6 +129,8 @@ function BusCard({ bus, stale, onIgnore }: { bus: CanBus; stale: boolean; onIgno
               </li>
             ))}
           </ol>
+          {silentCodes.length > 0 && <p className="health__hint">{silentCodes.map((d) => d.name).join(', ')}: fault codes aren’t being sent,
+            so a fault there won’t show here.</p>}
           {unplaced.length > 0 && <>
             <h3>Not in the wiring order</h3>
             <ol className="can-wire">{unplaced.map((d) => <li key={d.id}><DeviceRow device={d} ignored={bus.ignored} onIgnore={onIgnore} /></li>)}</ol>
@@ -148,12 +155,36 @@ function BusCard({ bus, stale, onIgnore }: { bus: CanBus; stale: boolean; onIgno
   );
 }
 
+function PdhCard({ pdh }: { pdh: NonNullable<CanReport['pdh']> }) {
+  const earlier = earlierOnly(pdh);
+  return (
+    <section className="can-bus" aria-label="Power hub">
+      <h2 className="can-bus__name">Power hub (PDH)</h2>
+      {pdh.faults.length === 0 && <p className="can-pdh__ok">✓ No faults right now.</p>}
+      <Codes faults={pdh.faults} earlier={earlier} light={pdh.light} />
+    </section>
+  );
+}
+
+/** Fault codes in words, and what the light should be doing so nobody has to read it. */
+function Codes({ faults, earlier, light }: { faults: CanFault[]; earlier: CanFault[]; light: string | null }) {
+  const pattern = lightFor(light);
+  return (
+    <ul className="can-codes">
+      {faults.map((f) => <li key={f.code} className={f.problem ? 'can-codes__problem' : undefined}>{f.meaning}. {f.fix}</li>)}
+      {earlier.length > 0 && <li>Earlier: {earlier.map((f) => f.meaning.charAt(0).toLowerCase() + f.meaning.slice(1)).join('; ')}</li>}
+      {pattern && <li className="can-codes__light"><Led phases={pattern.phases} size={14} /> Light: {pattern.look.charAt(0).toLowerCase() + pattern.look.slice(1)}</li>}
+    </ul>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: number | string | null }) {
   return <div className="can-stat"><dt>{label}</dt><dd>{value ?? '—'}</dd></div>;
 }
 
 function DeviceRow({ device, ignored, onIgnore }: { device: CanDevice; ignored: number[]; onIgnore: (id: number, ignored: boolean) => void }) {
   const state = deviceState(device, ignored);
+  const earlier = earlierOnly(device);
   return (
     <div className={`can-device can-device--${state}`}>
       <span className="can-device__icon" aria-hidden>{STATE_ICON[state]}</span>
@@ -166,6 +197,8 @@ function DeviceRow({ device, ignored, onIgnore }: { device: CanDevice; ignored: 
           {state === 'ignored' ? 'Stop ignoring' : 'Ignore'}
         </button>
       )}
+      {(state === 'ok' || state === 'dropped') && (device.faults.length > 0 || earlier.length > 0) &&
+        <Codes faults={device.faults} earlier={earlier} light={device.light} />}
     </div>
   );
 }

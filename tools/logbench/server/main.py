@@ -39,6 +39,7 @@ import compare_export
 import battery
 import battery_export as insight_export
 import can_bus
+import can_codes
 import live_nt
 import pairing
 import pi_discovery
@@ -569,11 +570,12 @@ _can_ignored: dict = {}
 def can_live() -> dict:
     wiring, errors = can_bus.load_wiring(CAN_WIRING_PATH)
     if not live_nt.is_connected():
-        return {'connected': False, 'monitoring': None, 'buses': [], 'config_errors': errors}
+        return {'connected': False, 'monitoring': None, 'buses': [], 'pdh': None, 'config_errors': errors}
     _want_health_signals(_health_specs()[0])
-    buses = can_bus.view(live_nt.health_snapshot(), wiring, _can_history, _can_ignored)
+    snapshot = live_nt.health_snapshot()
+    buses = can_bus.view(snapshot, wiring, _can_history, _can_ignored)
     return {'connected': True, 'monitoring': live_nt.switch_state(can_bus.SWITCH), 'buses': buses,
-            'config_errors': errors}
+            'pdh': can_codes.pdh(snapshot), 'config_errors': errors}
 
 
 @app.post('/api/can/monitoring')

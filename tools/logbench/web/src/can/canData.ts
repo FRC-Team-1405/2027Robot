@@ -1,6 +1,9 @@
 // The shape of /api/can/live (server/can_bus.py) and the small decisions the page makes about it.
 import type { Parsed } from '../lib/request';
 
+/** A fault code, explained by server/can_codes.py. */
+export interface CanFault { code: string; meaning: string; fix: string; problem: boolean }
+
 export interface CanDevice {
   id: number;
   name: string;
@@ -11,6 +14,13 @@ export interface CanDevice {
   reboots: number;
   age_sec: number | null;
   max_gap_ms: number;
+  /** False when the device doesn't send its codes, so no faults listed doesn't mean no faults. */
+  codes_known: boolean;
+  faults: CanFault[];
+  /** Codes seen since someone last cleared them, possibly days ago. */
+  earlier: CanFault[];
+  /** What its light should be showing (a key in lights.ts), or null when CAN can't tell. */
+  light: string | null;
 }
 
 export interface CanGraph {
@@ -47,6 +57,7 @@ export interface CanReport {
   /** Whether the robot's monitor switch is on; null when the robot code doesn't have it. */
   monitoring: boolean | null;
   buses: CanBus[];
+  pdh: { faults: CanFault[]; earlier: CanFault[]; light: string | null } | null;
 }
 
 export function parseCanReport(body: unknown): Parsed<CanReport> {
@@ -63,7 +74,7 @@ export type DeviceState = 'ok' | 'dropped' | 'missing' | 'ignored';
 export function deviceState(device: CanDevice, ignored: number[]): DeviceState {
   if (ignored.includes(device.id)) return 'ignored';
   if (!device.connected) return 'missing';
-  return device.dropouts > 0 || device.reboots > 0 ? 'dropped' : 'ok';
+  return device.dropouts > 0 || device.reboots > 0 || device.faults.some((f) => f.problem) ? 'dropped' : 'ok';
 }
 
 export const STATE_ICON: Record<DeviceState, string> = { ok: '✓', dropped: '!', missing: '✕', ignored: '–' };
@@ -77,7 +88,7 @@ export function stateText(device: CanDevice, state: DeviceState): string {
     const parts = [];
     if (device.dropouts > 0) parts.push(`dropped ${device.dropouts}×`);
     if (device.reboots > 0) parts.push(`rebooted ${device.reboots}×`);
-    return parts.join(', ');
+    return parts.join(', ') || 'answering, with a fault';
   }
   return 'answering';
 }
@@ -126,4 +137,10 @@ export function dropBands(steps: GraphStep[]): { from: number; to: number }[] {
     else bands.push({ from: step.from, to: step.to });
   }
   return bands;
+}
+
+/** Codes that only appear in `earlier`; one that is on now is already listed. */
+export function earlierOnly(source: { faults: CanFault[]; earlier: CanFault[] }): CanFault[] {
+  const now = new Set(source.faults.map((f) => f.code));
+  return source.earlier.filter((f) => f.problem && !now.has(f.code));
 }

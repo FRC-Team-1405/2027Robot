@@ -1,5 +1,6 @@
 """server/can_bus.py: the verdicts the CAN Bus page gives, from made-up robot reports."""
 import pathlib
+import re
 import sys
 
 import pytest
@@ -11,6 +12,7 @@ import paths  # noqa: F401
 from fastapi.testclient import TestClient
 
 import can_bus
+import can_codes
 import live_nt
 import main
 
@@ -18,9 +20,10 @@ NAMES = {1: 'FL drive', 21: 'FL steer', 31: 'FL encoder', 2: 'FR drive', 22: 'FR
 WIRING = {'start': 'roboRIO', 'order': [1, 21, 31, 'Right connector', 2, 22, 'Terminator']}
 
 
-def report(down=(), util=50.0, rec=0, tec=0, dropouts=None, reboots=None, never=()):
+def report(down=(), util=50.0, rec=0, tec=0, dropouts=None, reboots=None, never=(), faults=None):
     return {'devices': [dict(id=i, name=n, kind='TalonFX', connected=i not in down, ever_seen=i not in never,
                              dropouts=(dropouts or {}).get(i, 0), reboots=(reboots or {}).get(i, 0),
+                             faults=can_codes.explain_all((faults or {}).get(i, '')),
                              age_sec=0.01, max_gap_ms=20.0) for i, n in NAMES.items()],
             'utilization_pct': util, 'rec': rec, 'tec': tec, 'tx_full': 0, 'bus_off': 0, 'updated_sec': 1.0,
             'stale': False}
@@ -182,3 +185,77 @@ def test_a_device_that_never_answered_is_not_a_drop_on_the_graph():
     h = can_bus.History(clock=lambda: 0.0)
     h.apply('rio', report(down=(22,), never=(22,)))
     assert h.graph('rio')['samples'][0] == {'time': 0.0, 'answering': 4, 'gone': []}
+
+
+# -- Fault codes and lights --------------------------------------------------------------------------
+
+def codes(**over):
+    f = dict(Connected=[True, True], EverSeen=[True, True], Kinds=['TalonFX', 'CANcoder'], CodesKnown=[True, True],
+             Faults=['', ''], StickyFaults=['', ''], Enable=['Disabled', ''], Magnet=['', 'Magnet_Green'], RobotEnabled=False)
+    f.update(over)
+    return can_bus.parse(snapshot(**f))['rio']['devices']
+
+
+def test_robot_code_without_fault_codes_still_works():
+    d = can_bus.parse(snapshot())['rio']['devices'][0]
+    assert (d['codes_known'], d['faults'], d['light']) == (False, [], None)
+
+
+def test_an_active_fault_is_explained_and_an_old_one_does_not_change_the_verdict():
+    d = can_bus.diagnose(report(faults={31: 'BadMagnet'}), WIRING)
+    assert d['status'] == 'warn' and 'FL encoder' in d['headline'] and 'Magnet is missing' in text(d)
+    assert codes(StickyFaults=['Undervoltage,BootDuringEnable', ''])[0]['earlier'][1]['code'] == 'BootDuringEnable'
+
+
+def test_a_limit_is_shown_but_is_not_a_problem():
+    assert can_bus.diagnose(report(faults={1: 'ForwardSoftLimit'}), WIRING)['status'] == 'ok'
+
+
+def test_faults_from_a_silent_device_are_not_reported_as_current():
+    assert 'Magnet' not in text(can_bus.diagnose(report(down=(31,), faults={31: 'BadMagnet'}), WIRING))
+
+
+def test_an_unknown_code_still_shows():
+    assert can_codes.explain('BrandNew')['meaning'] == 'BrandNew'
+
+
+@pytest.mark.parametrize('over, expected', [
+    ({}, ['talonfx.disabled', 'cancoder.magnet-green']),
+    ({'Enable': ['Enabled', '']}, ['talonfx.enabled', 'cancoder.magnet-green']),
+    ({'Enable': ['Enabled', ''], 'Faults': ['ReverseHardLimit', '']}, ['talonfx.limit', 'cancoder.magnet-green']),
+    ({'Faults': ['Hardware', 'Hardware']}, ['talonfx.damaged', 'cancoder.damaged']),
+    ({'Enable': ['', ''], 'Magnet': ['', 'Magnet_Invalid']}, [None, None]),
+    ({'Connected': [False, False]}, [None, None]),                 # no power or no CAN: only the light knows
+    ({'CodesKnown': [False, False]}, [None, None]),
+    ({'Kinds': ['Pigeon2', 'Pigeon2'], 'RobotEnabled': True}, ['pigeon2.enabled'] * 2),
+])
+def test_what_the_light_should_show(over, expected):
+    assert [d['light'] for d in codes(**over)] == expected
+
+
+def test_a_missing_device_says_to_look_at_its_light():
+    assert 'Off means no power' in text(can_bus.diagnose(report(down=(21,)), WIRING))
+
+
+def pdh(faults=0, sticky=0, voltage=12.5, channels=24):
+    return can_codes.pdh({f'PowerDistribution/{k}': (v, 0.1) for k, v in
+                          dict(Faults=faults, StickyFaults=sticky, Voltage=voltage, ChannelCount=channels).items()})
+
+
+def test_pdh_codes():
+    assert pdh() == {'faults': [], 'earlier': [], 'light': 'pdh.ok'}
+    assert pdh(voltage=0) is None and pdh(channels=16) is None and can_codes.pdh({}) is None
+    p = pdh(faults=1 << 25 | 1 << 3, sticky=1 << 26)
+    assert p['light'] == 'pdh.can' and 'channel 3' in p['faults'][1]['meaning']
+    assert p['earlier'][0]['code'] == 'PdhCanBusOff'         # bit 26 means something else when sticky
+    assert pdh(faults=1 << 24 | 1 << 25)['light'] is None
+
+
+def test_the_names_match_the_robot_code_and_the_light_guide():
+    root = pathlib.Path(__file__).resolve().parents[3]
+    java = (root / 'src/main/java/frc/robot/diagnostics/CanHealth.java').read_text(encoding='utf-8')
+    sent = set(re.findall(r'new Fault\("(\w+)"', java))
+    assert sent and sent == {c for c in can_codes.FAULTS if not c.startswith('Pdh')}
+    drawn = set(re.findall(r"key: '([\w.-]+)'", (root / 'tools/logbench/web/src/can/lights.ts').read_text(encoding='utf-8')))
+    source = pathlib.Path(can_codes.__file__).read_text(encoding='utf-8')
+    assert set(re.findall(r"'((?:talonfx|cancoder|pigeon2|pdh)\.[\w-]+)'", source)) <= drawn

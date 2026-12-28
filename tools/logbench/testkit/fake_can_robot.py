@@ -5,6 +5,7 @@
     python testkit/fake_can_robot.py wiggle     # same spot, loose: drops for half a second every 5 s
     python testkit/fake_can_robot.py blip       # FL encoder alone, gone for 0.3 s every 7 s
     python testkit/fake_can_robot.py power      # BL steer keeps losing power
+    python testkit/fake_can_robot.py faults     # everything answers, but some devices report fault codes
     python testkit/fake_can_robot.py busy       # bus 95 % full, encoders dropping (October 2026)
 
 Then open the CAN Bus page and connect to 127.0.0.1. Needs pyntcore.
@@ -19,6 +20,7 @@ DEVICES = [(1, 'FL drive', 'TalonFX'), (21, 'FL steer', 'TalonFX'), (31, 'FL enc
            (4, 'BL drive', 'TalonFX'), (24, 'BL steer', 'TalonFX'), (34, 'BL encoder', 'CANcoder'),
            (3, 'BR drive', 'TalonFX'), (23, 'BR steer', 'TalonFX'), (33, 'BR encoder', 'CANcoder'),
            (60, 'Gyro', 'Pigeon2'), (28, 'Intake deploy', 'TalonFX'), (41, 'Shooter 1', 'TalonFX')]
+FAULTS = {31: 'BadMagnet', 24: 'Hardware', 28: 'ForwardSoftLimit'}
 AFTER_BREAK = {i for i, _n, _k in DEVICES[6:]}
 
 
@@ -33,7 +35,7 @@ def down_now(scenario: str, t: float) -> set:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('scenario', nargs='?', default='ok', choices=['ok', 'break', 'wiggle', 'blip', 'power', 'busy'])
+    p.add_argument('scenario', nargs='?', default='ok', choices=['ok', 'break', 'wiggle', 'blip', 'power', 'busy', 'faults'])
     p.add_argument('--no-switch', action='store_true', help='act like robot code without CanHealth')
     args = p.parse_args()
 
@@ -73,6 +75,20 @@ def main():
         table.putStringArray('Kinds', [d[2] for d in DEVICES])
         table.putBooleanArray('Connected', [d[0] not in down for d in DEVICES])
         table.putBooleanArray('EverSeen', [True] * n)
+        faulty = args.scenario == 'faults'
+        # The robot code turns the code frames off on some motors (BusLoad.java); Shooter 1 plays that part.
+        table.putBooleanArray('CodesKnown', [d[0] not in down and d[0] != 41 for d in DEVICES])
+        table.putStringArray('Faults', [FAULTS.get(d[0], '') if faulty else '' for d in DEVICES])
+        table.putStringArray('StickyFaults', ['Undervoltage,BootDuringEnable' if faulty and d[0] == 2 else '' for d in DEVICES])
+        table.putStringArray('Enable', ['Disabled' if d[2] == 'TalonFX' and d[0] != 41 else '' for d in DEVICES])
+        table.putStringArray('Magnet', ['' if d[2] != 'CANcoder' else 'Magnet_Red' if faulty and d[0] == 31
+                                        else 'Magnet_Green' for d in DEVICES])
+        table.putBoolean('RobotEnabled', False)
+        power = inst.getTable('AdvantageKit/PowerDistribution')
+        power.putNumber('Voltage', 12.4)
+        for key, value in (('ChannelCount', 24), ('Faults', 1 << 25 if faulty else 0),
+                           ('StickyFaults', 1 << 26 | 1 << 3 if faulty else 0)):
+            power.getEntry(key).setInteger(value)
         table.putBoolean('StatusOK', True)
         table.putNumber('UtilizationPct', 95.0 if args.scenario == 'busy' else 54.0)
         for key in ('REC', 'TEC', 'TxFullCount', 'BusOffCount'):

@@ -18,8 +18,10 @@ import time
 import tomllib
 from typing import Dict, List, Optional, Tuple
 
+import can_codes
+
 ROOT = 'CanHealth'
-SIGNALS = (f'{ROOT}/*/*',)
+SIGNALS = (f'{ROOT}/*/*', *(f'PowerDistribution/{f}' for f in ('ChannelCount', 'Voltage', 'Faults', 'StickyFaults')))
 SWITCH = 'CAN_HEALTH_LOGGING'
 _PREFIX = f'RealOutputs/{ROOT}/'
 
@@ -80,6 +82,14 @@ def parse(snapshot: Dict[str, Tuple[object, Optional[float]]]) -> Dict[str, dict
         devices = [dict(id=int(i), name=n, kind=k, connected=bool(c), ever_seen=bool(e), dropouts=int(d),
                         reboots=int(r), age_sec=None if a < 0 else float(a), max_gap_ms=float(g))
                    for i, n, k, c, e, d, r, a, g in zip(*columns)]
+        # Robot code from before the fault codes were added doesn't send these.
+        codes = [f.get(k) for k in ('CodesKnown', 'Faults', 'StickyFaults', 'Enable', 'Magnet')]
+        if any(c is None or len(c) != len(devices) for c in codes):
+            codes = [[False] * len(devices)] + [[''] * len(devices)] * 4
+        for d, known, faults, earlier, enable, magnet in zip(devices, *codes):
+            d.update(codes_known=bool(known), faults=can_codes.explain_all(faults), enable=enable, magnet=magnet,
+                     earlier=can_codes.explain_all(earlier))
+            d['light'] = can_codes.light(d, f.get('RobotEnabled'))
         ok = bool(f.get('StatusOK', False))
         out[bus] = {
             'devices': devices,
@@ -158,6 +168,8 @@ def diagnose(report: dict, wiring: Optional[dict] = None, ignored: frozenset = f
     busy = report['utilization_pct'] is not None and report['utilization_pct'] >= BUSY_PCT
     errors = max(report['rec'] or 0, report['tec'] or 0) >= ERROR_COUNT
     rebooted = [d for d in devices if d['reboots']]
+    # Codes from a silent device are old news.
+    faulty = [(d, f) for d in devices if d['connected'] for f in d['faults'] if f['problem']]
 
     if not devices:
         return {'status': 'warn', 'headline': 'No devices are being watched on this bus.', 'advice': [], 'break': None}
@@ -183,6 +195,9 @@ def diagnose(report: dict, wiring: Optional[dict] = None, ignored: frozenset = f
             else:
                 advice.append('Check their power and CAN connections. Fill in can_wiring.toml and this page can '
                               'say where on the wire to look.')
+        if len(down) < len(devices):
+            advice.append(f'Look at the light on {down[0]["name"]}. Off means no power. Blinking red means it has '
+                          'power but no CAN.')
         never = [d for d in down if not d['ever_seen']]
         if never and len(down) < len(devices):
             advice.append(f'{_names(never)} {"has" if len(never) == 1 else "have"} not answered since watching '
@@ -191,11 +206,16 @@ def diagnose(report: dict, wiring: Optional[dict] = None, ignored: frozenset = f
         status, headline = 'fail', 'Every device answers, but the bus is full of errors.'
     elif events or rebooted:
         status, headline = 'warn', 'Everything answers now, but something dropped out earlier.'
+    elif faulty:
+        names = _names(list({d['id']: d for d, _f in faulty}.values()))
+        status, headline = 'warn', f'Every device answers, but there is a problem on {names}.'
     elif busy:
         status, headline = 'warn', 'Every device answers, but the bus is very busy.'
     else:
         status, headline = 'ok', f'All {len(devices)} devices are answering.'
 
+    for d, f in faulty[:4]:
+        advice.append(f'{d["name"]}: {f["meaning"]}. {f["fix"]}'.strip())
     if errors:
         advice.append(f'The error counters are high (receive {report["rec"]}, transmit {report["tec"]}). That is '
                       'electrical: a loose or shorted wire, or a missing terminator.')

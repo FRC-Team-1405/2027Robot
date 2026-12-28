@@ -78,3 +78,24 @@
 .can-help h3 { margin: 0 0 8px; font-size: 15px; }
 .can-help ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
 .can-help li + li { margin-top: 5px; }
+
+.can-codes { grid-column: 2 / -1; list-style: none; margin: 0; padding: 0 0 6px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.can-codes__problem { color: var(--warn); }
+.can-codes__light { display: flex; align-items: center; gap: 6px; }
+.can-pdh__ok { margin: 0 0 6px; font-size: 13px; }
+.can-led { flex: none; vertical-align: middle; }
+.can-led circle { stroke: #5b6678; stroke-width: 1; }
+.can-led__steps { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+.can-lights__tip { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--warn); font-size: 14px; line-height: 1.45; }
+.can-lights__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.can-lights a { color: var(--accent); }
+.can-lights ul { list-style: none; padding: 0; }
+.can-lights__group h3 { margin: 14px 0 4px; font-size: 13px; }
+.can-lights__group--fail h3 { color: var(--fail); }
+.can-lights__group--warn h3 { color: var(--warn); }
+.can-lights__group--ok h3 { color: var(--ok); }
+.can-lights li, .can-lights li + li { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; align-items: center; min-height: 44px; margin: 0; padding: 5px 0; border-top: 1px solid var(--border); }
+.can-lights__led { display: flex; justify-content: center; padding: 6px 0; border-radius: 6px; background: #05070b; }
+.can-lights small { display: block; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 480px) { .can-lights li, .can-lights li + li { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; font-size: 13px; } }
