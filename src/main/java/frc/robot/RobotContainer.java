@@ -105,6 +105,7 @@ public class RobotContainer {
                         RobotBase.isReal() ? new HopperIOTalonFX() : new HopperIOSim());
         public final Intake intake = new Intake(
                         RobotBase.isReal() ? new IntakeIOTalonFX() : new IntakeIOSim());
+        public final wesleynewintake iaidiot = new wesleynewintake();
         public final Pickup pickup = new Pickup(
                         RobotBase.isReal() ? new PickupIOTalonFX() : new PickupIOSim());
         private final Vision vision = new Vision(buildVisionIOs());
@@ -250,59 +251,15 @@ public class RobotContainer {
                 cmd = new InstantCommand(() -> intake.toggleIntakeMovementDisabledFlag(operatorJoystick));
                 operatorJoystick.povRight().onTrue(cmd);
 
-                operatorJoystick.y().onTrue(new SetHoodPosition(hood, HoodAngles.SHORT));
-                operatorJoystick.b().onTrue(new SetHoodPosition(hood, HoodAngles.MEDIUM));
-                operatorJoystick.a().onTrue(new SetHoodPosition(hood, HoodAngles.LONG));
-                operatorJoystick.a().onTrue(
+                operatorJoystick.b().whileTrue(
                         Commands.runOnce(()->{
-                         wesleynewintake unfold;
-                        unfold = new wesleynewintake();
+                        iaidiot.infold(199);
                         }));
-                // Set Shooter Speeds
 
-                // SHORT
-                operatorJoystick.y().onTrue(new SequentialCommandGroup(new InstantCommand(
-                                () -> SmartDashboard.putString("Shooter/AutoFireMode",
-                                                "Short")),
-                                shootMode.setMode(Mode.SHORT)));
-
-                // MEDIUM
-                operatorJoystick.b().onTrue(new SequentialCommandGroup(new InstantCommand(
-                                () -> SmartDashboard.putString("Shooter/AutoFireMode",
-                                                "Medium")),
-                                shootMode.setMode(Mode.MEDIUM)));
-
-                // LONG
-                operatorJoystick.a().and(operatorJoystick.back()
-                                .negate()).onTrue(new SequentialCommandGroup(
-                                                new InstantCommand(
-                                                                () -> SmartDashboard.putString("Shooter/AutoFireMode",
-                                                                                "Long")),
-                                                shootMode.setMode(Mode.LONG)));
-
-                // LUDICROUS
-                operatorJoystick.a().and(operatorJoystick.back()).onTrue(new SequentialCommandGroup(
-                                new InstantCommand(
-                                                () -> SmartDashboard.putString("Shooter/AutoFireMode",
-                                                                "LUDICROUS")),
-                                shootMode.setMode(Mode.LUDICROUS)));
-
-                // DYNAMIC
-                operatorJoystick.x().onTrue(new SequentialCommandGroup(new InstantCommand(
-                                () -> SmartDashboard.putString("Shooter/AutoFireMode",
-                                                "Dynamic")),
-                                shootMode.setMode(Mode.DYNAMIC)));
-
-                // Stop Shooter
-                Command stopShooterAndDeployIntake = Commands.sequence(shooter.stopShooter(), indexer.runStopIndexer(),
-                                intake.runIntakeOut());
-                Command stopShooter = Commands.sequence(shooter.stopShooter(), indexer.runStopIndexer());
-
-                if (FeatureSwitches.DEPLOY_INTAKE_WHEN_STOPPING_SHOOTER) {
-                        operatorJoystick.rightBumper().onTrue(stopShooterAndDeployIntake);
-                } else {
-                        operatorJoystick.rightBumper().onTrue(stopShooter);
-                }
+                operatorJoystick.a().whileTrue(
+                        Commands.runOnce(()->{
+                        iaidiot.unfold(199);
+                        }));
 
                 operatorJoystick.leftBumper().toggleOnTrue(intake.runIntakeCenter());
 
