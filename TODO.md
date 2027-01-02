@@ -15,7 +15,9 @@ The current reported rig is a ThriftyCam + Arducam sharing one coprocessor; the 
   shortlist. Reuse the runner/analyzer primitives, verify actual camera/Pi mapping, preserve per-camera supported modes,
   check restoration and bind logs to runs. This work is **not blocked by range testing**. The circle auto exists;
   the fully packaged mixed-camera comparison does not yet.
-- **Needs a dedicated setup session:** tape-referenced range/accuracy and additional uncalibrated resolutions.
+- **Tape-referenced paired range/accuracy:** use the [guided paired-range session](docs/experiments/vision/paired-range/README.md)
+  for the current shared-RightPi rig, preserving each camera's settings. Two captures at each of 2/4/6/8 m, with tape prompts
+  and a saved per-camera report. Offline-tested only until a hardware attempt is recorded. Additional uncalibrated modes still need setup.
 - **No new robot run required initially:** locate/analyze the previously reported December 5 pilot logs and November 21
   loop-overrun logs. Their outcomes remain unverified until the files and deployed-build provenance are available.
 

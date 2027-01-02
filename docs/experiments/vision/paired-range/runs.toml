@@ -1,0 +1,51 @@
+# Observe the current paired rig; never set modes, exposure, gain, pipelines or robot switches.
+experiment = "VIS-paired-range"
+kind = "robot"
+robot = "2027-paired"
+routine = "teleop, sticks untouched, stationary for 20–30 s ONLY if the existing build is safe; then disable (NO auto)"
+cameras = ["RightPi/LeftCam", "RightPi/RightCam"]
+require_calibration = true
+
+[[runs]]
+id = "D2-R1"
+what = "Nominal 2 m, first stationary capture"
+prompt = "While DISABLED, place robot near 2 m; one known-size tag in BOTH cameras. Measure each lens to tag centre slant distance separately below. Only if safe: teleop 20–30 s, untouched controls, then disable. NO moving auto."
+ask = { left_tape_m = "Exact LeftCam lens to tag centre slant distance (m)", right_tape_m = "Exact RightCam lens to tag centre slant distance (m)" }
+
+[[runs]]
+id = "D2-R2"
+what = "Nominal 2 m, unchanged repeat"
+prompt = "Do not move robot/tag or change either camera. Only if safe: teleop 20–30 s, untouched controls, then disable. NO auto."
+
+[[runs]]
+id = "D4-R1"
+what = "Nominal 4 m, first stationary capture"
+prompt = "While DISABLED, place robot near 4 m; one known-size tag in BOTH cameras. Measure each lens to tag centre slant distance separately below. Only if safe: teleop 20–30 s, untouched controls, then disable. NO moving auto."
+ask = { left_tape_m = "Exact LeftCam lens to tag centre slant distance (m)", right_tape_m = "Exact RightCam lens to tag centre slant distance (m)" }
+
+[[runs]]
+id = "D4-R2"
+what = "Nominal 4 m, unchanged repeat"
+prompt = "Do not move robot/tag or change either camera. Only if safe: teleop 20–30 s, untouched controls, then disable. NO auto."
+
+[[runs]]
+id = "D6-R1"
+what = "Nominal 6 m, first stationary capture"
+prompt = "While DISABLED, place robot near 6 m; one known-size tag in BOTH cameras. Measure each lens to tag centre slant distance separately below. Only if safe: teleop 20–30 s, untouched controls, then disable. NO moving auto."
+ask = { left_tape_m = "Exact LeftCam lens to tag centre slant distance (m)", right_tape_m = "Exact RightCam lens to tag centre slant distance (m)" }
+
+[[runs]]
+id = "D6-R2"
+what = "Nominal 6 m, unchanged repeat"
+prompt = "Do not move robot/tag or change either camera. Only if safe: teleop 20–30 s, untouched controls, then disable. NO auto."
+
+[[runs]]
+id = "D8-R1"
+what = "Nominal 8 m, first stationary capture"
+prompt = "While DISABLED, place robot near 8 m; one known-size tag in BOTH cameras. Measure each lens to tag centre slant distance separately below. Only if safe: teleop 20–30 s, untouched controls, then disable. NO moving auto."
+ask = { left_tape_m = "Exact LeftCam lens to tag centre slant distance (m)", right_tape_m = "Exact RightCam lens to tag centre slant distance (m)" }
+
+[[runs]]
+id = "D8-R2"
+what = "Nominal 8 m, unchanged repeat"
+prompt = "Do not move robot/tag or change either camera. Only if safe: teleop 20–30 s, untouched controls, then disable. NO auto."

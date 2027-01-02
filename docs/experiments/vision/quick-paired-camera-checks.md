@@ -7,7 +7,13 @@ Status: source-checked run cards, not newly executed hardware tests. Current rig
 - **No time for motion:** stationary paired-camera health capture. Rough operator budget: 5 minutes if the robot and logging already work.
 - **Safe auto space available:** three unchanged `CircleFacingTag_Tag10` repeats. Rough operator budget: 5–10 minutes once ready; not a setup-time guarantee.
 - **Want automated settings selection:** NOT ready for this rig. Adapt the old plans and validate readback/analysis first; do not run the old two-Arducam plans unchanged.
-- **Need absolute accuracy / maximum range:** measured placements are still necessary. These quick checks do not replace them.
+- **Need absolute accuracy / maximum range:** use the [guided paired-range session](paired-range/README.md) with tape-measured placements. It preserves the current mixed-camera settings and saves a per-camera report; hardware verification is still pending. These quick checks do not replace it.
+
+## Which baseline is actually finished?
+
+- The **November 17 two-Arducam resolution crossover** has a recorded eight-run result in [its README](pv-crossover-odometry/README.md). Do not redo that whole experiment merely because the new-camera result is missing.
+- The **current ThriftyCam + Arducam side-by-side baseline** has a guided capture plan, but no committed hardware attempt/report was found in the reviewed experiment records. Previously reported December 5 pilot logs remain unverified and should be recovered first if available. Otherwise capture a fresh baseline below, with exact log/windows and build/settings provenance.
+- The **November 29 ThriftyCam bench sweep** is recorded but compromised by heat/restarts; it is not a valid paired baseline. The old robot-session and two-Arducam range instructions are historical, not launchers for this shared-Pi setup.
 
 ## Gate once before either capture
 
