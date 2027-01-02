@@ -51,6 +51,7 @@ public final class CanHealth {
     private final Map<String, Watch> watches = new LinkedHashMap<>();
     private final PeriodicGate logGate = new PeriodicGate();
     private Notifier sampler;
+    private CanTraffic traffic;
 
     /** What the sampler reads from one device. */
     private record Probe(StatusSignal<?> heartbeat, BooleanSupplier resetOccurred, Codes codes) {}
@@ -262,6 +263,7 @@ public final class CanHealth {
         if (!on) {
             if (sampler != null) {
                 sampler.close();
+                if (traffic != null) traffic.close();
                 sampler = null;
             }
             return;
@@ -269,6 +271,7 @@ public final class CanHealth {
         if (sampler == null) start();
         if (!logGate.ready(Timer.getFPGATimestamp(), LOG_SEC)) return;
         watches.forEach(CanHealth::log);
+        if (traffic != null) Logger.recordOutput("CanHealth/rio/Traffic", traffic.latest);
     }
 
     /** Counts start from zero each time the switch goes on. */
@@ -276,7 +279,11 @@ public final class CanHealth {
         watches.clear();
         buses.forEach((key, bus) -> watches.put(key, new Watch(bus)));
         List<Watch> active = List.copyOf(watches.values());
-        sampler = new Notifier(() -> active.forEach(Watch::sample));
+        traffic = watches.containsKey("rio") ? new CanTraffic() : null;
+        sampler = new Notifier(() -> {
+            active.forEach(Watch::sample);
+            if (traffic != null) traffic.sample(Timer.getFPGATimestamp());
+        });
         sampler.setName("CanHealth");
         sampler.startPeriodic(SAMPLE_SEC);
     }

@@ -19,6 +19,7 @@ import tomllib
 from typing import Dict, List, Optional, Tuple
 
 import can_codes
+import can_traffic
 
 ROOT = 'CanHealth'
 SIGNALS = (f'{ROOT}/*/*', *(f'PowerDistribution/{f}' for f in ('ChannelCount', 'Voltage', 'Faults', 'StickyFaults')))
@@ -93,6 +94,7 @@ def parse(snapshot: Dict[str, Tuple[object, Optional[float]]]) -> Dict[str, dict
         ok = bool(f.get('StatusOK', False))
         out[bus] = {
             'devices': devices,
+            'traffic': can_traffic.summarize(f.get('Traffic'), devices),
             'utilization_pct': float(f['UtilizationPct']) if ok and 'UtilizationPct' in f else None,
             'rec': int(f['REC']) if ok and 'REC' in f else None,
             'tec': int(f['TEC']) if ok and 'TEC' in f else None,

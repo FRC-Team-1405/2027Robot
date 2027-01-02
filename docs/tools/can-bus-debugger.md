@@ -17,6 +17,49 @@ isn't. Use it in the pits when something drops out, or to check the wiring befor
 The **?** button has the same steps on short cards. Click **Ignore** for a device that isn't on the robot right now. Monitoring turns off when you stop it or when the
 robot code restarts.
 
+## Finding high traffic
+
+With monitoring on, expand **Captured traffic** under **roboRIO bus**. Wait for a full second of data.
+The first row is the address accounting for the most estimated wire time. Expand it to see each
+arbitration ID, decimal API number and frames per second. Keep watching if the ranking changes.
+The hardware **Bus use** reading above the list is the measurement to use for total load.
+
+1. Close Phoenix Tuner plots. After startup settles, record the leading addresses, frame IDs, rates,
+   bus use and error counters while disabled. Check whether TX full or bus-off counts are increasing.
+2. Repeat under the same safe enabled routine that reproduces the problem. Look for a frame whose
+   rate rises and for groups of similar devices whose combined baseline is high. Compare all four
+   corners before singling out one drive motor. Check wiring and termination if errors rise.
+3. Change one setting at a time and repeat both measurements. Check the deployed FeatureSwitches
+   metadata and applied rates. Signals can share a frame. See the [bench procedure](../performance/can-bus-load-ab-test.md)
+   before changing feedback or control rates. Stop monitoring after the test.
+
+The roboRIO HAL receive stream runs only during monitoring. It cannot see a separate CANivore.
+A device address can appear on commands and replies. It does not prove which node transmitted a
+frame or which Java call caused it. LogBench matches Phoenix 6 manufacturer, model and device number
+against the robot roster. Unrecognized addresses stay visible. Ignoring a dropout keeps that traffic
+in the ranking.
+
+The estimates count 67 bits per extended frame or 47 per standard frame including intermission,
+plus 8 per data byte at 1 Mbit/s. They omit stuffing, errors and anything outside the receive stream,
+including any local transmissions it cannot see. A large gap from hardware utilization warrants an
+independent bus trace. An incomplete window means the stream overflowed or exceeded 512 unique IDs.
+Do not draw conclusions from that ranking.
+
+The raw AdvantageKit field `RealOutputs/CanHealth/rio/Traffic` contains window microseconds,
+an incomplete flag and repeated triples of raw HAL ID, frame count and payload byte count.
+Zero duration means starting up and negative means unavailable. Older logs without this field cannot
+recover per-frame rates. To try synthetic rankings locally use the `busy` scenario below.
+
+### Verification on main dec5cab with this change
+
+- Compiled CAN diagnostics against the pinned libraries with ECJ targeting Java 17. Five CAN JUnit
+  tests passed. Three existing device resource warnings remain in CanHealth. The full Gradle test
+  task could not resolve GradleRIO 2026.2.1 in the cloud environment.
+- All 40 CAN server tests and 98 web tests passed. The single-file web build succeeded.
+- The fake busy robot over local NT4 produced 15 addresses. Synthetic FL drive led at 700 frames/s
+  and 9.17% estimated bus time across two frame IDs. No real robot was connected. Verify the model
+  labels, stream coverage and monitoring CPU cost on the bench.
+
 ## What the patterns mean
 
 | What you see | Likely cause |

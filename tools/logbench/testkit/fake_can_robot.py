@@ -93,6 +93,15 @@ def main():
         table.putNumber('UtilizationPct', 95.0 if args.scenario == 'busy' else 54.0)
         for key in ('REC', 'TEC', 'TxFullCount', 'BusOffCount'):
             table.getEntry(key).setInteger(0)
+        if args.scenario == 'busy':
+            # Synthetic traffic, deliberately give FL drive the most frames.
+            traffic = [1_000_000, 0]
+            for number, _, kind in DEVICES:
+                model = {'TalonFX': 2, 'CANcoder': 5, 'Pigeon2': 21}[kind]
+                base = (model << 24) | (4 << 16) | number
+                count = 500 if number == 1 else 250
+                traffic.extend([base, count, count * 8, base + 64, 200, 1600])
+            table.getEntry('Traffic').setIntegerArray(traffic)
         table.putNumber('UpdatedSec', now - start)
         inst.flush()
 

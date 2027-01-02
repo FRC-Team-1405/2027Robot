@@ -113,8 +113,11 @@ function BusCard({ bus, stale, onIgnore }: { bus: CanBus; stale: boolean; onIgno
         <Stat label="Bus use" value={bus.utilization_pct === null ? '—' : `${bus.utilization_pct.toFixed(0)}%`} />
         <Stat label="Receive errors" value={bus.rec} />
         <Stat label="Transmit errors" value={bus.tec} />
+        <Stat label="TX full" value={bus.tx_full} />
         <Stat label="Bus-off count" value={bus.bus_off} />
       </dl>
+
+      <Traffic traffic={bus.traffic} />
 
       <div className="can-columns">
         <div>
@@ -200,5 +203,34 @@ function DeviceRow({ device, ignored, onIgnore }: { device: CanDevice; ignored: 
       {(state === 'ok' || state === 'dropped') && (device.faults.length > 0 || earlier.length > 0) &&
         <Codes faults={device.faults} earlier={earlier} light={device.light} />}
     </div>
+  );
+}
+
+function Traffic({ traffic }: Pick<CanBus, 'traffic'>) {
+  if (!traffic) return null;
+  if ('message' in traffic) return <p className="health__hint">{traffic.message}</p>;
+  return (
+    <details className="can-traffic">
+      <summary>Captured traffic · ~{traffic.pct.toFixed(1)}% of bus
+        · {traffic.rows[0].label} leads at ~{traffic.rows[0].pct.toFixed(1)}%
+        {traffic.incomplete && <strong className="health__warn"> · Incomplete capture</strong>}
+      </summary>
+      <p className="health__hint">Last {traffic.seconds.toFixed(2)} s of received traffic. Expand an address to see its frame IDs.
+        Estimates exclude bit stuffing, errors and any traffic the roboRIO missed. An address can include commands to a device.</p>
+      {traffic.incomplete && <p className="health__warn">Capture limits reached. Missing frames can change the ranking.</p>}
+      <div className="can-rate"><span>Address / frame</span><span>Frames/s</span><span>Est. bus</span></div>
+      {traffic.rows.map(row => (
+        <details key={row.key}>
+          <summary className="can-rate">
+            <span>{row.label}</span><span>{row.hz.toFixed(0)}</span><span>{row.pct.toFixed(2)}%</span>
+          </summary>
+          {row.frames.map(frame => (
+            <div key={frame.label} className="can-rate">
+              <code>{frame.label}</code><span>{frame.hz.toFixed(1)}</span><span>{frame.pct.toFixed(2)}%</span>
+            </div>
+          ))}
+        </details>
+      ))}
+    </details>
   );
 }

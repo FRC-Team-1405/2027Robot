@@ -30,7 +30,15 @@ export interface CanGraph {
   samples: { time: number; answering: number; gone: number[] }[];
 }
 
+interface TrafficRate { label: string; hz: number; pct: number }
+
 export interface CanBus {
+  traffic?: null | { message: string } | {
+    seconds: number;
+    incomplete: boolean;
+    pct: number;
+    rows: (TrafficRate & { key: string; frames: TrafficRate[] })[];
+  };
   bus: string;
   devices: CanDevice[];
   utilization_pct: number | null;

@@ -259,3 +259,23 @@ def test_the_names_match_the_robot_code_and_the_light_guide():
     drawn = set(re.findall(r"key: '([\w.-]+)'", (root / 'tools/logbench/web/src/can/lights.ts').read_text(encoding='utf-8')))
     source = pathlib.Path(can_codes.__file__).read_text(encoding='utf-8')
     assert set(re.findall(r"'((?:talonfx|cancoder|pigeon2|pdh)\.[\w-]+)'", source)) <= drawn
+
+
+def test_traffic_ranks_by_wire_time_and_keeps_addresses_separate():
+    motor = 0x02040001
+    data = [2_000_000, 1, motor, 200, 1600, motor + 64, 100, 0,
+            0x05040001, 400, 0, 0x02050001, 1, 8, 0x40000001, 1, 1]
+    t = can_bus.parse(snapshot(Traffic=data))['rio']['traffic']
+    assert t['incomplete'] and t['seconds'] == 2
+    first, second, other, standard = t['rows']
+    assert first['label'] == 'A · TalonFX #1'
+    assert first['hz'] == 150 and first['pct'] == pytest.approx(1.645)
+    assert first['frames'][1]['label'] == '0x02040041 · API 1'
+    assert second['hz'] == 200 and second['key'] == '4/5/1'
+    assert other['key'] == '5/2/1' and standard['pct'] == pytest.approx(0.00275)
+
+
+def test_traffic_optional_and_unavailable():
+    assert can_bus.parse(snapshot())['rio']['traffic'] is None
+    for data in ([-1, 0], [0, 0], [1000000, 0], [1, 0, 1], [1, 0, 1, 1, 9]):
+        assert can_bus.parse(snapshot(Traffic=data))['rio']['traffic']['message']
