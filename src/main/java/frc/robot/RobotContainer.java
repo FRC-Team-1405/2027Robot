@@ -251,13 +251,13 @@ public class RobotContainer {
                 cmd = new InstantCommand(() -> intake.toggleIntakeMovementDisabledFlag(operatorJoystick));
                 operatorJoystick.povRight().onTrue(cmd);
 
-                operatorJoystick.b().whileTrue(
-                        Commands.runOnce(()->{
+                operatorJoystick.b().onTrue(
+                        Commands.run(()->{
                         iaidiot.infold(199);
                         }));
 
-                operatorJoystick.a().whileTrue(
-                        Commands.runOnce(()->{
+                operatorJoystick.a().onTrue(
+                        Commands.run(()->{
                         iaidiot.unfold(199);
                         }));
 
