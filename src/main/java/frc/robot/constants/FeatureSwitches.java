@@ -134,13 +134,13 @@ public class FeatureSwitches {
      *  true  = indexer never runs. false = normal indexer.
      *  SET: COMPETITION false (if the indexer is on the robot). TESTING true only while it's broken or missing.
      *  NOTE: currently true. Check before an event. */
-    public static final boolean DISABLE_INDEXER = true;
+    public static final boolean DISABLE_INDEXER = false;
 
     /** Ignore every hopper command.
      *  true  = hopper never runs. false = normal hopper.
      *  SET: COMPETITION false (if the hopper is on the robot). TESTING true only while it's broken or missing.
      *  NOTE: currently true. Check before an event. */
-    public static final boolean DISABLE_HOPPER = true;
+    public static final boolean DISABLE_HOPPER = false;
     //#endregion
 
     //#region 3. Settled performance
@@ -166,7 +166,7 @@ public class FeatureSwitches {
      *  SET: KEEP true.
      *  CHANGE WHEN: you need the swerve dashboard widgets at full rate.
      *  MEASURED: too small to see in the main loop (it runs on CTRE's odometry thread); cheap to keep. */
-    public static final boolean SWERVE_TELEMETRY_10_HZ = false;
+    public static final boolean SWERVE_TELEMETRY_10_HZ = true;
 
     /** Suppress WPILib's repeated missing-axis/button/POV warnings. Controller alerts and logged
      *  capabilities remain; WPILib ignores this suppression under FMS.
@@ -268,7 +268,7 @@ public class FeatureSwitches {
      *  throughput tests need the Pi CPU/clock/thermal data. Those runs also measure its batched cost.
      *  CHANGE WHEN: CoprocessorHealthLoggerMs (batched) turns out too costly for competition.
      *  MEASURED: CoprocessorHealthLoggerMs ~1.4 ms per loop with batching off; batched not yet. */
-    public static final boolean COPROCESSOR_HEALTH_LOGGING = true;
+    public static final boolean COPROCESSOR_HEALTH_LOGGING = false;
 
     /** Log roboRIO CPU (total and per core), memory and ethernet traffic once a second as RIO/*, for the
      *  Health Check's roboRIO rows on a match log. A background thread reads /proc; the loop only logs.
@@ -276,7 +276,7 @@ public class FeatureSwitches {
      *  SET: true. The 10-27 logs had loop overruns in every run and no way to see CPU from the .wpilog.
      *  CHANGE WHEN: never expected; the loop-side cost is ~8 recordOutput calls once a second.
      *  MEASURED: not yet. */
-    public static final boolean RIO_SYSTEM_STATS_LOGGING = true;
+    public static final boolean RIO_SYSTEM_STATS_LOGGING = false;
 
     /** Phoenix .hoot signal logging (automatic and explicit). The AKit .wpilog is unaffected.
      *  true  = .hoot logs for Tuner X / CTRE analysis. false = no .hoot.
@@ -291,7 +291,7 @@ public class FeatureSwitches {
      *  SET: KEEP true for now, competition included: it's how a slow match gets diagnosed afterwards.
      *  CHANGE WHEN: the loop is stable for a few events and you want its (small) cost back.
      *  MEASURED: on in every 10-20 run, so its own cost wasn't isolated; small (a timestamp and a log entry per section). */
-    public static final boolean LOG_SUBSYSTEM_TIMINGS = true;
+    public static final boolean LOG_SUBSYSTEM_TIMINGS = false;
 
     /** Publish per-filter NT/log values for every vision sample (tag count, area, pixel offset, aspect
      *  ratio, trust pre/post, distance, velocity weights, rejection counters, correction magnitude,
@@ -319,7 +319,7 @@ public class FeatureSwitches {
      *  SET: COMPETITION false. TESTING true when tuning the shooter with a third controller.
      *  CHANGE WHEN: shooter tuning sessions.
      *  NOTE: currently true. Set false before an event. */
-    public static final boolean ENABLE_SHOOTER_TEST_CONTROLLER = true;
+    public static final boolean ENABLE_SHOOTER_TEST_CONTROLLER = false;
     //#endregion
 
     //#region 5. Experiments to retest
@@ -339,7 +339,7 @@ public class FeatureSwitches {
      *  SET: KEEP 20 until retested.
      *  CHANGE WHEN: a mechanism's control or sensing looks laggy (20 Hz = a new reading every 50 ms).
      *  MEASURED: 20 in every 10-20 run, so not A/B tested yet. */
-    public static final double MECHANISM_STATUS_SIGNAL_HZ = 20.0;
+    public static final double MECHANISM_STATUS_SIGNAL_HZ = 2.0;
 
     /** On those same four mechanism motors, call optimizeBusUtilization() once every signal the code reads
      *  has an explicit rate (MECHANISM_STATUS_SIGNAL_HZ, or 50 Hz if that is 0). Everything else the device
